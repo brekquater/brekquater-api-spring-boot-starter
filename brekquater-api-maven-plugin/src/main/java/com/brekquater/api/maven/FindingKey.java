@@ -61,6 +61,11 @@ record FindingKey(String ruleId, String location, String message, String item) i
         }
     }
 
+    /** Returns one short text for the whole key, which stays the same when the finding only moves to another line. */
+    String id() {
+        return fingerprint(List.of(ruleId, location, message, item));
+    }
+
     @Override
     public int compareTo(FindingKey other) {
         return ORDER.compare(this, other);

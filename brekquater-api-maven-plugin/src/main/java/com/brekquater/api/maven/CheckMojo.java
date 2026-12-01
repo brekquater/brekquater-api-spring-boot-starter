@@ -44,6 +44,13 @@ public final class CheckMojo extends AssessingMojo {
     @Parameter(defaultValue = "${project.build.directory}/brekquater-api-report.json")
     private File reportFile;
 
+    /** Where the findings are written as SARIF 2.1.0, for GitHub code scanning and other tools that read it. */
+    @Parameter(defaultValue = "${project.build.directory}/brekquater-api.sarif")
+    private File sarifFile;
+
+    @Parameter(defaultValue = "${project.file}", readonly = true, required = true)
+    private File pomFile;
+
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
         if (skip) {
@@ -57,12 +64,13 @@ public final class CheckMojo extends AssessingMojo {
         Assessed assessed = assess(settings, reports);
         write(assessed.assessment());
         Gate gate = new Gate(threshold, finding -> accepted.covers(assessed.keyOf(finding)));
+        writeSarif(assessed, gate);
         AssessmentResult result = assessed.assessment().result();
         List<String> gaps = gaps(result, gate.gatedRules(settings), reports);
         print(assessed.assessment(), gate);
         ConsoleSummary.accepted(accepted, assessed.keys(), result.skippedRules()).ifPresent(getLog()::info);
         gaps.forEach(getLog()::warn);
-        getLog().info("Report written to " + reportFile);
+        getLog().info("Reports written to " + reportFile + " and " + sarifFile);
         gate.enforce(result.findings(), gaps);
     }
 
@@ -90,6 +98,17 @@ public final class CheckMojo extends AssessingMojo {
             }
         } catch (IOException exception) {
             throw new MojoExecutionException("Writing " + report + " failed.", exception);
+        }
+    }
+
+    private void writeSarif(Assessed assessed, Gate gate) throws MojoExecutionException {
+        AssessmentResult result = assessed.assessment().result();
+        try {
+            SarifPlaces places = SarifPlaces.of(openApiPath(), pomFile.toPath());
+            new SarifReport(places, finding -> assessed.keyOf(finding).id(), gate.accepted())
+                    .write(result.findings(), result.ruleSetVersion(), sarifFile.toPath());
+        } catch (IOException exception) {
+            throw new MojoExecutionException("Writing " + sarifFile + " failed.", exception);
         }
     }
 

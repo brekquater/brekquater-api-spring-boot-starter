@@ -78,6 +78,31 @@ It needs the `spring-boot-starter-webmvc-test` test dependency. If Spring Securi
 
 **If you skip tests**, also skip the check: `mvn verify -DskipTests -Dbrekquater.skip=true`. Otherwise a clean build fails because the test did not write the document, and without `clean` the check reads the document of an earlier build.
 
+## Show findings in GitHub
+
+`check` also writes the findings as [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/cs01/sarif-v2.1.0-cs01.html) to `target/brekquater-api.sarif`, which GitHub code scanning reads. In a workflow, after the build:
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+
+steps:
+  # ... check out, set up Java, then:
+  - run: mvn verify
+  - uses: github/codeql-action/upload-sarif@v4
+    if: always()
+    with:
+      sarif_file: target/brekquater-api.sarif
+```
+
+Pin the action to a commit in a real workflow. `if: always()` uploads the findings also when `failOn` fails the build. With several modules, upload each module's file with its own `category`.
+
+- **Where a finding appears:** findings about the API point to their line in the OpenAPI file; test, coverage and vulnerability findings point to the module's `pom.xml`. Paths are relative to the folder that holds `.git`.
+- **Point to a committed file to see findings on your code.** If the OpenAPI file is written by hand and committed, GitHub can show each finding on its line. A file generated into `target/` is not in the repository, and [GitHub's SARIF documentation](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support-for-code-scanning) does not say how it shows such a finding. Findings never point into Java code.
+- **Severity:** `BLOCKER` and `MAJOR` are errors, `MINOR` a warning, `INFO` a note. Security rules also carry GitHub's `security-severity` score.
+- **Accepted findings** are in the file, marked as suppressed. GitHub's documentation does not say whether it hides suppressed results, so they may appear as alerts.
+
 ## Fail the build
 
 `failOn` names the least serious finding that fails the build. The score never fails it.
@@ -142,6 +167,7 @@ The plugin does not read `application.yml`. If you change rules or scoring there
 | `acceptedFile` | `brekquater-accepted.json` | The accepted findings |
 | `skip` | `false` | Skips the check. Also `-Dbrekquater.skip=true` |
 | `reportFile` | `target/brekquater-api-report.json` | Where the JSON report is written |
+| `sarifFile` | `target/brekquater-api.sarif` | Where the SARIF file is written |
 | `disabledRules` | none | Rules that do not run |
 | `severityOverrides` | none | Severity by rule ID. Only security rules can become `BLOCKER` |
 | `scoreWeights` | 10, 7.5, 5, 0 | Weight by severity |
