@@ -23,6 +23,7 @@ const sidebars: SidebarsConfig = {
     'index',
     'configuration',
     'reports',
+    'maven-plugin',
     {
       type: 'category',
       label: 'Rules',

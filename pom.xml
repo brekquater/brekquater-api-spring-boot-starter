@@ -43,6 +43,7 @@
 
   <modules>
     <module>brekquater-api-rules</module>
+    <module>brekquater-api-maven-plugin</module>
     <module>brekquater-api-spring-boot</module>
     <module>brekquater-api-spring-boot-starter</module>
     <module>brekquater-api-demo</module>
@@ -81,6 +82,10 @@
     <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
     <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
     <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
+    <!-- The Maven APIs the plugin is compiled against. The plugin itself runs on Maven 3.9.0 or later. -->
+    <maven-api.version>3.9.16</maven-api.version>
+    <maven-plugin-tools.version>3.16.0</maven-plugin-tools.version>
+    <maven-invoker-plugin.version>3.10.1</maven-invoker-plugin.version>
 
     <!--
       Plugin versions start from the ones Spring Boot ${spring-boot.version} manages, and Dependabot keeps them current,
