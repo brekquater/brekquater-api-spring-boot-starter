@@ -120,6 +120,10 @@ abstract class AssessingMojo extends AbstractMojo {
         return new Assessed(assessment.assess(document, files, settings.targets()), document);
     }
 
+    final Path openApiPath() {
+        return openApiFile.toPath();
+    }
+
     final ProjectReports projectReports() {
         ReportLocations configured = new ReportLocations(
                 Optional.ofNullable(coverageReport).map(File::toPath),

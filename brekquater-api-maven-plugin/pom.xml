@@ -29,6 +29,10 @@
       <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
     </dependency>
+    <dependency>
+      <groupId>tools.jackson.dataformat</groupId>
+      <artifactId>jackson-dataformat-yaml</artifactId>
+    </dependency>
     <!-- Maven provides both of these while the plugin runs. -->
     <dependency>
       <groupId>org.apache.maven</groupId>
@@ -56,6 +60,16 @@
   </dependencies>
 
   <build>
+    <!-- Added to the parent's resources. SARIF names each rule with the title and description of its page. -->
+    <resources combine.children="append">
+      <resource>
+        <directory>${project.basedir}/../docs/rules</directory>
+        <targetPath>brekquater/rule-pages</targetPath>
+        <includes>
+          <include>BQ-*.md</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
