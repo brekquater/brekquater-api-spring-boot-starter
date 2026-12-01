@@ -12,7 +12,9 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import org.snakeyaml.engine.v2.api.LoadSettings;
+import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
 import tools.jackson.core.ObjectReadContext;
@@ -34,15 +36,25 @@ final class DocumentLines {
         this.lines = lines;
     }
 
-    /** Reads a JSON or YAML file that has already been read as an OpenAPI document. */
-    static DocumentLines of(Path file) throws IOException {
-        String text = Files.readString(file, StandardCharsets.UTF_8);
-        String content = text.startsWith("﻿") ? text.substring(1) : text;
+    /**
+     * Reads a JSON or YAML file that has already been read as an OpenAPI document. Line numbers only help a reader, so
+     * a file they cannot be found in costs a warning, not the build.
+     *
+     * @param file the document
+     * @param warnings is told when the lines could not all be found
+     */
+    static DocumentLines of(Path file, Consumer<String> warnings) throws IOException {
+        // Decoded as the assessment decodes it: a byte that is not UTF-8 is replaced, where readString would throw.
+        String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+        String content = text.startsWith("\uFEFF") ? text.substring(1) : text;
         Map<String, Integer> lines = new HashMap<>();
         try (JsonParser parser = factoryFor(content).createParser(ObjectReadContext.empty(), content)) {
             for (JsonToken token = parser.nextToken(); token != null; token = parser.nextToken()) {
                 record(lines, parser, token);
             }
+        } catch (JacksonException exception) {
+            warnings.accept("Some line numbers in " + file.getFileName() + " could not be found ("
+                    + exception.getClass().getName() + "), so SARIF places those findings on a line above, or line 1.");
         }
         return new DocumentLines(lines);
     }

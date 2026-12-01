@@ -104,7 +104,8 @@ public final class CheckMojo extends AssessingMojo {
     private void writeSarif(Assessed assessed, Gate gate) throws MojoExecutionException {
         AssessmentResult result = assessed.assessment().result();
         try {
-            SarifPlaces places = SarifPlaces.of(openApiPath(), pomFile.toPath());
+            Path pom = SarifPlaces.committedPom(projectPath(), pomFile.toPath());
+            SarifPlaces places = SarifPlaces.of(openApiPath(), pom, getLog()::warn);
             new SarifReport(places, finding -> assessed.keyOf(finding).id(), gate.accepted())
                     .write(result.findings(), result.ruleSetVersion(), sarifFile.toPath());
         } catch (IOException exception) {

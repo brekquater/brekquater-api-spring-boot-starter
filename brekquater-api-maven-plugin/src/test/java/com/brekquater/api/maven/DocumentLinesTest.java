@@ -6,8 +6,11 @@ package com.brekquater.api.maven;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -16,8 +19,10 @@ class DocumentLinesTest {
     @TempDir
     Path project;
 
+    private final List<String> warnings = new ArrayList<>();
+
     private DocumentLines lines(String content) throws IOException {
-        return DocumentLines.of(Files.writeString(project.resolve("openapi"), content));
+        return DocumentLines.of(Files.writeString(project.resolve("openapi"), content), warnings::add);
     }
 
     @Test
@@ -44,6 +49,25 @@ class DocumentLinesTest {
 
         assertThat(lines.lineOf("/info")).isEqualTo(3);
         assertThat(lines.lineOf("/info/title")).isEqualTo(4);
+    }
+
+    @Test
+    void readsAFileWithBytesThatAreNotUtf8() throws IOException {
+        Path latin1 = Files.write(project.resolve("openapi"),
+                "openapi: 3.1.0\ninfo: {title: Caf\u00e9}\npaths: {}\n".getBytes(StandardCharsets.ISO_8859_1));
+
+        DocumentLines lines = DocumentLines.of(latin1, warnings::add);
+
+        assertThat(lines.lineOf("/paths")).isEqualTo(3);
+        assertThat(warnings).isEmpty();
+    }
+
+    @Test
+    void warnsAndKeepsTheLinesItFoundWhenTheRestCannotBeRead() throws IOException {
+        DocumentLines lines = lines("openapi: 3.1.0\ninfo: {title: A}\npaths: [unclosed\n");
+
+        assertThat(lines.lineOf("/info")).isEqualTo(2);
+        assertThat(warnings).singleElement().asString().contains("could not be found");
     }
 
     @Test

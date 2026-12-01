@@ -10,6 +10,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Says which file and line a finding is shown on. Findings about the API point into the OpenAPI file. The rest, about
@@ -30,9 +31,19 @@ final class SarifPlaces {
     }
 
     /** Places findings in a project whose OpenAPI file is {@code document} and whose POM is {@code pom}. */
-    static SarifPlaces of(Path document, Path pom) throws IOException {
+    static SarifPlaces of(Path document, Path pom, Consumer<String> warnings) throws IOException {
         Path root = repositoryRoot(pom.toAbsolutePath().getParent());
-        return new SarifPlaces(relative(root, document), relative(root, pom), DocumentLines.of(document));
+        return new SarifPlaces(
+                relative(root, document), relative(root, pom), DocumentLines.of(document, warnings));
+    }
+
+    /**
+     * Returns the {@code pom.xml} in the project directory, or {@code buildFile} when there is none. Plugins such as
+     * flatten-maven-plugin make Maven build from a generated POM, which the repository does not have.
+     */
+    static Path committedPom(Path projectDirectory, Path buildFile) {
+        Path pom = projectDirectory.resolve("pom.xml");
+        return Files.isRegularFile(pom) ? pom : buildFile;
     }
 
     Place of(Finding finding) {
