@@ -120,6 +120,10 @@ abstract class AssessingMojo extends AbstractMojo {
         return new Assessed(assessment.assess(document, files, settings.targets()), document);
     }
 
+    final Path projectPath() {
+        return projectDirectory.toPath();
+    }
+
     final Path openApiPath() {
         return openApiFile.toPath();
     }

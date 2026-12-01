@@ -55,7 +55,7 @@ class SarifReportTest {
 
     private JsonNode written(Finding finding, boolean accepted) throws IOException {
         Path file = repository.resolve("target").resolve("api.sarif");
-        new SarifReport(SarifPlaces.of(document, pom), any -> "abc", any -> accepted)
+        new SarifReport(SarifPlaces.of(document, pom, warning -> {}), any -> "abc", any -> accepted)
                 .write(List.of(finding), "1.0", file);
         return JsonMapper.shared().readTree(Files.readString(file)).path("runs").path(0);
     }
@@ -99,6 +99,14 @@ class SarifReportTest {
                 .path("results").path(0);
 
         assertThat(result.path("suppressions").path(0).path("kind").asString()).isEqualTo("external");
+    }
+
+    @Test
+    void prefersTheProjectsOwnPomToAGeneratedOne() {
+        Path generated = pom.resolveSibling(".flattened-pom.xml");
+
+        assertThat(SarifPlaces.committedPom(pom.getParent(), generated)).isEqualTo(pom);
+        assertThat(SarifPlaces.committedPom(repository.resolve("elsewhere"), generated)).isEqualTo(generated);
     }
 
     @Test

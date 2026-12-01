@@ -91,12 +91,12 @@ steps:
   # ... check out, set up Java, then:
   - run: mvn verify
   - uses: github/codeql-action/upload-sarif@v4
-    if: always()
+    if: always() && hashFiles('target/brekquater-api.sarif') != ''
     with:
       sarif_file: target/brekquater-api.sarif
 ```
 
-Pin the action to a commit in a real workflow. `if: always()` uploads the findings also when `failOn` fails the build. With several modules, upload each module's file with its own `category`.
+Pin the action to a commit in a real workflow. `always()` uploads the findings also when `failOn` fails the build. The `hashFiles` part skips the upload when there is no file, for example when a test failed before the check ran, so that the real failure stays the only one. With several modules, upload each module's file with its own `category`.
 
 - **Where a finding appears:** findings about the API point to their line in the OpenAPI file; test, coverage and vulnerability findings point to the module's `pom.xml`. Paths are relative to the folder that holds `.git`.
 - **Point to a committed file to see findings on your code.** If the OpenAPI file is written by hand and committed, GitHub can show each finding on its line. A file generated into `target/` is not in the repository, and [GitHub's SARIF documentation](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support-for-code-scanning) does not say how it shows such a finding. Findings never point into Java code.
