@@ -11,6 +11,7 @@ import com.brekquater.api.rules.RuleRegistry;
 import com.brekquater.api.rules.Severity;
 import com.brekquater.api.rules.scoring.Grade;
 import com.brekquater.api.rules.scoring.ScoringPolicy;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -59,7 +60,33 @@ class SettingsTest {
     }
 
     @Test
-    void rejectsAWeightThatIsNotANumber() {
-        assertThatIllegalArgumentException().isThrownBy(() -> Settings.scoring(Map.of("MAJOR", "high"), Map.of()));
+    void namesTheParameterAndValueOfANumberThatIsNotOne() {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Settings.scoring(Map.of("MAJOR", "high"), Map.of()))
+                .withMessage("scoreWeights.MAJOR: 'high' is not a number.");
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Settings.scoring(Map.of(), Map.of("A", "top")))
+                .withMessage("gradeMinimums.A: 'top' is not a number.");
+    }
+
+    @Test
+    void namesTheParameterOfAnEmptyEntry() {
+        // Maven passes an empty element on as a null.
+        Map<String, String> empty = Collections.singletonMap("BQ-ERR-001", null);
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Settings.rules(discovered, Set.of(), empty))
+                .withMessage("severityOverrides.BQ-ERR-001 is empty.");
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Settings.rules(discovered, Collections.singleton(null), Map.of()))
+                .withMessage("disabledRules has an empty entry.");
+    }
+
+    @Test
+    void readsFailOnInAnyCase() {
+        assertThat(Settings.failOn("major")).isEqualTo(FailOn.MAJOR);
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Settings.failOn("SEVERE"))
+                .withMessageStartingWith("failOn: 'SEVERE' is not one of");
     }
 }

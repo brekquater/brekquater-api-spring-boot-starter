@@ -5,9 +5,11 @@ package com.brekquater.api.maven;
 
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.Severity;
+import com.brekquater.api.rules.SkippedRule;
 import com.brekquater.api.rules.report.Assessment;
 import com.brekquater.api.rules.scoring.Score;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -24,6 +26,18 @@ final class ConsoleSummary {
     static String line(Finding finding) {
         return finding.severity() + " " + finding.ruleId() + " at " + finding.evidence().location() + ": "
                 + finding.message() + " " + finding.docUrl();
+    }
+
+    /** Says how many rules did not run for lack of an input, and which inputs those are. */
+    static Optional<String> notRun(List<SkippedRule> skipped) {
+        String inputs = skipped.stream()
+                .map(rule -> rule.missingInput().name())
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining(", "));
+        return skipped.isEmpty()
+                ? Optional.empty()
+                : Optional.of("Rules that did not run for lack of an input: " + skipped.size() + " (" + inputs + ").");
     }
 
     private static String describe(Score score) {

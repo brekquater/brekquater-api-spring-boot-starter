@@ -3,11 +3,10 @@
 
 package com.brekquater.api.maven;
 
-import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.Severity;
 
 /** The least serious finding that fails the build. The score never fails it. */
-public enum FailOn {
+enum FailOn {
 
     /** Findings are only reported. */
     NONE,
@@ -18,7 +17,7 @@ public enum FailOn {
     /** Minor, major and blocker findings fail the build. */
     MINOR;
 
-    boolean fails(Finding finding) {
-        return this != NONE && finding.severity().compareTo(Severity.valueOf(name())) <= 0;
+    boolean fails(Severity severity) {
+        return this != NONE && severity.compareTo(Severity.valueOf(name())) <= 0;
     }
 }

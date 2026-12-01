@@ -76,6 +76,8 @@ class OpenApiDocumentTest {
 
 It needs the `spring-boot-starter-webmvc-test` test dependency. If Spring Security protects `/v3/api-docs`, permit it in the test.
 
+**If you skip tests**, also skip the check: `mvn verify -DskipTests -Dbrekquater.skip=true`. Otherwise a clean build fails because the test did not write the document, and without `clean` the check reads the document of an earlier build.
+
 ## Fail the build
 
 `failOn` names the least serious finding that fails the build. The score never fails it.
@@ -87,6 +89,15 @@ It needs the `spring-boot-starter-webmvc-test` test dependency. If Spring Securi
 | `MAJOR` | major and blocker findings |
 | `MINOR` | minor, major and blocker findings |
 
+With any value but `NONE`, the build also fails when the check is incomplete, because that would otherwise look like an API with nothing wrong:
+
+- the document has no operations;
+- a report or the baseline is there but cannot be used;
+- a file or directory that the configuration names does not exist;
+- a rule serious enough to fail the build crashed.
+
+With `NONE`, these are only warnings. A report you did not name that is simply not there is fine: its rules are listed as not run.
+
 To accept one finding where it occurs, suppress it in the document with [`x-brekquater-ignore`](configuration.md), as with the starter. The report is written before the build fails.
 
 ## Settings
@@ -96,7 +107,7 @@ The plugin does not read `application.yml`. If you change rules or scoring there
 | Parameter | Default | What it does |
 |---|---|---|
 | `openApiFile` | `target/openapi.json` | The document to check. Also `-Dbrekquater.openApiFile=...` |
-| `failOn` | `NONE` | See above. Also `-Dbrekquater.failOn=...` |
+| `failOn` | `NONE` | See above; any case. Also `-Dbrekquater.failOn=...` |
 | `skip` | `false` | Skips the check. Also `-Dbrekquater.skip=true` |
 | `reportFile` | `target/brekquater-api-report.json` | Where the JSON report is written |
 | `disabledRules` | none | Rules that do not run |
