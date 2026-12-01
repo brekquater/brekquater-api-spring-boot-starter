@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.boot;
+package com.brekquater.api.rules.openapi;
 
 import com.brekquater.api.rules.evidence.UnreadableReportException;
 import io.swagger.v3.core.util.Json;
@@ -29,7 +29,8 @@ final class BaselineDocumentReader {
     private static final char JSON_OBJECT = '{';
     private static final char BYTE_ORDER_MARK = '﻿';
     private static final int UTF_16_MARK = 0xFE;
-    // SnakeYAML stops at 3 million characters by default; allow as much as any report may be.
+    // SnakeYAML stops at 3 million characters by default; allow as much as any report may be, 50 MB.
+    private static final int YAML_CODE_POINT_LIMIT = 50 * 1024 * 1024;
     private static final ObjectMapper YAML = new YAMLMapper(YAMLFactory.builder()
             .loadSettings(loadSettings())
             .build());
@@ -86,7 +87,7 @@ final class BaselineDocumentReader {
 
     private static LoadSettings loadSettings() {
         return LoadSettings.builder()
-                .setCodePointLimit((int) BuildReportFiles.MAXIMUM_BYTES)
+                .setCodePointLimit(YAML_CODE_POINT_LIMIT)
                 .build();
     }
 }

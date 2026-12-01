@@ -6,12 +6,14 @@ package com.brekquater.api.boot;
 import com.brekquater.api.rules.Rule;
 import com.brekquater.api.rules.RuleEngine;
 import com.brekquater.api.rules.RuleRegistry;
+import com.brekquater.api.rules.files.BuildReportFiles;
 import com.brekquater.api.rules.report.ReportWriter;
 import com.brekquater.api.rules.scoring.ScoreCalculator;
 import java.time.Clock;
 import java.util.List;
 import java.util.ServiceLoader;
 import java.util.stream.Stream;
+import org.apache.commons.logging.LogFactory;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.core.properties.SwaggerUiConfigProperties;
 import org.springdoc.core.properties.SwaggerUiOAuthProperties;
@@ -86,7 +88,9 @@ public final class BrekquaterApiAutoConfiguration {
     AssessmentService brekquaterAssessmentService(
             RuleRegistry registry, ScoreCalculator calculator, BrekquaterApiProperties properties) {
         AssessmentInputs inputs = new AssessmentInputs(
-                new BuildReportFiles(ReportLocations.of(properties.reports())),
+                new BuildReportFiles(
+                        ConfiguredReportLocations.of(properties.reports()),
+                        LogFactory.getLog(BuildReportFiles.class)::warn),
                 properties.thresholds().coverageTargets());
         AssessmentService engine = new EngineAssessmentService(new EngineAssessmentService.Collaborators(
                 inputs, new RuleEngine(registry), calculator, Clock.systemUTC()));

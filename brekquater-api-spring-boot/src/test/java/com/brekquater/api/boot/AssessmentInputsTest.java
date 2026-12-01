@@ -9,6 +9,8 @@ import com.brekquater.api.rules.ApiChange;
 import com.brekquater.api.rules.AssessmentContext;
 import com.brekquater.api.rules.CoverageTargets;
 import com.brekquater.api.rules.ReportStatus;
+import com.brekquater.api.rules.files.BuildReportFiles;
+import com.brekquater.api.rules.files.ReportLocations;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,7 +32,7 @@ class AssessmentInputsTest {
     private AssessmentInputs inputsWithBaseline(String content) throws IOException {
         Path baseline = Files.writeString(project.resolve("openapi-baseline.json"), content);
         ReportLocations locations = new ReportLocations(Optional.empty(), List.of(), List.of(), Optional.of(baseline));
-        return new AssessmentInputs(new BuildReportFiles(locations), CoverageTargets.DEFAULTS);
+        return new AssessmentInputs(new BuildReportFiles(locations, message -> {}), CoverageTargets.DEFAULTS);
     }
 
     @Test

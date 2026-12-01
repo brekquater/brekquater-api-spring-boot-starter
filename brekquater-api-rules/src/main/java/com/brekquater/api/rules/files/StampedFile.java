@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.boot;
+package com.brekquater.api.rules.files;
 
 import com.brekquater.api.rules.ReportFile;
 import java.io.IOException;
