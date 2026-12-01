@@ -4,6 +4,7 @@
 package com.brekquater.api.maven;
 
 import com.brekquater.api.rules.CoverageTargets;
+import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.RuleEngine;
 import com.brekquater.api.rules.RuleRegistry;
 import com.brekquater.api.rules.evidence.UnreadableReportException;
@@ -109,13 +110,14 @@ abstract class AssessingMojo extends AbstractMojo {
         }
     }
 
-    final Assessment assess(RuleSettings settings, ProjectReports reports) throws MojoExecutionException {
+    final Assessed assess(RuleSettings settings, ProjectReports reports) throws MojoExecutionException {
         ProjectAssessment assessment = new ProjectAssessment(
                 new RuleEngine(settings.rules()),
                 ScoreCalculator.riskWeighted(settings.scoring()),
                 Clock.systemUTC());
         BuildReportFiles files = new BuildReportFiles(reports.locations(), getLog()::warn);
-        return assessment.assess(readDocument(), files, settings.targets());
+        ApiDocument document = readDocument();
+        return new Assessed(assessment.assess(document, files, settings.targets()), document);
     }
 
     final ProjectReports projectReports() {
@@ -164,6 +166,18 @@ abstract class AssessingMojo extends AbstractMojo {
 
     /** The rule and score settings, read and checked. */
     record RuleSettings(RuleRegistry rules, ScoringPolicy scoring, CoverageTargets targets) {}
+
+    /** An assessment together with the document it assessed. */
+    record Assessed(Assessment assessment, ApiDocument document) {
+
+        FindingKey keyOf(Finding finding) {
+            return FindingKey.of(finding, document);
+        }
+
+        List<FindingKey> keys() {
+            return assessment.result().findings().stream().map(this::keyOf).toList();
+        }
+    }
 
     /** Reads one setting or a group of them. */
     @FunctionalInterface

@@ -50,16 +50,20 @@ public final class CheckMojo extends AssessingMojo {
             getLog().info("The API check is skipped.");
             return;
         }
-        Gate gate = new Gate(configured(() -> Settings.failOn(failOn)), accepted());
+        FailOn threshold = configured(() -> Settings.failOn(failOn));
+        AcceptedFindings accepted = accepted();
         RuleSettings settings = ruleSettings();
         ProjectReports reports = projectReports();
-        Assessment assessment = assess(settings, reports);
-        write(assessment);
-        List<String> gaps = gaps(assessment.result(), gate.gatedRules(settings), reports);
-        print(assessment, gate);
+        Assessed assessed = assess(settings, reports);
+        write(assessed.assessment());
+        Gate gate = new Gate(threshold, finding -> accepted.covers(assessed.keyOf(finding)));
+        AssessmentResult result = assessed.assessment().result();
+        List<String> gaps = gaps(result, gate.gatedRules(settings), reports);
+        print(assessed.assessment(), gate);
+        ConsoleSummary.accepted(accepted, assessed.keys(), result.skippedRules()).ifPresent(getLog()::info);
         gaps.forEach(getLog()::warn);
         getLog().info("Report written to " + reportFile);
-        gate.enforce(assessment.result().findings(), gaps);
+        gate.enforce(result.findings(), gaps);
     }
 
     private AcceptedFindings accepted() throws MojoExecutionException {
@@ -93,7 +97,6 @@ public final class CheckMojo extends AssessingMojo {
         AssessmentResult result = assessment.result();
         getLog().info(ConsoleSummary.headline(assessment));
         result.findings().forEach(finding -> print(finding, gate));
-        ConsoleSummary.accepted(gate.accepted(), result.findings()).ifPresent(getLog()::info);
         ConsoleSummary.notRun(result.skippedRules()).ifPresent(getLog()::info);
         result.failedRules().forEach(
                 failed -> getLog().warn(failed.ruleId() + " failed with " + failed.error() + " and was left out."));
@@ -103,7 +106,7 @@ public final class CheckMojo extends AssessingMojo {
         if (gate.fails(finding)) {
             getLog().warn(ConsoleSummary.line(finding));
         } else {
-            String mark = gate.accepted().covers(finding) ? "(accepted) " : "";
+            String mark = gate.accepted().test(finding) ? "(accepted) " : "";
             getLog().info(mark + ConsoleSummary.line(finding));
         }
     }

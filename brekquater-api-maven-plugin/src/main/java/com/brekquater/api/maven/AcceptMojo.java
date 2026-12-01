@@ -25,9 +25,10 @@ public final class AcceptMojo extends AssessingMojo {
     public void execute() throws MojoExecutionException, MojoFailureException {
         RuleSettings settings = ruleSettings();
         ProjectReports reports = projectReports();
-        AssessmentResult result = assess(settings, reports).result();
+        Assessed assessed = assess(settings, reports);
+        AssessmentResult result = assessed.assessment().result();
         refuseIncomplete(result, settings, reports);
-        AcceptedFindings accepted = AcceptedFindings.of(result.findings());
+        AcceptedFindings accepted = AcceptedFindings.of(assessed.keys());
         write(accepted, acceptedPath());
         getLog().info("Accepted findings: " + accepted.size() + ". Written to " + acceptedPath() + "; commit it.");
         ConsoleSummary.notRun(result.skippedRules()).ifPresent(getLog()::warn);

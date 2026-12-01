@@ -31,18 +31,28 @@ final class ConsoleSummary {
     /**
      * Says how many findings are accepted, and how many accepted entries matched nothing, or nothing when the project
      * has accepted none.
+     *
+     * @param found the key of each finding
+     * @param skipped the rules that did not run, whose accepted findings cannot be matched
      */
-    static Optional<String> accepted(AcceptedFindings accepted, List<Finding> findings) {
+    static Optional<String> accepted(AcceptedFindings accepted, List<FindingKey> found, List<SkippedRule> skipped) {
         if (accepted.size() == 0) {
             return Optional.empty();
         }
         String counted = "Accepted findings, which do not fail the build: "
-                + findings.stream().filter(accepted::covers).count() + ".";
-        long unmatched = accepted.unmatchedBy(findings);
+                + found.stream().filter(accepted::covers).count() + ".";
+        long unmatched = accepted.unmatchedBy(found);
         return Optional.of(unmatched == 0
                 ? counted
-                : counted + " Accepted entries that matched no finding: " + unmatched
-                        + ". The accept goal removes them.");
+                : counted + " Accepted entries that matched no finding: " + unmatched + ". " + advice(skipped));
+    }
+
+    // An entry can be unmatched only because its rule had no input, and accepting again would then lose it.
+    private static String advice(List<SkippedRule> skipped) {
+        return skipped.isEmpty()
+                ? "The accept goal removes them."
+                : "Some may belong to rules that did not run. Run the accept goal only with every report you use, "
+                        + "or it removes their entries too.";
     }
 
     /** Says how many rules did not run for lack of an input, and which inputs those are. */

@@ -111,9 +111,10 @@ mvn verify -Dbrekquater.skip=true brekquater-api:accept
 The build runs as usual with the check skipped, so the OpenAPI document and the reports are current. Then `accept` writes every finding to `brekquater-accepted.json` in the project directory. Commit that file. Put the plugin's `<configuration>` on the plugin itself, not inside an `<execution>`, so that both goals use it.
 
 - **Accepted findings do not fail the build.** They are still printed, marked `(accepted)`, stay in the JSON report and still count towards the score.
-- **A finding is recognised by its rule and location**, so a new version that words a message differently changes nothing. Renaming a path or schema moves its findings, so they count as new.
-- **Vulnerability and breaking-change findings must also have the same message**, because several share one location: a new vulnerability in an accepted package, or a second breaking change to an accepted operation, fails the build. They need accepting again if their message changes, for example when a vulnerability's score or your API version changes.
-- **`accept` replaces the file** with what it finds now, so entries for fixed findings are dropped. The check says how many entries matched nothing. Rules that lack their input, such as a vulnerability report you did not generate in this run, find nothing, so their entries are dropped too.
+- **A finding is recognised by its rule, location and message.** If anything it names changes, such as one more credential in a URL, it is new and fails the build. A later version that rewords a message also makes those findings new, as do a vulnerability's new score or a new API version in `BQ-EVO-008`'s message. Accept them again.
+- **A location in a list**, such as `/servers/0`, also stores a fingerprint of the item there (`item`), so a different server, parameter or schema branch in that position is new. Reordering the list or editing the item makes its findings new too.
+- **Coverage is the exception:** it is recognised without its message, which changes with every percentage. Once low coverage is accepted, **it can fall further without failing the build.** Do not accept `BQ-TST-001` and `BQ-TST-002` findings if you want coverage to stay a gate.
+- **`accept` replaces the file** with what it finds now, so entries for fixed findings are dropped. The check says how many entries matched nothing, and warns when some may belong to rules that did not run. Rules that lack their input, such as a vulnerability report you did not generate in this run, find nothing, so their entries are dropped too.
 - **`accept` writes nothing when the assessment is incomplete**, for the same reasons that fail the check.
 - **A damaged accepted file fails the build**, whatever `failOn` says.
 
@@ -122,7 +123,8 @@ The build runs as usual with the check skipped, so the OpenAPI document and the 
   "schemaVersion" : 1,
   "findings" : [ {
     "ruleId" : "BQ-ERR-001",
-    "location" : "/paths/~1orders/get"
+    "location" : "/paths/~1orders/get",
+    "message" : "Operation documents no error response."
   } ]
 }
 ```

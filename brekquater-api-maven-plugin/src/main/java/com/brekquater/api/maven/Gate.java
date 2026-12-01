@@ -7,6 +7,7 @@ import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.Rule;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.apache.maven.plugin.MojoFailureException;
 
@@ -14,12 +15,12 @@ import org.apache.maven.plugin.MojoFailureException;
  * Decides whether the build passes.
  *
  * @param failOn the least serious finding that fails it
- * @param accepted the findings that do not, whatever their severity
+ * @param accepted tells whether a finding was accepted, in which case it does not, whatever its severity
  */
-record Gate(FailOn failOn, AcceptedFindings accepted) {
+record Gate(FailOn failOn, Predicate<Finding> accepted) {
 
     boolean fails(Finding finding) {
-        return failOn.fails(finding.severity()) && !accepted.covers(finding);
+        return failOn.fails(finding.severity()) && !accepted.test(finding);
     }
 
     /** Returns the IDs of the rules serious enough to fail the build. */
