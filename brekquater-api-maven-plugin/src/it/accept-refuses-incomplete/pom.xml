@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-License-Identifier: Apache-2.0
+  Copyright Brekquater
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.brekquater.it</groupId>
+  <artifactId>accept-refuses-incomplete</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>com.brekquater</groupId>
+        <artifactId>brekquater-api-maven-plugin</artifactId>
+        <version>@project.version@</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+          <openApiFile>${project.basedir}/openapi.yaml</openApiFile>
+          <failOn>MINOR</failOn>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

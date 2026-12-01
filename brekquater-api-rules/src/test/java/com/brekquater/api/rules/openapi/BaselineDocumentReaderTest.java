@@ -6,6 +6,7 @@ package com.brekquater.api.rules.openapi;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.evidence.UnreadableReportException;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.io.ByteArrayInputStream;
@@ -56,6 +57,23 @@ class BaselineDocumentReaderTest {
 
         assertThatThrownBy(() -> read(tooLarge))
                 .isInstanceOf(UnreadableReportException.class).hasMessage("It is larger than 50 MB.");
+    }
+
+    @Test
+    void saysWhatStandsAtEachListPositionAPointerPassesThrough() {
+        ApiDocument document = ApiDocument.read(new ByteArrayInputStream("""
+                openapi: 3.1.0
+                info: {title: Orders API, version: 1.0.0}
+                servers: [{url: 'http://a.example.com', description: Old}]
+                paths:
+                  /orders:
+                    get: {responses: {'200': {description: OK}}}
+                """.getBytes(StandardCharsets.UTF_8)));
+
+        assertThat(document.listItemsAlong(new JsonPointer("/servers/0")))
+                .containsExactly("{\"description\":\"Old\",\"url\":\"http://a.example.com\"}");
+        assertThat(document.listItemsAlong(new JsonPointer("/paths/~1orders/get/responses/200"))).isEmpty();
+        assertThat(document.listItemsAlong(new JsonPointer("/servers/7"))).isEmpty();
     }
 
     @Test

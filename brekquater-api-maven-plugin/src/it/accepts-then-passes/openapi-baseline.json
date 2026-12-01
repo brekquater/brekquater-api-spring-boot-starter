@@ -1,0 +1,7 @@
+openapi: 3.1.0
+info: {title: Orders API, version: 1.0.0}
+paths:
+  /orders:
+    get:
+      parameters: [{name: size, in: query, schema: {type: integer}}, {name: page, in: query, schema: {type: integer}}]
+      responses: {'200': {description: OK}}

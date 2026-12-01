@@ -13,7 +13,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
-- `brekquater-api-maven-plugin`: its `check` goal runs the rules on an OpenAPI file during the build, without starting the application. It writes the same JSON report as the starter and fails the build only for the severities `failOn` names (none by default). See [the Maven plugin](docs/maven-plugin.md).
+- `brekquater-api-maven-plugin`: its `check` goal runs the rules on an OpenAPI file during the build, without starting the application. It writes the same JSON report as the starter and fails the build only for the severities `failOn` names (none by default). Its `accept` goal records the current findings in `brekquater-accepted.json`, so only new ones fail the build. See [the Maven plugin](docs/maven-plugin.md).
 - 9 rules, checked against what springdoc generates for real controllers:
   - design: a `200` has a body, otherwise `204` (`BQ-DES-005`); no two paths differ only in variable names (`BQ-DES-006`); `204`, `205` and `304` have no body (`BQ-DES-007`); `PATCH` uses JSON Merge Patch or JSON Patch (`BQ-DES-008`); schema patterns are anchored with `^` and `$` (`BQ-DES-009`);
   - documentation: no `*/*` media types (`BQ-DOC-008`);

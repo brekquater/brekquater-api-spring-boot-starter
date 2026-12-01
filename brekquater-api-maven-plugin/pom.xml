@@ -25,6 +25,10 @@
       <groupId>com.brekquater</groupId>
       <artifactId>brekquater-api-rules</artifactId>
     </dependency>
+    <dependency>
+      <groupId>tools.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
     <!-- Maven provides both of these while the plugin runs. -->
     <dependency>
       <groupId>org.apache.maven</groupId>

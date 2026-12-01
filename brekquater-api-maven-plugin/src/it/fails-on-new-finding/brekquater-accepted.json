@@ -1,0 +1,8 @@
+{
+  "schemaVersion" : 1,
+  "findings" : [ {
+    "ruleId" : "BQ-EVO-002",
+    "location" : "/paths/~1orders/get",
+    "message" : "The query parameter size is required now, but was optional or absent in the baseline."
+  } ]
+}
