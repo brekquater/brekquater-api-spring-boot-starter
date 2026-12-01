@@ -100,6 +100,35 @@ With `NONE`, these are only warnings. A report you did not name that is simply n
 
 To accept one finding where it occurs, suppress it in the document with [`x-brekquater-ignore`](configuration.md), as with the starter. The report is written before the build fails.
 
+## Accept what you have now
+
+On an existing API, set `failOn` without fixing everything first: accept today's findings, and the build fails only for new ones.
+
+```bash
+mvn verify -Dbrekquater.skip=true brekquater-api:accept
+```
+
+The build runs as usual with the check skipped, so the OpenAPI document and the reports are current. Then `accept` writes every finding to `brekquater-accepted.json` in the project directory. Commit that file. Put the plugin's `<configuration>` on the plugin itself, not inside an `<execution>`, so that both goals use it.
+
+- **Accepted findings do not fail the build.** They are still printed, marked `(accepted)`, stay in the JSON report and still count towards the score.
+- **A finding is recognised by its rule and location**, so a new version that words a message differently changes nothing. Renaming a path or schema moves its findings, so they count as new.
+- **Vulnerability and breaking-change findings must also have the same message**, because several share one location: a new vulnerability in an accepted package, or a second breaking change to an accepted operation, fails the build. They need accepting again if their message changes, for example when a vulnerability's score or your API version changes.
+- **`accept` replaces the file** with what it finds now, so entries for fixed findings are dropped. The check says how many entries matched nothing. Rules that lack their input, such as a vulnerability report you did not generate in this run, find nothing, so their entries are dropped too.
+- **`accept` writes nothing when the assessment is incomplete**, for the same reasons that fail the check.
+- **A damaged accepted file fails the build**, whatever `failOn` says.
+
+```json
+{
+  "schemaVersion" : 1,
+  "findings" : [ {
+    "ruleId" : "BQ-ERR-001",
+    "location" : "/paths/~1orders/get"
+  } ]
+}
+```
+
+To accept one finding for good, with the reason next to the code, use [`x-brekquater-ignore`](configuration.md) instead.
+
 ## Settings
 
 The plugin does not read `application.yml`. If you change rules or scoring there, repeat the change in the plugin's configuration so that both give the same result.
@@ -108,6 +137,7 @@ The plugin does not read `application.yml`. If you change rules or scoring there
 |---|---|---|
 | `openApiFile` | `target/openapi.json` | The document to check. Also `-Dbrekquater.openApiFile=...` |
 | `failOn` | `NONE` | See above; any case. Also `-Dbrekquater.failOn=...` |
+| `acceptedFile` | `brekquater-accepted.json` | The accepted findings |
 | `skip` | `false` | Skips the check. Also `-Dbrekquater.skip=true` |
 | `reportFile` | `target/brekquater-api-report.json` | Where the JSON report is written |
 | `disabledRules` | none | Rules that do not run |

@@ -28,6 +28,23 @@ final class ConsoleSummary {
                 + finding.message() + " " + finding.docUrl();
     }
 
+    /**
+     * Says how many findings are accepted, and how many accepted entries matched nothing, or nothing when the project
+     * has accepted none.
+     */
+    static Optional<String> accepted(AcceptedFindings accepted, List<Finding> findings) {
+        if (accepted.size() == 0) {
+            return Optional.empty();
+        }
+        String counted = "Accepted findings, which do not fail the build: "
+                + findings.stream().filter(accepted::covers).count() + ".";
+        long unmatched = accepted.unmatchedBy(findings);
+        return Optional.of(unmatched == 0
+                ? counted
+                : counted + " Accepted entries that matched no finding: " + unmatched
+                        + ". The accept goal removes them.");
+    }
+
     /** Says how many rules did not run for lack of an input, and which inputs those are. */
     static Optional<String> notRun(List<SkippedRule> skipped) {
         String inputs = skipped.stream()

@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright Brekquater
+
+package com.brekquater.api.maven;
+
+import com.brekquater.api.rules.Finding;
+import com.brekquater.api.rules.Rule;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.apache.maven.plugin.MojoFailureException;
+
+/**
+ * Decides whether the build passes.
+ *
+ * @param failOn the least serious finding that fails it
+ * @param accepted the findings that do not, whatever their severity
+ */
+record Gate(FailOn failOn, AcceptedFindings accepted) {
+
+    boolean fails(Finding finding) {
+        return failOn.fails(finding.severity()) && !accepted.covers(finding);
+    }
+
+    /** Returns the IDs of the rules serious enough to fail the build. */
+    Set<String> gatedRules(AssessingMojo.RuleSettings settings) {
+        return settings.rules().rules().stream()
+                .filter(rule -> failOn.fails(rule.severity()))
+                .map(Rule::id)
+                .collect(Collectors.toSet());
+    }
+
+    void enforce(List<Finding> findings, List<String> gaps) throws MojoFailureException {
+        if (failOn == FailOn.NONE) {
+            return;
+        }
+        long failing = findings.stream().filter(this::fails).count();
+        if (!gaps.isEmpty()) {
+            throw new MojoFailureException("The check is incomplete, so it cannot pass with failOn " + failOn + ": "
+                    + String.join(" ", gaps) + " Findings of that severity or worse: " + failing + ".");
+        }
+        if (failing > 0) {
+            throw new MojoFailureException("Findings of severity " + failOn + " or worse: " + failing
+                    + ". Fix or suppress them, accept them with the accept goal, or change failOn.");
+        }
+    }
+}
