@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.boot;
+package com.brekquater.api.rules.files;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -9,15 +9,16 @@ import com.brekquater.api.rules.BuildReport;
 import com.brekquater.api.rules.BuildReports;
 import com.brekquater.api.rules.ReportFile;
 import com.brekquater.api.rules.ReportStatus;
-import io.swagger.v3.oas.models.OpenAPI;
+import com.brekquater.api.rules.openapi.ApiDocument;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -91,6 +92,18 @@ class BuildReportFilesTest {
     }
 
     @Test
+    void warnsAboutAnUnreadableReportByFileNameOnly() throws IOException {
+        write("target/osv-scanner.json", "{\"results\": [");
+        List<String> warnings = new ArrayList<>();
+
+        new BuildReportFiles(defaults(), warnings::add).read();
+
+        assertThat(warnings).singleElement().asString()
+                .contains("osv-scanner.json")
+                .doesNotContain(project.toString());
+    }
+
+    @Test
     void marksAllTestResultsAsUnreadableWhenOneTestReportIsBroken() throws IOException {
         write("target/surefire-reports/TEST-A.xml", PASSING_SUITE);
         write("target/surefire-reports/TEST-B.xml", "<testsuite>");
@@ -117,13 +130,13 @@ class BuildReportFilesTest {
         write("build/coverage.xml", JACOCO);
         write("build/results.xml", PASSING_SUITE);
         write("build/scan.json", OSV_SCANNER);
-        ReportLocations configured = ReportLocations.of(new BrekquaterApiProperties.Reports(
-                project.resolve("build/coverage.xml").toString(),
-                List.of(project.resolve("build/results.xml").toString()),
-                project.resolve("build/scan.json").toString(),
-                project.resolve("build/baseline.yaml").toString()));
+        ReportLocations configured = new ReportLocations(
+                Optional.of(project.resolve("build/coverage.xml")),
+                List.of(project.resolve("build/results.xml")),
+                List.of(project.resolve("build/scan.json")),
+                Optional.empty());
 
-        BuildReports reports = new BuildReportFiles(configured).read();
+        BuildReports reports = filesAt(configured).read();
 
         assertThat(reports.coverage().status()).isEqualTo(ReportStatus.READ);
         assertThat(reports.testResults().file().map(ReportFile::name)).contains("results.xml");
@@ -148,9 +161,9 @@ class BuildReportFilesTest {
                 {"openapi": "3.0.1", "info": {"title": "Orders API", "version": "1.0.0"}, "paths": {}}
                 """);
 
-        BuildReport<OpenAPI> baseline = filesAt(defaults()).baseline();
+        BuildReport<ApiDocument> baseline = filesAt(defaults()).baseline();
 
-        assertThat(baseline.content().map(openApi -> openApi.getInfo().getVersion())).contains("1.0.0");
+        assertThat(baseline.content().map(api -> api.context().document().version())).contains("1.0.0");
         assertThat(baseline.file().map(ReportFile::name)).contains("openapi-baseline.json");
     }
 
@@ -163,12 +176,12 @@ class BuildReportFilesTest {
                   /orders:
                     get: {responses: {'200': {description: OK}}}
                 """);
-        ReportLocations configured = ReportLocations.of(new BrekquaterApiProperties.Reports(
-                null, null, null, project.resolve("build/baseline.yaml").toString()));
+        ReportLocations configured = new ReportLocations(
+                Optional.empty(), List.of(), List.of(), Optional.of(project.resolve("build/baseline.yaml")));
 
-        BuildReport<OpenAPI> baseline = new BuildReportFiles(configured).baseline();
+        BuildReport<ApiDocument> baseline = filesAt(configured).baseline();
 
-        assertThat(baseline.content().map(openApi -> openApi.getPaths().keySet())).contains(Set.of("/orders"));
+        assertThat(baseline.content().map(api -> api.context().document().operationCount())).contains(1);
     }
 
     @Test
@@ -182,11 +195,11 @@ class BuildReportFilesTest {
     void readsNothingWhenToldToLookNowhere() throws IOException {
         write("target/site/jacoco/jacoco.xml", JACOCO);
 
-        assertThat(new BuildReportFiles(ReportLocations.NONE).read()).isEqualTo(BuildReports.none());
+        assertThat(filesAt(ReportLocations.NONE).read()).isEqualTo(BuildReports.none());
     }
 
     private ReportLocations defaults() {
-        ReportLocations maven = ReportLocations.of(new BrekquaterApiProperties.Reports(null, null, null, null));
+        ReportLocations maven = ReportLocations.mavenDefaults();
         return new ReportLocations(
                 maven.coverage().map(project::resolve),
                 maven.testResults().stream().map(project::resolve).toList(),
@@ -195,7 +208,7 @@ class BuildReportFilesTest {
     }
 
     private static BuildReportFiles filesAt(ReportLocations locations) {
-        return new BuildReportFiles(locations);
+        return new BuildReportFiles(locations, message -> {});
     }
 
     private Path write(String relativePath, String content) throws IOException {

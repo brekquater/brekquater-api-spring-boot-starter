@@ -1,19 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.boot;
+package com.brekquater.api.rules.files;
 
+import com.brekquater.api.rules.ApiChanges;
 import com.brekquater.api.rules.BuildReport;
 import com.brekquater.api.rules.BuildReports;
 import com.brekquater.api.rules.Coverage;
 import com.brekquater.api.rules.ReportFile;
+import com.brekquater.api.rules.ReportStatus;
 import com.brekquater.api.rules.TestResults;
 import com.brekquater.api.rules.Vulnerabilities;
 import com.brekquater.api.rules.evidence.JacocoXmlReport;
 import com.brekquater.api.rules.evidence.JunitXmlReport;
 import com.brekquater.api.rules.evidence.UnreadableReportException;
 import com.brekquater.api.rules.evidence.VulnerabilityReport;
-import io.swagger.v3.oas.models.OpenAPI;
+import com.brekquater.api.rules.openapi.ApiDocument;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serial;
@@ -23,34 +25,41 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 /**
  * Finds the build reports on disk and reads them. Only file names ever leave this class: the reports it returns and
- * the warnings it logs never contain a directory, so they reveal nothing about the machine's layout.
+ * the warnings it gives never contain a directory, so they reveal nothing about the machine's layout.
  */
-final class BuildReportFiles {
+public final class BuildReportFiles {
 
-    // Real reports are far smaller; the limit only stops a stray file from exhausting memory.
-    static final long MAXIMUM_BYTES = 50L * 1024 * 1024;
+    // Reports and documents share one limit, which only stops a stray file from exhausting memory.
+    static final long MAXIMUM_BYTES = ApiDocument.MAXIMUM_BYTES;
 
-    private static final Log LOGGER = LogFactory.getLog(BuildReportFiles.class);
     private static final String TEST_REPORT_PREFIX = "TEST-";
     private static final String TEST_REPORT_SUFFIX = ".xml";
 
     private final ReportLocations locations;
+    private final Consumer<String> warnings;
 
-    BuildReportFiles(ReportLocations locations) {
-        this.locations = locations;
+    /**
+     * Reads the reports at {@code locations}.
+     *
+     * @param locations where to look for each report
+     * @param warnings is told, in a sentence fit for a log, why a file that was found was not used
+     */
+    public BuildReportFiles(ReportLocations locations, Consumer<String> warnings) {
+        this.locations = Objects.requireNonNull(locations, "locations");
+        this.warnings = Objects.requireNonNull(warnings, "warnings");
     }
 
     /** Returns a value that changes whenever a report appears, disappears or is rewritten; it only reads metadata. */
-    String fingerprint() {
+    public String fingerprint() {
         return Stream.of(locations.coverage().stream(), testReports().stream(), vulnerabilityReport().stream(),
                         locations.baseline().stream())
                 .flatMap(Function.identity())
@@ -60,16 +69,41 @@ final class BuildReportFiles {
                 .collect(Collectors.joining("|"));
     }
 
-    BuildReports read() {
+    /** Returns the coverage, test result and vulnerability reports. */
+    public BuildReports read() {
         return new BuildReports(coverage(), testResults(), vulnerabilities());
     }
 
-    /** Returns the OpenAPI document of the last release, which the assessment compares with the current one. */
-    BuildReport<OpenAPI> baseline() {
+    /**
+     * Returns how {@code current} differs from the committed OpenAPI document of the last release: missing when there
+     * is no such file, unreadable when it cannot be read or compared.
+     */
+    public BuildReport<ApiChanges> changesSinceBaseline(ApiDocument current) {
+        BuildReport<ApiDocument> baseline = baseline();
+        if (baseline.status() == ReportStatus.UNREADABLE) {
+            return BuildReport.unreadable(baseline.file().orElseThrow());
+        }
+        return baseline.content()
+                .map(previous -> compare(previous, current, baseline.file().orElseThrow()))
+                .orElse(BuildReport.missing());
+    }
+
+    BuildReport<ApiDocument> baseline() {
         return locations.baseline()
                 .flatMap(StampedFile::of)
-                .map(file -> readOne(file, BaselineDocumentReader::read))
+                .map(file -> readOne(file, ApiDocument::read))
                 .orElse(BuildReport.missing());
+    }
+
+    // The baseline is the user's file, so a comparison that fails only skips the rules that need it.
+    private BuildReport<ApiChanges> compare(ApiDocument previous, ApiDocument current, ReportFile file) {
+        try {
+            return BuildReport.read(current.changesSince(previous), file);
+        } catch (RuntimeException exception) {
+            warnings.accept("The baseline document " + file.name() + " could not be compared with the current one ("
+                    + exception.getClass().getName() + "), so the BQ-EVO rules are skipped.");
+            return BuildReport.unreadable(file);
+        }
     }
 
     private BuildReport<Coverage> coverage() {
@@ -101,7 +135,7 @@ final class BuildReportFiles {
         }
     }
 
-    private static <T> BuildReport<T> readOne(StampedFile file, Function<InputStream, T> reader) {
+    private <T> BuildReport<T> readOne(StampedFile file, Function<InputStream, T> reader) {
         try {
             return BuildReport.read(parse(file, reader), file.reportFile());
         } catch (UnusableReport unreadable) {
@@ -109,7 +143,7 @@ final class BuildReportFiles {
         }
     }
 
-    private static <T> T parse(StampedFile file, Function<InputStream, T> reader) {
+    private <T> T parse(StampedFile file, Function<InputStream, T> reader) {
         if (file.size() > MAXIMUM_BYTES) {
             throw unreadable(file, "It is larger than 50 MB.");
         }
@@ -122,8 +156,8 @@ final class BuildReportFiles {
         }
     }
 
-    private static UnusableReport unreadable(StampedFile file, String reason) {
-        LOGGER.warn("The build report " + file.reportFile().name() + " was not used: " + reason
+    private UnusableReport unreadable(StampedFile file, String reason) {
+        warnings.accept("The build report " + file.reportFile().name() + " was not used: " + reason
                 + " The rules that need it are skipped.");
         return new UnusableReport();
     }

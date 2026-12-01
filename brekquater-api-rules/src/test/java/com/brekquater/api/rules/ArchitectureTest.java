@@ -75,6 +75,17 @@ class ArchitectureTest {
     }
 
     @Test
+    void rulesNeverReadFiles() {
+        noClasses()
+                .that()
+                .resideInAPackage(CATALOGUE_PACKAGE)
+                .should()
+                .dependOnClassesThat()
+                .resideInAPackage("com.brekquater.api.rules.files..")
+                .check(PRODUCTION_CLASSES);
+    }
+
+    @Test
     void rulesSeeBuildReportsOnlyThroughTheAssessmentContext() {
         noClasses()
                 .that()

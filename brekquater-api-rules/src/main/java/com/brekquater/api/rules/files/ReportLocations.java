@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.boot;
+package com.brekquater.api.rules.files;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -16,11 +16,11 @@ import java.util.Optional;
  * @param vulnerabilities candidate vulnerability reports, of which the first that exists is read
  * @param baseline the OpenAPI document of the last release
  */
-record ReportLocations(
+public record ReportLocations(
         Optional<Path> coverage, List<Path> testResults, List<Path> vulnerabilities, Optional<Path> baseline) {
 
     /** Looks nowhere, so that no build report is ever found. */
-    static final ReportLocations NONE = new ReportLocations(Optional.empty(), List.of(), List.of(), Optional.empty());
+    public static final ReportLocations NONE = new ReportLocations(Optional.empty(), List.of(), List.of(), Optional.empty());
 
     private static final Path MAVEN_COVERAGE = Path.of("target", "site", "jacoco", "jacoco.xml");
     private static final List<Path> MAVEN_TEST_RESULTS =
@@ -29,20 +29,14 @@ record ReportLocations(
             List.of(Path.of("target", "osv-scanner.json"), Path.of("target", "dependency-check-report.json"));
     private static final Path BASELINE = Path.of("openapi-baseline.json");
 
-    ReportLocations {
+    public ReportLocations {
         testResults = List.copyOf(testResults);
         vulnerabilities = List.copyOf(vulnerabilities);
     }
 
-    static ReportLocations of(BrekquaterApiProperties.Reports reports) {
+    /** Returns where Maven writes each report, and openapi-baseline.json, relative to the working directory. */
+    public static ReportLocations mavenDefaults() {
         return new ReportLocations(
-                Optional.of(reports.coverage().isBlank() ? MAVEN_COVERAGE : Path.of(reports.coverage())),
-                reports.testResults().isEmpty() ? MAVEN_TEST_RESULTS : paths(reports.testResults()),
-                reports.vulnerabilities().isBlank() ? MAVEN_VULNERABILITIES : paths(List.of(reports.vulnerabilities())),
-                Optional.of(reports.baseline().isBlank() ? BASELINE : Path.of(reports.baseline())));
-    }
-
-    private static List<Path> paths(List<String> locations) {
-        return locations.stream().map(Path::of).toList();
+                Optional.of(MAVEN_COVERAGE), MAVEN_TEST_RESULTS, MAVEN_VULNERABILITIES, Optional.of(BASELINE));
     }
 }
