@@ -13,6 +13,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- `brekquater-api-maven-plugin`: its `check` goal runs the rules on an OpenAPI file during the build, without starting the application. It writes the same JSON report as the starter and fails the build only for the severities `failOn` names (none by default). See [the Maven plugin](docs/maven-plugin.md).
 - 9 rules, checked against what springdoc generates for real controllers:
   - design: a `200` has a body, otherwise `204` (`BQ-DES-005`); no two paths differ only in variable names (`BQ-DES-006`); `204`, `205` and `304` have no body (`BQ-DES-007`); `PATCH` uses JSON Merge Patch or JSON Patch (`BQ-DES-008`); schema patterns are anchored with `^` and `$` (`BQ-DES-009`);
   - documentation: no `*/*` media types (`BQ-DOC-008`);
@@ -46,6 +47,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- The schema validator no longer logs `Unknown keyword components` when it checks examples.
 - Built against springdoc-openapi 3.2.1, which brings swagger-core 3.0.0 on Jackson 3. Applications need springdoc-openapi 3.2.1 or later, and the starter no longer uses Jackson 2.
 - The panel inside Swagger UI is now a column on the right of the operations on screens at least 1200 pixels wide; narrower screens keep the collapsible bar under the title. It is also redesigned: a score card with the grade in words, coloured category scores, findings in one list (most severe first) with filters for severity and category and a search box, coverage bars, and a **Refresh** button.
 - The panel and the dashboard use the Brekquater brand: ivory and charcoal surfaces, gold accents, section labels in spaced capitals, and the Brekquater mark. Severity and score colours are unchanged.

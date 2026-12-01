@@ -55,6 +55,8 @@ cd brekquater-api-spring-boot-starter
 
 The score is a weighted pass rate from 0 to 100, in the style of the OpenSSF Scorecard. Categories with nothing to assess are shown as "not assessed" and left out of the score, rather than counted as perfect. Any blocker finding caps the grade at F.
 
+**In your build:** the [Maven plugin](docs/maven-plugin.md) runs the same rules on an OpenAPI file, without starting the application, and can fail the build. It is not released yet.
+
 ## Safe by default
 
 - The panel and the endpoints exist only while the `dev` or `local` profile is active. Elsewhere nothing is registered, unless you set `brekquater.api.panel.mode`.
@@ -103,6 +105,7 @@ Spring MVC only. WebFlux and Spring Boot 3.x are not supported.
 |---|---|
 | `brekquater-api-spring-boot-starter` | The one dependency you add. It contains no code. |
 | `brekquater-api-spring-boot` | Auto-configuration, endpoint, panel and report reading. |
+| `brekquater-api-maven-plugin` | The same rules in a Maven build. |
 | `brekquater-api-rules` | Rules, rule engine and scoring. Pure Java, no Spring. |
 | `brekquater-api-demo` | Sample application and integration test. Not published. |
 

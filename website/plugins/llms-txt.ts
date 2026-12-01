@@ -15,7 +15,7 @@ const DOCS_DIR = path.join(__dirname, '..', '..', 'docs');
 const INTRO = path.join(__dirname, '..', 'llms-intro.md');
 
 // The guides in reading order. The rule catalogue page is left out: it is a filter UI, and the rules are listed anyway.
-const GUIDES = ['index.md', 'configuration.md', 'reports.md'];
+const GUIDES = ['index.md', 'configuration.md', 'reports.md', 'maven-plugin.md'];
 
 type Page = {file: string; title: string; description: string; url: string; body: string};
 

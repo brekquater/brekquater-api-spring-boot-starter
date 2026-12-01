@@ -4,7 +4,9 @@
 package com.brekquater.api.rules.openapi;
 
 import com.networknt.schema.SchemaRegistry;
-import com.networknt.schema.SpecificationVersion;
+import com.networknt.schema.dialect.Dialect;
+import com.networknt.schema.dialect.Dialects;
+import com.networknt.schema.keyword.NonValidationKeyword;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.List;
 import tools.jackson.core.JacksonException;
@@ -13,7 +15,11 @@ import tools.jackson.databind.JsonNode;
 /** Checks one value against one schema with the networknt JSON Schema validator. */
 final class ExampleValidator {
 
-    private final SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
+    // The named schemas travel under "components", where a $ref expects them. Declaring the keyword stops the
+    // validator from warning about it in the log of every application and build.
+    private final SchemaRegistry registry = SchemaRegistry.withDialect(Dialect.builder(Dialects.getDraft202012())
+            .keyword(new NonValidationKeyword("components"))
+            .build());
     private final JsonSchemas schemas;
 
     ExampleValidator(LocalRefs refs) {

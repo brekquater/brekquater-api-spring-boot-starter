@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright Brekquater
+
+package com.brekquater.api.maven;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.brekquater.api.rules.files.ReportLocations;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ProjectReportsTest {
+
+    @TempDir
+    Path project;
+
+    private ProjectReports reports(ReportLocations configured) {
+        return new ProjectReports(configured, ProjectReports.usualLocations(project, project.resolve("out")));
+    }
+
+    @Test
+    void usesTheProjectsUsualLocationsForWhatIsNotConfigured() {
+        ProjectReports reports = reports(ReportLocations.NONE);
+
+        assertThat(reports.locations().baseline()).contains(project.resolve("openapi-baseline.json"));
+        assertThat(reports.locations().testResults()).containsExactly(
+                project.resolve("out").resolve("surefire-reports"),
+                project.resolve("out").resolve("failsafe-reports"));
+        assertThat(reports.missing()).isEmpty();
+    }
+
+    @Test
+    void listsOnlyTheConfiguredFilesThatAreNotThere() throws IOException {
+        Path present = Files.writeString(project.resolve("coverage.xml"), "<report/>");
+        Path absent = project.resolve("basline.json");
+        ProjectReports reports =
+                reports(new ReportLocations(Optional.of(present), List.of(), List.of(), Optional.of(absent)));
+
+        assertThat(reports.locations().baseline()).contains(absent);
+        assertThat(reports.missing()).containsExactly(absent);
+    }
+}
