@@ -43,6 +43,22 @@ class BaselineDocumentReaderTest {
     }
 
     @Test
+    void treatsAnOpenApiFieldThatIsNotTextAsMissing() {
+        assertThatThrownBy(() -> read("{\"openapi\": {}}"))
+                .isInstanceOf(UnreadableReportException.class).hasMessageContaining("no openapi field");
+        assertThatThrownBy(() -> read("openapi: [1]"))
+                .isInstanceOf(UnreadableReportException.class).hasMessageContaining("no openapi field");
+    }
+
+    @Test
+    void refusesADocumentLargerThan50Megabytes() {
+        byte[] tooLarge = new byte[ApiDocument.MAXIMUM_BYTES + 1];
+
+        assertThatThrownBy(() -> read(tooLarge))
+                .isInstanceOf(UnreadableReportException.class).hasMessage("It is larger than 50 MB.");
+    }
+
+    @Test
     void saysWhyAFileIsNotABaseline() {
         assertThatThrownBy(() -> read(YAML.getBytes(StandardCharsets.UTF_16)))
                 .isInstanceOf(UnreadableReportException.class).hasMessageContaining("UTF-16");

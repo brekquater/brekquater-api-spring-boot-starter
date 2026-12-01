@@ -29,8 +29,7 @@ final class BaselineDocumentReader {
     private static final char JSON_OBJECT = '{';
     private static final char BYTE_ORDER_MARK = '﻿';
     private static final int UTF_16_MARK = 0xFE;
-    // SnakeYAML stops at 3 million characters by default; allow as much as any report may be, 50 MB.
-    private static final int YAML_CODE_POINT_LIMIT = 50 * 1024 * 1024;
+    // SnakeYAML stops at 3 million characters by default; allow as much as a document may be.
     private static final ObjectMapper YAML = new YAMLMapper(YAMLFactory.builder()
             .loadSettings(loadSettings())
             .build());
@@ -39,7 +38,7 @@ final class BaselineDocumentReader {
 
     static OpenAPI read(InputStream input) {
         JsonNode tree = tree(text(bytes(input)));
-        String version = tree.path("openapi").asString();
+        String version = tree.path("openapi").asString("");
         if (version.isEmpty()) {
             throw new UnreadableReportException("It has no openapi field, so it is not an OpenAPI document.");
         }
@@ -52,7 +51,11 @@ final class BaselineDocumentReader {
 
     private static byte[] bytes(InputStream input) {
         try {
-            return input.readAllBytes();
+            byte[] bytes = input.readNBytes(ApiDocument.MAXIMUM_BYTES + 1);
+            if (bytes.length > ApiDocument.MAXIMUM_BYTES) {
+                throw new UnreadableReportException("It is larger than 50 MB.");
+            }
+            return bytes;
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }
@@ -87,7 +90,7 @@ final class BaselineDocumentReader {
 
     private static LoadSettings loadSettings() {
         return LoadSettings.builder()
-                .setCodePointLimit(YAML_CODE_POINT_LIMIT)
+                .setCodePointLimit(ApiDocument.MAXIMUM_BYTES)
                 .build();
     }
 }

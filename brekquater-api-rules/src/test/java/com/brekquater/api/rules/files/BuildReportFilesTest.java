@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -88,6 +89,18 @@ class BuildReportFilesTest {
 
         assertThat(reports.vulnerabilities().status()).isEqualTo(ReportStatus.UNREADABLE);
         assertThat(reports.vulnerabilities().file().map(ReportFile::name)).contains("osv-scanner.json");
+    }
+
+    @Test
+    void warnsAboutAnUnreadableReportByFileNameOnly() throws IOException {
+        write("target/osv-scanner.json", "{\"results\": [");
+        List<String> warnings = new ArrayList<>();
+
+        new BuildReportFiles(defaults(), warnings::add).read();
+
+        assertThat(warnings).singleElement().asString()
+                .contains("osv-scanner.json")
+                .doesNotContain(project.toString());
     }
 
     @Test

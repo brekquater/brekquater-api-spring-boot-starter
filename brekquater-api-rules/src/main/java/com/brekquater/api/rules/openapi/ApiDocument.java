@@ -20,6 +20,9 @@ import tools.jackson.databind.ObjectMapper;
  */
 public final class ApiDocument {
 
+    /** The size above which a file is not read: real ones are far smaller, so a larger one is a stray. */
+    public static final int MAXIMUM_BYTES = 50 * 1024 * 1024;
+
     private static final String OPENAPI_3_0 = "3.0";
 
     private final OpenAPI model;

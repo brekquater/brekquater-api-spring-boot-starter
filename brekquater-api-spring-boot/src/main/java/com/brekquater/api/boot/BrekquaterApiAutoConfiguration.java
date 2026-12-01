@@ -90,7 +90,7 @@ public final class BrekquaterApiAutoConfiguration {
         AssessmentInputs inputs = new AssessmentInputs(
                 new BuildReportFiles(
                         ConfiguredReportLocations.of(properties.reports()),
-                        LogFactory.getLog(BuildReportFiles.class)::warn),
+                        LogFactory.getLog(AssessmentInputs.class)::warn),
                 properties.thresholds().coverageTargets());
         AssessmentService engine = new EngineAssessmentService(new EngineAssessmentService.Collaborators(
                 inputs, new RuleEngine(registry), calculator, Clock.systemUTC()));

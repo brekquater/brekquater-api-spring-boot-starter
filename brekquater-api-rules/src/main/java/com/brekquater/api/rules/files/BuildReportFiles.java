@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -37,8 +38,8 @@ import java.util.stream.Stream;
  */
 public final class BuildReportFiles {
 
-    // Real reports are far smaller; the limit only stops a stray file from exhausting memory.
-    static final long MAXIMUM_BYTES = 50L * 1024 * 1024;
+    // Reports and documents share one limit, which only stops a stray file from exhausting memory.
+    static final long MAXIMUM_BYTES = ApiDocument.MAXIMUM_BYTES;
 
     private static final String TEST_REPORT_PREFIX = "TEST-";
     private static final String TEST_REPORT_SUFFIX = ".xml";
@@ -53,8 +54,8 @@ public final class BuildReportFiles {
      * @param warnings is told, in a sentence fit for a log, why a file that was found was not used
      */
     public BuildReportFiles(ReportLocations locations, Consumer<String> warnings) {
-        this.locations = locations;
-        this.warnings = warnings;
+        this.locations = Objects.requireNonNull(locations, "locations");
+        this.warnings = Objects.requireNonNull(warnings, "warnings");
     }
 
     /** Returns a value that changes whenever a report appears, disappears or is rewritten; it only reads metadata. */
