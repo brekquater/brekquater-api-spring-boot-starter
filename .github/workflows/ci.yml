@@ -56,17 +56,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: maven
+      # Before setup-java, which names the wrapper cache after this file. The other order saved Maven 4 under the
+      # other jobs' name, so they downloaded Maven on every run and Maven Central often refused them.
       - name: Point the Maven Wrapper at Maven 4
         run: |
           sed -i \
             -e "s#^distributionUrl=.*#distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_4_VERSION}/apache-maven-${MAVEN_4_VERSION}-bin.zip#" \
             -e '/^distributionSha256Sum=/d' \
             .mvn/wrapper/maven-wrapper.properties
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
       - run: ./mvnw --batch-mode --no-transfer-progress verify
 
   dco:
