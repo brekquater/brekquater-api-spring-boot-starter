@@ -12,6 +12,8 @@ updates:
     ignore:
       # swagger.version must equal the swagger-core that springdoc brings; bump it by hand with springdoc.
       - dependency-name: "io.swagger.core.v3:*"
+      # The plugin runs on Maven 3.9.0 or later, so the API it compiles against must not follow new releases.
+      - dependency-name: "org.apache.maven:maven-plugin-api"
   - package-ecosystem: npm
     directory: /website
     schedule:
