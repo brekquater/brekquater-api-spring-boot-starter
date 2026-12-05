@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
@@ -86,7 +87,8 @@ public final class CheckMojo extends AssessingMojo {
     private List<String> gaps(AssessmentResult result, Set<String> gated, ProjectReports reports) {
         List<Path> missing = new ArrayList<>(reports.missing());
         configuredAcceptedFile().filter(file -> !Files.exists(file)).ifPresent(missing::add);
-        return Gaps.in(result, missing, gated::contains);
+        List<String> gaps = Gaps.in(result, missing, gated::contains);
+        return Stream.concat(gaps.stream(), reports.unscanned(result.reports()).stream()).toList();
     }
 
     private void write(Assessment assessment) throws MojoExecutionException {

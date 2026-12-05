@@ -3,6 +3,8 @@
 
 package com.brekquater.api.maven;
 
+import com.brekquater.api.rules.BuildReports;
+import com.brekquater.api.rules.ReportStatus;
 import com.brekquater.api.rules.files.ReportLocations;
 import com.brekquater.api.rules.files.StaticAnalysisLocations;
 import java.nio.file.Files;
@@ -27,7 +29,8 @@ record ProjectReports(ReportLocations configured, ReportLocations defaults) {
                 resolve(buildDirectory, "surefire-reports", "failsafe-reports"),
                 resolve(buildDirectory, "osv-scanner.json", "dependency-check-report.json"),
                 Optional.of(projectDirectory.resolve("openapi-baseline.json")),
-                StaticAnalysisLocations.NONE);
+                new StaticAnalysisLocations(
+                        resolve(buildDirectory, "pmd.sarif.json", "spotbugsSarif.json", "sarif"), projectDirectory));
     }
 
     ReportLocations locations() {
@@ -36,7 +39,7 @@ record ProjectReports(ReportLocations configured, ReportLocations defaults) {
                 configured.testResults().isEmpty() ? defaults.testResults() : configured.testResults(),
                 configured.vulnerabilities().isEmpty() ? defaults.vulnerabilities() : configured.vulnerabilities(),
                 configured.baseline().or(defaults::baseline),
-                StaticAnalysisLocations.NONE);
+                analysisNamed() ? configured.staticAnalysis() : defaults.staticAnalysis());
     }
 
     /** Returns the files and directories the configuration names that are not there. */
@@ -45,10 +48,24 @@ record ProjectReports(ReportLocations configured, ReportLocations defaults) {
                         configured.coverage().stream(),
                         configured.testResults().stream(),
                         configured.vulnerabilities().stream(),
-                        configured.baseline().stream())
+                        configured.baseline().stream(),
+                        configured.staticAnalysis().reports().stream())
                 .flatMap(paths -> paths)
                 .filter(path -> !Files.exists(path))
                 .toList();
+    }
+
+    /** Whether the configuration names static analysis reports. */
+    boolean analysisNamed() {
+        return !configured.staticAnalysis().reports().isEmpty();
+    }
+
+    // Files that hold no scan count as no report, which must not pass for reports that were asked for by name.
+    Optional<String> unscanned(BuildReports read) {
+        boolean nothingRead = read.staticAnalysis().status() == ReportStatus.MISSING;
+        return analysisNamed() && nothingRead
+                ? Optional.of("The configured static analysis reports hold no scan, so the code was not checked.")
+                : Optional.empty();
     }
 
     private static List<Path> resolve(Path directory, String... names) {

@@ -59,7 +59,7 @@ final class AcceptedFindings {
         if (read.size() != root.path("findings").size()) {
             throw new IOException("Every entry needs a \"ruleId\" and a \"location\".");
         }
-        return new AcceptedFindings(read);
+        return new AcceptedFindings(FindingKey.numbered(read));
     }
 
     // Some Windows editors put one in front of UTF-8 text.
@@ -102,7 +102,8 @@ final class AcceptedFindings {
     private static Optional<FindingKey> key(JsonNode node) {
         String ruleId = node.path("ruleId").asString("");
         String location = node.path("location").asString("");
-        return ruleId.isEmpty() || location.isEmpty()
+        // The location is empty for a problem in the code whose tool named no file, but it is never left out.
+        return ruleId.isEmpty() || !node.has("location")
                 ? Optional.empty()
                 : Optional.of(new FindingKey(
                         ruleId, location, node.path("message").asString(""), node.path("item").asString("")));

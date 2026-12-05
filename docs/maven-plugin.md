@@ -78,6 +78,41 @@ It needs the `spring-boot-starter-webmvc-test` test dependency. If Spring Securi
 
 **If you skip tests**, also skip the check: `mvn verify -DskipTests -Dbrekquater.skip=true`. Otherwise a clean build fails because the test did not write the document, and without `clean` the check reads the document of an earlier build.
 
+## Check your code
+
+The `BQ-QUA` rules read the [SARIF](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) reports of tools such as PMD, SpotBugs and Checkstyle; the plugin runs none of them. [Build reports](reports.md#static-analysis-sarif) shows how to make each tool write one, including the newer Checkstyle that its Maven plugin needs.
+
+Then run the tool in `verify` too, and declare it before this plugin, so that its report is written first. For PMD:
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-pmd-plugin</artifactId>
+  <version>3.28.0</version>
+  <executions>
+    <execution>
+      <phase>verify</phase>
+      <goals>
+        <goal>pmd</goal>
+      </goals>
+    </execution>
+  </executions>
+  <configuration>
+    <format>net.sourceforge.pmd.renderers.SarifRenderer</format>
+  </configuration>
+</plugin>
+```
+
+For SpotBugs the goal is `spotbugs`, and for Checkstyle `checkstyle`. The plugin finds their reports where [build reports](reports.md#static-analysis-sarif) puts them; name other files or directories with `staticAnalysisReports`:
+
+```xml
+<staticAnalysisReports>
+  <staticAnalysisReport>${project.build.directory}/semgrep.sarif</staticAnalysisReport>
+</staticAnalysisReports>
+```
+
+Suppress a finding in your code with the tool's own mechanism; `x-brekquater-ignore` does not apply to it. `disabledRules` does.
+
 ## Show findings in GitHub
 
 `check` also writes the findings as [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/cs01/sarif-v2.1.0-cs01.html) to `target/brekquater-api.sarif`, which GitHub code scanning reads. In a workflow, after the build:
@@ -100,6 +135,7 @@ Pin the action to a commit in a real workflow. `always()` uploads the findings a
 
 - **Where a finding appears:** findings about the API point to their line in the OpenAPI file; test, coverage and vulnerability findings point to the module's `pom.xml`. Paths are relative to the folder that holds `.git`.
 - **Point to a committed file to see findings on your code.** If the OpenAPI file is written by hand and committed, GitHub can show each finding on its line. A file generated into `target/` is not in the repository, and [GitHub's SARIF documentation](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support-for-code-scanning) does not say how it shows such a finding. Findings never point into Java code.
+- **Findings in your code** (`BQ-QUA`) are left out of this file, because the tool's own report already holds them. To see them in GitHub, upload that report in another `upload-sarif` step, with its own `category`.
 - **Severity:** `BLOCKER` and `MAJOR` are errors, `MINOR` a warning, `INFO` a note. Security rules also carry GitHub's `security-severity` score.
 - **Accepted findings** are in the file, marked as suppressed. GitHub's documentation does not say whether it hides suppressed results, so they may appear as alerts.
 
@@ -119,6 +155,7 @@ With any value but `NONE`, the build also fails when the check is incomplete, be
 - the document has no operations;
 - a report or the baseline is there but cannot be used;
 - a file or directory that the configuration names does not exist;
+- the static analysis reports that the configuration names hold no scan;
 - a rule serious enough to fail the build crashed.
 
 With `NONE`, these are only warnings. A report you did not name that is simply not there is fine: its rules are listed as not run.
@@ -138,7 +175,8 @@ The build runs as usual with the check skipped, so the OpenAPI document and the 
 - **Accepted findings do not fail the build.** They are still printed, marked `(accepted)`, stay in the JSON report and still count towards the score.
 - **A finding is recognised by its rule, location and message.** If anything it names changes, such as one more credential in a URL, it is new and fails the build. A later version that rewords a message also makes those findings new, as do a vulnerability's new score or a new API version in `BQ-EVO-008`'s message. Accept them again.
 - **A location in a list**, such as `/servers/0`, also stores a fingerprint of the item there (`item`), so a different server, parameter or schema branch in that position is new. Reordering the list or editing the item makes its findings new too.
-- **Coverage is the exception:** it is recognised without its message, which changes with every percentage. Once low coverage is accepted, **it can fall further without failing the build.** Do not accept `BQ-TST-001` and `BQ-TST-002` findings if you want coverage to stay a gate.
+- **A finding in your code is recognised without its line number,** so moving code changes nothing. Equal findings in a file are counted: if you accepted two, a third fails the build. The one printed as new is then the last of them in the file, which may not be the one you added. A tool message that itself names a line number makes the finding new when that line moves.
+- **Coverage is the other exception:** it is recognised without its message, which changes with every percentage. Once low coverage is accepted, **it can fall further without failing the build.** Do not accept `BQ-TST-001` and `BQ-TST-002` findings if you want coverage to stay a gate.
 - **`accept` replaces the file** with what it finds now, so entries for fixed findings are dropped. The check says how many entries matched nothing, and warns when some may belong to rules that did not run. Rules that lack their input, such as a vulnerability report you did not generate in this run, find nothing, so their entries are dropped too.
 - **`accept` writes nothing when the assessment is incomplete**, for the same reasons that fail the check.
 - **A damaged accepted file fails the build**, whatever `failOn` says.
@@ -177,6 +215,7 @@ The plugin does not read `application.yml`. If you change rules or scoring there
 | `coverageReport` | `target/site/jacoco/jacoco.xml` | See [build reports](reports.md) |
 | `testResults` | `target/surefire-reports`, `target/failsafe-reports` | Files or directories |
 | `vulnerabilityReport` | `target/osv-scanner.json`, then `target/dependency-check-report.json` | One report |
+| `staticAnalysisReports` | `target/pmd.sarif.json`, `target/spotbugsSarif.json`, `target/sarif` | SARIF files or directories, [read together](reports.md#static-analysis-sarif) |
 
 ```xml
 <configuration>

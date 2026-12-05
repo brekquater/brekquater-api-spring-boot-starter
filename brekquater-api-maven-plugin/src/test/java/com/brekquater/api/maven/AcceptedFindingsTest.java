@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -79,6 +80,62 @@ class AcceptedFindingsTest {
         Files.writeString(file, "\uFEFF{\"schemaVersion\": 1, \"findings\": []}");
 
         assertThat(AcceptedFindings.read(file).size()).isZero();
+    }
+
+    private static Finding inCode(String location) {
+        return finding(RuleInput.STATIC_ANALYSIS, location, "PMD EmptyCatchBlock: Avoid empty catch blocks");
+    }
+
+    private AcceptedFindings acceptedAndReadBack(Finding... findings) throws IOException {
+        Path file = project.resolve("brekquater-accepted.json");
+        FindingKeys keys = FindingKeys.of(List.of(findings), DOCUMENT);
+        AcceptedFindings.of(Stream.of(findings).map(keys::of).toList()).write(file);
+        return AcceptedFindings.read(file);
+    }
+
+    private static List<Boolean> covered(AcceptedFindings accepted, Finding... findings) {
+        FindingKeys keys = FindingKeys.of(List.of(findings), DOCUMENT);
+        return Stream.of(findings).map(keys::of).map(accepted::covers).toList();
+    }
+
+    @Test
+    void keepsAcceptingAProblemInTheCodeThatMovedToAnotherLine() throws IOException {
+        AcceptedFindings accepted = acceptedAndReadBack(inCode("src/Orders.java:12"));
+
+        assertThat(covered(accepted, inCode("src/Orders.java:40"))).containsExactly(true);
+        assertThat(covered(accepted, inCode("src/Invoices.java:12"))).containsExactly(false);
+    }
+
+    @Test
+    void acceptsAsManyEqualProblemsInAFileAsWereAccepted() throws IOException {
+        AcceptedFindings accepted = acceptedAndReadBack(inCode("A.java:1"), inCode("A.java:2"));
+
+        assertThat(accepted.size()).isEqualTo(2);
+        assertThat(covered(accepted, inCode("A.java:5"), inCode("A.java:6"), inCode("A.java:7")))
+                .containsExactly(true, true, false);
+    }
+
+    @Test
+    void countsTwoProblemsOnOneLineAsTwo() throws IOException {
+        AcceptedFindings accepted = acceptedAndReadBack(inCode("A.java:1"));
+
+        assertThat(covered(accepted, inCode("A.java:1"), inCode("A.java:1"))).containsExactly(true, false);
+    }
+
+    @Test
+    void readsBackAProblemWhoseToolNamedNoFile() throws IOException {
+        AcceptedFindings accepted = acceptedAndReadBack(inCode(""));
+
+        assertThat(covered(accepted, inCode(""))).containsExactly(true);
+    }
+
+    @Test
+    void letsOneEntryCoverEveryEqualFindingAboutTheDocument() throws IOException {
+        Finding twice = finding(RuleInput.OPENAPI, "/paths/~1orders/get", "Wrong.");
+        AcceptedFindings accepted = acceptedAndReadBack(twice);
+
+        assertThat(covered(accepted, twice, finding(RuleInput.OPENAPI, "/paths/~1orders/get", "Wrong.")))
+                .containsExactly(true, true);
     }
 
     @Test

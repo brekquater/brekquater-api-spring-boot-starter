@@ -1,0 +1,52 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "SpotBugs"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "NP_ALWAYS_NULL",
+          "level": "error",
+          "message": {
+            "text": "Null pointer dereference"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/sample/Orders.java"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NP_ALWAYS_NULL",
+          "level": "error",
+          "message": {
+            "text": "Null pointer dereference"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/sample/Orders.java"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

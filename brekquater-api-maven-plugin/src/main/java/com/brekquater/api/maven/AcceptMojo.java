@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.Mojo;
@@ -38,7 +39,10 @@ public final class AcceptMojo extends AssessingMojo {
     private static void refuseIncomplete(AssessmentResult result, RuleSettings settings, ProjectReports reports)
             throws MojoFailureException {
         Set<String> every = settings.rules().rules().stream().map(Rule::id).collect(Collectors.toSet());
-        List<String> gaps = Gaps.in(result, reports.missing(), every::contains);
+        List<String> gaps = Stream.concat(
+                        Gaps.in(result, reports.missing(), every::contains).stream(),
+                        reports.unscanned(result.reports()).stream())
+                .toList();
         if (!gaps.isEmpty()) {
             throw new MojoFailureException(
                     "Nothing was written, because the assessment is incomplete: " + String.join(" ", gaps));
