@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +37,12 @@ class OrdersController {
     private static final String NEW_ORDER_ID = "1003";
     private static final String NEW_ORDER_STATUS = "PENDING";
     private static final String ID = "Order number";
+    // The limits are documented only: the demo has no validator, so a real service would add one and @Valid.
+    private static final int ID_LENGTH = 20;
+    private static final int STATUS_LENGTH = 20;
+    private static final int PRODUCT_LENGTH = 100;
+    private static final int MAX_NOTES = 5;
+    private static final int NOTE_LENGTH = 40;
     private static final String MERGE_PATCH = "application/merge-patch+json";
 
     @Operation(summary = "List orders, one page at a time")
@@ -48,7 +55,7 @@ class OrdersController {
 
     @Operation(summary = "Find one order by its number")
     @GetMapping("/{id}")
-    Order findOrder(@Parameter(description = ID) @PathVariable String id) {
+    Order findOrder(@Parameter(description = ID) @PathVariable @Size(max = ID_LENGTH) String id) {
         return Optional.ofNullable(ORDERS.get(id)).orElseThrow(() -> new OrderNotFoundException(id));
     }
 
@@ -62,14 +69,14 @@ class OrdersController {
     @Operation(summary = "Cancel an order")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void cancelOrder(@Parameter(description = ID) @PathVariable String id) {
+    void cancelOrder(@Parameter(description = ID) @PathVariable @Size(max = ID_LENGTH) String id) {
         findOrder(id);
     }
 
     // JSON Merge Patch (RFC 7396): fields that are sent are replaced, fields that are left out stay as they are.
     @Operation(summary = "Change the status of an order")
     @PatchMapping(path = "/{id}", consumes = MERGE_PATCH)
-    Order changeOrder(@Parameter(description = ID) @PathVariable String id, @RequestBody OrderChange change) {
+    Order changeOrder(@Parameter(description = ID) @PathVariable @Size(max = ID_LENGTH) String id, @RequestBody OrderChange change) {
         return new Order(findOrder(id).id(), change.status());
     }
 
@@ -78,13 +85,17 @@ class OrdersController {
      *
      * @param status the new status
      */
-    record OrderChange(@Schema(example = "CANCELLED") String status) {}
+    record OrderChange(@Schema(example = "CANCELLED") @Size(max = STATUS_LENGTH) String status) {}
 
     /**
      * What a client sends to place an order.
      *
      * @param product the product to order
      * @param quantity how many to order
+     * @param notes remarks for the packer
      */
-    record NewOrder(@Schema(example = "coffee-beans") String product, @Schema(example = "2") int quantity) {}
+    record NewOrder(
+            @Schema(example = "coffee-beans") @Size(max = PRODUCT_LENGTH) String product,
+            @Schema(example = "2") int quantity,
+            @Size(max = MAX_NOTES) List<@Size(max = NOTE_LENGTH) String> notes) {}
 }

@@ -35,6 +35,21 @@ import org.junit.jupiter.api.Test;
 class SwaggerOpenApiContextTest {
 
     @Test
+    void measuresAStringConstantInCharactersAsJsonSchemaDoes() {
+        OpenApiContext context = contextOf("""
+                openapi: 3.1.0
+                info: {title: Orders API, version: "1.0"}
+                paths: {}
+                components:
+                  schemas:
+                    Mood: {type: string, const: "\\U0001F600"}
+                """);
+
+        assertThat(context.schemas()).extracting(schema -> schema.shape().maxLength())
+                .containsExactly(Optional.of(1));
+    }
+
+    @Test
     void indexesAnOperationForEachOfTheEightHttpMethods() {
         OpenApiContext context = contextOf("""
                 openapi: 3.1.0
