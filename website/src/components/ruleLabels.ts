@@ -27,6 +27,7 @@ export const CATEGORY_NAMES: Record<string, string> = {
   ERRORS: 'Errors',
   NAMING: 'Naming',
   TESTING: 'Testing',
+  CODE_QUALITY: 'Code quality',
 };
 
 export const READS_NAMES: Record<string, string> = {
@@ -35,6 +36,7 @@ export const READS_NAMES: Record<string, string> = {
   TEST_RESULTS: 'Test reports',
   VULNERABILITIES: 'Vulnerability report',
   BASELINE: 'Previous OpenAPI document',
+  STATIC_ANALYSIS: 'Static analysis reports',
 };
 
 export type Rule = {

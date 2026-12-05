@@ -9,10 +9,12 @@ import com.brekquater.api.rules.BuildReports;
 import com.brekquater.api.rules.Coverage;
 import com.brekquater.api.rules.ReportFile;
 import com.brekquater.api.rules.ReportStatus;
+import com.brekquater.api.rules.StaticAnalysis;
 import com.brekquater.api.rules.TestResults;
 import com.brekquater.api.rules.Vulnerabilities;
 import com.brekquater.api.rules.evidence.JacocoXmlReport;
 import com.brekquater.api.rules.evidence.JunitXmlReport;
+import com.brekquater.api.rules.evidence.SarifLog;
 import com.brekquater.api.rules.evidence.UnreadableReportException;
 import com.brekquater.api.rules.evidence.VulnerabilityReport;
 import com.brekquater.api.rules.openapi.ApiDocument;
@@ -22,8 +24,6 @@ import java.io.Serial;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -60,8 +60,9 @@ public final class BuildReportFiles {
 
     /** Returns a value that changes whenever a report appears, disappears or is rewritten; it only reads metadata. */
     public String fingerprint() {
-        return Stream.of(locations.coverage().stream(), testReports().stream(), vulnerabilityReport().stream(),
-                        locations.baseline().stream())
+        return Stream.of(locations.coverage().stream(), testReports().paths().stream(),
+                        vulnerabilityReport().stream(), locations.baseline().stream(),
+                        analysisReports().paths().stream())
                 .flatMap(Function.identity())
                 .map(StampedFile::of)
                 .flatMap(Optional::stream)
@@ -69,9 +70,9 @@ public final class BuildReportFiles {
                 .collect(Collectors.joining("|"));
     }
 
-    /** Returns the coverage, test result and vulnerability reports. */
+    /** Returns the coverage, test result, vulnerability and static analysis reports. */
     public BuildReports read() {
-        return new BuildReports(coverage(), testResults(), vulnerabilities());
+        return new BuildReports(coverage(), testResults(), vulnerabilities()).withStaticAnalysis(staticAnalysis());
     }
 
     /**
@@ -121,15 +122,39 @@ public final class BuildReportFiles {
     }
 
     private BuildReport<TestResults> testResults() {
-        List<StampedFile> files = testReports().stream().map(StampedFile::of).flatMap(Optional::stream).toList();
+        return readTogether(testReports(), files -> Optional.of(files.stream()
+                .map(file -> parse(file, JunitXmlReport::read))
+                .reduce(TestResults.none(), TestResults::plus)));
+    }
+
+    private BuildReport<StaticAnalysis> staticAnalysis() {
+        return readTogether(analysisReports(), this::scans);
+    }
+
+    private Optional<StaticAnalysis> scans(List<StampedFile> files) {
+        Path project = locations.staticAnalysis().projectDirectory();
+        Optional<StaticAnalysis> scans = files.stream()
+                .map(file -> parse(file, input -> SarifLog.read(input, project)))
+                .flatMap(Optional::stream)
+                .reduce(StaticAnalysis::plus);
+        if (scans.isEmpty()) {
+            warnings.accept("No static analysis report holds a scan, so the BQ-QUA rules are skipped.");
+        }
+        return scans;
+    }
+
+    // Several files make one report, so one that cannot be used makes all of them unreadable: a partial picture
+    // could pass a rule that the missing part would fail.
+    private <T> BuildReport<T> readTogether(ReportFileSet reports, Function<List<StampedFile>, Optional<T>> reader) {
+        List<StampedFile> files = reports.files();
         if (files.isEmpty()) {
             return BuildReport.missing();
         }
-        ReportFile combined = new ReportFile(testReportNames(), newest(files));
+        ReportFile combined = reports.combined(files);
         try {
-            TestResults results = files.stream().map(file -> parse(file, JunitXmlReport::read))
-                    .reduce(TestResults.none(), TestResults::plus);
-            return BuildReport.read(results, combined);
+            return reader.apply(files)
+                    .map(content -> BuildReport.read(content, combined))
+                    .orElse(BuildReport.missing());
         } catch (UnusableReport unreadable) {
             return BuildReport.unreadable(combined);
         }
@@ -166,36 +191,20 @@ public final class BuildReportFiles {
         return locations.vulnerabilities().stream().filter(Files::isRegularFile).findFirst();
     }
 
-    private List<Path> testReports() {
-        return locations.testResults().stream().flatMap(BuildReportFiles::testReportsIn).toList();
+    private ReportFileSet testReports() {
+        return new ReportFileSet(locations.testResults(), BuildReportFiles::isTestReport);
     }
 
-    // Sorted, so that test results and their failed tests always come out in the same order.
-    private static Stream<Path> testReportsIn(Path location) {
-        if (!Files.isDirectory(location)) {
-            return Stream.of(location).filter(Files::isRegularFile);
-        }
-        try (Stream<Path> children = Files.list(location)) {
-            return children.filter(BuildReportFiles::isTestReport).sorted().toList().stream();
-        } catch (IOException exception) {
-            return Stream.empty();
-        }
+    private ReportFileSet analysisReports() {
+        return new ReportFileSet(locations.staticAnalysis().reports(), BuildReportFiles::isSarifReport);
     }
 
-    private static boolean isTestReport(Path file) {
-        String name = file.getFileName().toString();
-        return name.startsWith(TEST_REPORT_PREFIX) && name.endsWith(TEST_REPORT_SUFFIX) && Files.isRegularFile(file);
+    private static boolean isTestReport(String name) {
+        return name.startsWith(TEST_REPORT_PREFIX) && name.endsWith(TEST_REPORT_SUFFIX);
     }
 
-    private String testReportNames() {
-        return locations.testResults().stream()
-                .filter(location -> testReportsIn(location).findAny().isPresent())
-                .map(location -> location.getFileName().toString())
-                .collect(Collectors.joining(", "));
-    }
-
-    private static Instant newest(List<StampedFile> files) {
-        return files.stream().map(file -> file.reportFile().modifiedAt()).max(Comparator.naturalOrder()).orElseThrow();
+    private static boolean isSarifReport(String name) {
+        return name.endsWith(".sarif") || name.endsWith(".sarif.json");
     }
 
     /** Thrown, already logged, when one report cannot be used. */

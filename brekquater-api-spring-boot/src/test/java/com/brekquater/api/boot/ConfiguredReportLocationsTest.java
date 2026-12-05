@@ -14,7 +14,7 @@ class ConfiguredReportLocationsTest {
 
     @Test
     void keepsMavensLocationForEveryPropertyThatIsNotSet() {
-        BrekquaterApiProperties.Reports unset = new BrekquaterApiProperties.Reports(null, null, null, null);
+        BrekquaterApiProperties.Reports unset = new BrekquaterApiProperties.Reports(null, null, null, null, null);
 
         assertThat(ConfiguredReportLocations.of(unset)).isEqualTo(ReportLocations.mavenDefaults());
     }
@@ -22,7 +22,7 @@ class ConfiguredReportLocationsTest {
     @Test
     void usesEveryConfiguredLocation() {
         BrekquaterApiProperties.Reports configured = new BrekquaterApiProperties.Reports(
-                "coverage.xml", List.of("results.xml"), "scan.json", "baseline.yaml");
+                "coverage.xml", List.of("results.xml"), "scan.json", "baseline.yaml", List.of("analysis.sarif"));
 
         ReportLocations locations = ConfiguredReportLocations.of(configured);
 
@@ -30,5 +30,6 @@ class ConfiguredReportLocationsTest {
         assertThat(locations.testResults()).containsExactly(Path.of("results.xml"));
         assertThat(locations.vulnerabilities()).containsExactly(Path.of("scan.json"));
         assertThat(locations.baseline()).contains(Path.of("baseline.yaml"));
+        assertThat(locations.staticAnalysis().reports()).containsExactly(Path.of("analysis.sarif"));
     }
 }

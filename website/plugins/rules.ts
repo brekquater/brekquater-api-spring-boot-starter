@@ -14,7 +14,7 @@ export {CATEGORY_NAMES} from '../src/components/ruleLabels';
 export const RULES_DIR = path.join(__dirname, '..', '..', 'docs', 'rules');
 
 // The order categories appear in the sidebar.
-export const CATEGORY_ORDER = ['DESIGN', 'DOCUMENTATION', 'SECURITY', 'ERRORS', 'NAMING', 'TESTING'];
+export const CATEGORY_ORDER = ['DESIGN', 'DOCUMENTATION', 'SECURITY', 'ERRORS', 'NAMING', 'TESTING', 'CODE_QUALITY'];
 
 /** The rule pages' file names, sorted by rule ID. */
 export function ruleFiles(): string[] {

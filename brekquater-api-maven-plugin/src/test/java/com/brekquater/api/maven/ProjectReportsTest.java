@@ -6,6 +6,7 @@ package com.brekquater.api.maven;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.brekquater.api.rules.files.ReportLocations;
+import com.brekquater.api.rules.files.StaticAnalysisLocations;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,7 +40,8 @@ class ProjectReportsTest {
         Path present = Files.writeString(project.resolve("coverage.xml"), "<report/>");
         Path absent = project.resolve("basline.json");
         ProjectReports reports =
-                reports(new ReportLocations(Optional.of(present), List.of(), List.of(), Optional.of(absent)));
+                reports(new ReportLocations(
+                Optional.of(present), List.of(), List.of(), Optional.of(absent), StaticAnalysisLocations.NONE));
 
         assertThat(reports.locations().baseline()).contains(absent);
         assertThat(reports.missing()).containsExactly(absent);

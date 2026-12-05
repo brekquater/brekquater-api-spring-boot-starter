@@ -148,14 +148,22 @@ record BrekquaterApiProperties(
      *     content. Defaults to target/osv-scanner.json, then target/dependency-check-report.json.
      * @param baseline OpenAPI document of the last release, JSON or YAML, committed with the application. The
      *     BQ-EVO rules compare the current document with it. Defaults to openapi-baseline.json.
+     * @param staticAnalysis SARIF reports of static analysis tools: files, or directories whose *.sarif and
+     *     *.sarif.json files are read. Defaults to target/pmd.sarif.json, target/spotbugsSarif.json and target/sarif.
      */
-    record Reports(String coverage, List<String> testResults, String vulnerabilities, String baseline) {
+    record Reports(
+            String coverage,
+            List<String> testResults,
+            String vulnerabilities,
+            String baseline,
+            List<String> staticAnalysis) {
 
         Reports {
             coverage = coverage == null ? "" : coverage;
             testResults = testResults == null ? List.of() : List.copyOf(testResults);
             vulnerabilities = vulnerabilities == null ? "" : vulnerabilities;
             baseline = baseline == null ? "" : baseline;
+            staticAnalysis = staticAnalysis == null ? List.of() : List.copyOf(staticAnalysis);
         }
     }
 

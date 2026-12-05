@@ -19,7 +19,8 @@ import tools.jackson.databind.JsonNode;
             "brekquater.api.reports.coverage=samples/good/jacoco.xml",
             "brekquater.api.reports.test-results=samples/good",
             "brekquater.api.reports.vulnerabilities=samples/good/osv-scanner.json",
-            "brekquater.api.reports.baseline=samples/good/openapi-baseline.json"
+            "brekquater.api.reports.baseline=samples/good/openapi-baseline.json",
+            "brekquater.api.reports.static-analysis=samples/good/analysis.sarif"
         })
 @ActiveProfiles({"dev", "good"})
 class GoodApiTest {
@@ -67,7 +68,7 @@ class GoodApiTest {
         assertThat(assessment.get("inputs"))
                 .extracting(input -> input.get("status").asString())
                 .containsOnly("READ");
-        assertThat(assessment.get("score").get("assessedCategories").asInt()).isEqualTo(6);
+        assertThat(assessment.get("score").get("assessedCategories").asInt()).isEqualTo(7);
     }
 
     @Test

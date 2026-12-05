@@ -5,6 +5,7 @@ package com.brekquater.api.rules.files;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.brekquater.api.rules.AnalysisIssue;
 import com.brekquater.api.rules.BuildReport;
 import com.brekquater.api.rules.BuildReports;
 import com.brekquater.api.rules.ReportFile;
@@ -134,7 +135,8 @@ class BuildReportFilesTest {
                 Optional.of(project.resolve("build/coverage.xml")),
                 List.of(project.resolve("build/results.xml")),
                 List.of(project.resolve("build/scan.json")),
-                Optional.empty());
+                Optional.empty(),
+                StaticAnalysisLocations.NONE);
 
         BuildReports reports = filesAt(configured).read();
 
@@ -177,7 +179,8 @@ class BuildReportFilesTest {
                     get: {responses: {'200': {description: OK}}}
                 """);
         ReportLocations configured = new ReportLocations(
-                Optional.empty(), List.of(), List.of(), Optional.of(project.resolve("build/baseline.yaml")));
+                Optional.empty(), List.of(), List.of(), Optional.of(project.resolve("build/baseline.yaml")),
+                StaticAnalysisLocations.NONE);
 
         BuildReport<ApiDocument> baseline = filesAt(configured).baseline();
 
@@ -192,10 +195,62 @@ class BuildReportFilesTest {
     }
 
     @Test
+    void combinesTheStaticAnalysisReportsOfEveryDefaultLocation() throws IOException {
+        write("target/pmd.sarif.json", sarif("PMD"));
+        write("target/sarif/checkstyle.sarif", sarif("Checkstyle"));
+        write("target/sarif/other.sarif.json", sarif("Other"));
+        write("target/sarif/notes.json", "not a report");
+
+        BuildReports reports = filesAt(defaults()).read();
+
+        assertThat(reports.staticAnalysis().content()).hasValueSatisfying(analysis ->
+                assertThat(analysis.issues()).extracting(AnalysisIssue::tool)
+                        .containsExactly("Checkstyle", "Other", "PMD"));
+        assertThat(reports.staticAnalysis().file().map(ReportFile::name)).contains("pmd.sarif.json, sarif");
+    }
+
+    @Test
+    void marksAllStaticAnalysisAsUnreadableWhenOneReportIsBroken() throws IOException {
+        write("target/pmd.sarif.json", sarif("PMD"));
+        write("target/spotbugsSarif.json", "{\"runs\": [");
+
+        BuildReports reports = filesAt(defaults()).read();
+
+        assertThat(reports.staticAnalysis().status()).isEqualTo(ReportStatus.UNREADABLE);
+    }
+
+    @Test
+    void reportsStaticAnalysisAsMissingWhenNoFileHoldsAScan() throws IOException {
+        write("target/pmd.sarif.json", "{\"version\": \"2.1.0\", \"runs\": []}");
+        List<String> warnings = new ArrayList<>();
+
+        BuildReports reports = new BuildReportFiles(defaults(), warnings::add).read();
+
+        assertThat(reports.staticAnalysis().status()).isEqualTo(ReportStatus.MISSING);
+        assertThat(warnings).singleElement().asString().contains("BQ-QUA");
+    }
+
+    @Test
+    void theFingerprintChangesWhenAStaticAnalysisReportAppears() throws IOException {
+        BuildReportFiles files = filesAt(defaults());
+        String before = files.fingerprint();
+        write("target/spotbugsSarif.json", sarif("SpotBugs"));
+
+        assertThat(files.fingerprint()).isNotEqualTo(before);
+    }
+
+    @Test
     void readsNothingWhenToldToLookNowhere() throws IOException {
         write("target/site/jacoco/jacoco.xml", JACOCO);
 
         assertThat(filesAt(ReportLocations.NONE).read()).isEqualTo(BuildReports.none());
+    }
+
+    private static String sarif(String tool) {
+        return """
+                {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "%s"}},
+                 "results": [{"ruleId": "R", "message": {"text": "Wrong."}}]}]}
+                """.formatted(tool);
     }
 
     private ReportLocations defaults() {
@@ -204,7 +259,9 @@ class BuildReportFilesTest {
                 maven.coverage().map(project::resolve),
                 maven.testResults().stream().map(project::resolve).toList(),
                 maven.vulnerabilities().stream().map(project::resolve).toList(),
-                maven.baseline().map(project::resolve));
+                maven.baseline().map(project::resolve),
+                new StaticAnalysisLocations(
+                        maven.staticAnalysis().reports().stream().map(project::resolve).toList(), project));
     }
 
     private static BuildReportFiles filesAt(ReportLocations locations) {

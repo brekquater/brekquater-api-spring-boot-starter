@@ -4,6 +4,7 @@
 package com.brekquater.api.maven;
 
 import com.brekquater.api.rules.files.ReportLocations;
+import com.brekquater.api.rules.files.StaticAnalysisLocations;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -25,7 +26,8 @@ record ProjectReports(ReportLocations configured, ReportLocations defaults) {
                 Optional.of(buildDirectory.resolve(Path.of("site", "jacoco", "jacoco.xml"))),
                 resolve(buildDirectory, "surefire-reports", "failsafe-reports"),
                 resolve(buildDirectory, "osv-scanner.json", "dependency-check-report.json"),
-                Optional.of(projectDirectory.resolve("openapi-baseline.json")));
+                Optional.of(projectDirectory.resolve("openapi-baseline.json")),
+                StaticAnalysisLocations.NONE);
     }
 
     ReportLocations locations() {
@@ -33,7 +35,8 @@ record ProjectReports(ReportLocations configured, ReportLocations defaults) {
                 configured.coverage().or(defaults::coverage),
                 configured.testResults().isEmpty() ? defaults.testResults() : configured.testResults(),
                 configured.vulnerabilities().isEmpty() ? defaults.vulnerabilities() : configured.vulnerabilities(),
-                configured.baseline().or(defaults::baseline));
+                configured.baseline().or(defaults::baseline),
+                StaticAnalysisLocations.NONE);
     }
 
     /** Returns the files and directories the configuration names that are not there. */

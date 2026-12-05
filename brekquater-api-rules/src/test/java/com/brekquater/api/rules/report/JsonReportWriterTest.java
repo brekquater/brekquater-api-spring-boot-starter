@@ -87,7 +87,9 @@ class JsonReportWriterTest {
                     {"type": "VULNERABILITIES", "status": "MISSING", "hint": "Run OSV-Scanner or OWASP \
                 Dependency-Check with JSON output. See https://starter.brekquater.com/api/reports"},
                     {"type": "BASELINE", "status": "MISSING", "hint": "Commit the OpenAPI document of your last \
-                release as openapi-baseline.json. See https://starter.brekquater.com/api/reports"}
+                release as openapi-baseline.json. See https://starter.brekquater.com/api/reports"},
+                    {"type": "STATIC_ANALYSIS", "status": "MISSING", "hint": "Run PMD, SpotBugs or Checkstyle with \
+                SARIF output. See https://starter.brekquater.com/api/reports"}
                   ],
                   "score": {"overall": 50, "grade": "D", "assessedCategories": 2, "totalCategories": 8},
                   "securityRating": null,

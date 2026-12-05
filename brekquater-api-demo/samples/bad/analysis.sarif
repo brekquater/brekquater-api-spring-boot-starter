@@ -1,0 +1,71 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ExampleLint"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "NullDereference",
+          "level": "error",
+          "message": {
+            "text": "This value may be null here."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/com/brekquater/api/demo/bad/LegacyOrdersController.java"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "UnusedVariable",
+          "level": "warning",
+          "message": {
+            "text": "This local variable is never used."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/com/brekquater/api/demo/bad/LegacyOrdersController.java"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "LineLength",
+          "level": "note",
+          "message": {
+            "text": "This line is longer than 120 characters."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/com/brekquater/api/demo/bad/LegacyOrdersController.java"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
