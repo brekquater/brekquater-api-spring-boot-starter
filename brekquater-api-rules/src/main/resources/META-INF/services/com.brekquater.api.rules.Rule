@@ -82,3 +82,6 @@ com.brekquater.api.rules.catalogue.CollectionSegmentIsPlural
 com.brekquater.api.rules.catalogue.RequestArrayHasMaxItems
 com.brekquater.api.rules.catalogue.RequestStringHasMaxLength
 com.brekquater.api.rules.catalogue.ApiDocumentsRateLimit
+com.brekquater.api.rules.catalogue.NoMajorSecurityResult
+com.brekquater.api.rules.catalogue.NoMinorSecurityResult
+com.brekquater.api.rules.catalogue.NoInformationalSecurityResult

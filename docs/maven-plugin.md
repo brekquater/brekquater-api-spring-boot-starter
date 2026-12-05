@@ -80,7 +80,7 @@ It needs the `spring-boot-starter-webmvc-test` test dependency. If Spring Securi
 
 ## Check your code
 
-The `BQ-QUA` rules read the [SARIF](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) reports of tools such as PMD, SpotBugs and Checkstyle; the plugin runs none of them. [Build reports](reports.md#static-analysis-sarif) shows how to make each tool write one, including the newer Checkstyle that its Maven plugin needs.
+The `BQ-QUA` rules and the security rules [BQ-SEC-018](rules/BQ-SEC-018.md) to [BQ-SEC-020](rules/BQ-SEC-020.md) read the [SARIF](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) reports of tools such as PMD, SpotBugs and Checkstyle; the plugin runs none of them. [Build reports](reports.md#static-analysis-sarif) shows how to make each tool write one, including the newer Checkstyle that its Maven plugin needs.
 
 Then run the tool in `verify` too, and declare it before this plugin, so that its report is written first. For PMD:
 
@@ -135,7 +135,7 @@ Pin the action to a commit in a real workflow. `always()` uploads the findings a
 
 - **Where a finding appears:** findings about the API point to their line in the OpenAPI file; test, coverage and vulnerability findings point to the module's `pom.xml`. Paths are relative to the folder that holds `.git`.
 - **Point to a committed file to see findings on your code.** If the OpenAPI file is written by hand and committed, GitHub can show each finding on its line. A file generated into `target/` is not in the repository, and [GitHub's SARIF documentation](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support-for-code-scanning) does not say how it shows such a finding. Findings never point into Java code.
-- **Findings in your code** (`BQ-QUA`) are left out of this file, because the tool's own report already holds them. To see them in GitHub, upload that report in another `upload-sarif` step, with its own `category`. GitHub places a result by its path from the repository root. SpotBugs writes paths that start at the source root, such as `com/example/Orders.java` without `src/main/java`, so its findings may not appear on your code.
+- **Findings in your code** (`BQ-QUA` and `BQ-SEC-018` to `BQ-SEC-020`) are left out of this file, because the tool's own report already holds them. To see them in GitHub, upload that report in another `upload-sarif` step, with its own `category`. GitHub places a result by its path from the repository root. SpotBugs writes paths that start at the source root, such as `com/example/Orders.java` without `src/main/java`, so its findings may not appear on your code.
 - **Severity:** `BLOCKER` and `MAJOR` are errors, `MINOR` a warning, `INFO` a note. Security rules also carry GitHub's `security-severity` score.
 - **Accepted findings** are in the file, marked as suppressed. GitHub's documentation does not say whether it hides suppressed results, so they may appear as alerts.
 

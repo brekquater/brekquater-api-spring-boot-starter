@@ -61,7 +61,14 @@ final class SarifRun {
     private Optional<AnalysisIssue> issue(JsonNode result) {
         JsonNode rule = rules.describing(result);
         return level(result, rule).map(level -> new AnalysisIssue(
-                level, toolName(), ruleId(result, rule), SarifMessage.of(result, rule), place(result), helpUrl(rule)));
+                level,
+                toolName(),
+                ruleId(result, rule),
+                SarifMessage.of(result, rule),
+                place(result),
+                helpUrl(rule),
+                SarifSecurity.isTagged(rule),
+                SarifSecurity.score(rule)));
     }
 
     private String toolName() {

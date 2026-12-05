@@ -12,6 +12,7 @@ Besides the OpenAPI document, the starter reads four kinds of report that your b
 | Surefire or Failsafe XML test results | [BQ-TST-003](rules/BQ-TST-003.md) no failing tests | TESTING |
 | OSV-Scanner or OWASP Dependency-Check JSON | [BQ-VUL-001](rules/BQ-VUL-001.md) to [BQ-VUL-004](rules/BQ-VUL-004.md), one per CVSS band | SECURITY |
 | SARIF from static analysis tools | [BQ-QUA-001](rules/BQ-QUA-001.md) errors, [BQ-QUA-002](rules/BQ-QUA-002.md) warnings, [BQ-QUA-003](rules/BQ-QUA-003.md) notes | CODE_QUALITY |
+| Security results in those SARIF files | [BQ-SEC-018](rules/BQ-SEC-018.md) major, [BQ-SEC-019](rules/BQ-SEC-019.md) minor, [BQ-SEC-020](rules/BQ-SEC-020.md) listed only | SECURITY |
 | OpenAPI document of the last release | [BQ-EVO-001](rules/BQ-EVO-001.md) to [BQ-EVO-009](rules/BQ-EVO-009.md), breaking changes since that release | DESIGN |
 
 No report is required. When one is missing, its rules are skipped, the category says so, and the assessment's `inputs` list tells you what to run.
@@ -164,6 +165,27 @@ Checkstyle needs a newer Checkstyle than `maven-checkstyle-plugin` 3.6.0 brings.
 ```bash
 ./mvnw checkstyle:checkstyle
 ```
+
+### Security results
+
+A result whose rule is tagged `security`, or has a `security-severity` score, counts for [BQ-SEC-018](rules/BQ-SEC-018.md) to [BQ-SEC-020](rules/BQ-SEC-020.md) instead of the code quality rules.
+
+- **SpotBugs** finds few security problems on its own. Add [Find Security Bugs](https://find-sec-bugs.github.io/) to the `plugins` of `spotbugs-maven-plugin`:
+
+  ```xml
+  <plugins>
+    <plugin>
+      <groupId>com.h3xstream.findsecbugs</groupId>
+      <artifactId>findsecbugs-plugin</artifactId>
+      <version>1.14.0</version>
+    </plugin>
+  </plugins>
+  ```
+
+- **PMD** reports them when your ruleset includes `category/java/security.xml`.
+- **Semgrep and Trivy** can write SARIF; put the file in `target/sarif`. If you give the starter Trivy's findings about vulnerable dependencies as SARIF and the same dependencies in a [vulnerability report](#vulnerabilities-osv-scanner-recommended), each one is counted twice, so use only one of the two.
+
+### Levels
 
 Checkstyle's configured severity decides the rule. `google_checks.xml` reports warnings. The default, `sun_checks.xml`, reports every remark, style included, as an error, which fails `BQ-QUA-001`. With your own configuration, set `severity` to match what you mean.
 

@@ -12,6 +12,8 @@ reads: STATIC_ANALYSIS
 
 **Reads:** SARIF 2.1.0 files written by PMD, SpotBugs, Checkstyle or another tool. See [reports](../reports.md#static-analysis-sarif).
 
+Security results are not counted here; [BQ-SEC-018](BQ-SEC-018.md) to [BQ-SEC-020](BQ-SEC-020.md) report them.
+
 ## Why it matters when you scale
 
 Notes are advice, mostly about style and readability. They are listed so you see them, and do not lower the score.

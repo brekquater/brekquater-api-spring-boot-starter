@@ -68,6 +68,26 @@ class SarifLogTest {
                                                      "region": {"startLine": 12}}}]}]}]}
             """;
 
+    // SpotBugs with Find Security Bugs 1.14.0 and PMD's security ruleset. SpotBugs links CWE to ordinary bugs too.
+    private static final String SECURITY_TOOLS = """
+            {"version": "2.1.0", "runs": [
+              {"tool": {"driver": {"name": "SpotBugs", "version": "4.10.5", "rules": [
+                {"id": "DM_DEFAULT_ENCODING", "properties": {"tags": ["I18N"]},
+                 "relationships": [{"target": {"id": "173", "toolComponent": {"name": "CWE"}}, "kinds": ["superset"]}]},
+                {"id": "SQL_INJECTION_JDBC", "properties": {"tags": ["SECURITY"]},
+                 "relationships": [{"target": {"id": "89", "toolComponent": {"name": "CWE"}}, "kinds": ["superset"]}]}]}},
+               "results": [
+                {"ruleId": "DM_DEFAULT_ENCODING", "ruleIndex": 0, "level": "note",
+                 "message": {"text": "Reliance on default encoding"}},
+                {"ruleId": "SQL_INJECTION_JDBC", "ruleIndex": 1, "level": "warning",
+                 "message": {"text": "Potential JDBC Injection"}}]},
+              {"tool": {"driver": {"name": "PMD", "version": "7.17.0", "rules": [
+                {"id": "HardCodedCryptoKey", "properties": {"ruleset": "Security", "priority": 3, "tags": ["Security"]}}]}},
+               "results": [
+                {"ruleId": "HardCodedCryptoKey", "ruleIndex": 0, "level": "warning",
+                 "message": {"text": "Do not use hard coded encryption keys"}}]}]}
+            """;
+
     private static final String CHECKSTYLE = """
             {"version": "2.1.0", "runs": [{
               "tool": {"driver": {"name": "Checkstyle", "version": "10.26.1", "rules": []}},
@@ -88,6 +108,46 @@ class SarifLogTest {
               {"level": "note", "locations": [{"physicalLocation": {"artifactLocation": {
                 "uri": "C:\\Users\\dev\\sample\\Orders.java"}}}]}]}]}
             """;
+
+    @Test
+    void readsASecurityTagInAnyCaseAndAScoreWrittenAsTextOrNumber() {
+        StaticAnalysis analysis = read(securityLog("""
+                {"id": "A", "properties": {"tags": ["SECURITY"]}},
+                {"id": "B", "properties": {"security-severity": "9.8"}},
+                {"id": "C", "properties": {"security-severity": 4}}"""));
+
+        assertThat(analysis.issues())
+                .extracting(AnalysisIssue::toolRule, AnalysisIssue::security, AnalysisIssue::securityScore)
+                .containsExactly(
+                        tuple("A", true, Optional.empty()),
+                        tuple("B", true, Optional.of(9.8)),
+                        tuple("C", true, Optional.of(4.0)));
+    }
+
+    @Test
+    void ignoresAScoreOutsideTheRangeAndAWeaknessLinkWithoutATag() {
+        StaticAnalysis analysis = read(securityLog("""
+                {"id": "A", "properties": {"security-severity": "0.0"}},
+                {"id": "B", "properties": {"security-severity": "high"}},
+                {"id": "C", "relationships": [{"target": {"id": "89", "toolComponent": {"name": "CWE"}}}]}"""));
+
+        assertThat(analysis.issues()).extracting(AnalysisIssue::security).containsExactly(false, false, false);
+    }
+
+    private static String securityLog(String rules) {
+        return """
+                {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Lint", "rules": [%s]}},
+                  "results": [{"ruleId": "A", "message": {"text": "a"}}, {"ruleId": "B", "message": {"text": "b"}},
+                              {"ruleId": "C", "message": {"text": "c"}}]}]}""".formatted(rules);
+    }
+
+    @Test
+    void tellsTheSecurityResultsOfRealToolsFromTheOtherBugs() {
+        assertThat(read(SECURITY_TOOLS).issues())
+                .extracting(AnalysisIssue::toolRule, AnalysisIssue::security)
+                .containsExactlyInAnyOrder(tuple("DM_DEFAULT_ENCODING", false), tuple("SQL_INJECTION_JDBC", true),
+                        tuple("HardCodedCryptoKey", true));
+    }
 
     @Test
     void readsWhatPmdFound() {
