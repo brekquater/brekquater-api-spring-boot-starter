@@ -67,6 +67,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - Request bodies shared through `components/requestBodies` were not checked: rules that read request bodies, schemas or examples, and the breaking-change rules, skipped them. A finding about a schema or an example in such a body points to `components/requestBodies`, once however many operations use it. Scores can change.
 - A test report that two configured locations lead to is read once, not counted twice.
 - Schemas and examples written in responses and parameters shared through `components` were not checked. A finding about one points to `components`, once however often it is used. Scores can change.
+- In an OpenAPI 3.0 file, `BQ-DOC-009` did not report an example or default of the wrong type, such as text for an integer.
 
 ## [0.1.0] - 2026-11-21
 

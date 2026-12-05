@@ -31,11 +31,13 @@ public final class ApiDocument {
     private static final String OPENAPI_3_0 = "3.0";
 
     private final OpenAPI model;
+    private final WrittenValues written;
     // Written out once, when first asked for; most uses of a document never need it.
     private volatile JsonNode tree;
 
-    private ApiDocument(OpenAPI model) {
+    private ApiDocument(OpenAPI model, WrittenValues written) {
         this.model = model;
+        this.written = written;
     }
 
     /**
@@ -50,7 +52,7 @@ public final class ApiDocument {
         try {
             String version = Json.mapper().readTree(json).path("openapi").asString("");
             OpenAPI model = mapperFor(version).readValue(json, OpenAPI.class);
-            return Optional.ofNullable(model).map(ApiDocument::new);
+            return Optional.ofNullable(model).map(springdoc -> new ApiDocument(springdoc, WrittenValues.NONE));
         } catch (JacksonException exception) {
             warnings.accept("The OpenAPI document could not be read (" + exception.getClass().getName()
                     + "), so the API is reported as not assessed.");
@@ -66,12 +68,13 @@ public final class ApiDocument {
      * @throws com.brekquater.api.rules.evidence.UnreadableReportException saying why the content was not used
      */
     public static ApiDocument read(InputStream input) {
-        return new ApiDocument(BaselineDocumentReader.read(input));
+        BaselineDocumentReader.Read read = BaselineDocumentReader.read(input);
+        return new ApiDocument(read.model(), read.written());
     }
 
     /** Returns what the rules see of this document. */
     public OpenApiContext context() {
-        return new SwaggerOpenApiContext(model);
+        return new SwaggerOpenApiContext(model, written);
     }
 
     /** Returns the changes from {@code baseline}, an earlier release of this API, to this document. */
@@ -92,7 +95,7 @@ public final class ApiDocument {
         JsonNode node = tree();
         for (String token : location.tokens()) {
             boolean position = node.isArray();
-            node = position ? node.path(index(token)) : node.path(token);
+            node = position ? node.path(WrittenValues.index(token)) : node.path(token);
             if (position && !node.isMissingNode()) {
                 items.add(canonical(node));
             }
@@ -105,10 +108,6 @@ public final class ApiDocument {
             tree = mapperFor(model.getOpenapi()).valueToTree(model);
         }
         return tree;
-    }
-
-    private static int index(String token) {
-        return token.matches("\\d{1,9}") ? Integer.parseInt(token) : -1;
     }
 
     private static String canonical(JsonNode node) {

@@ -36,14 +36,17 @@ final class BaselineDocumentReader {
 
     private BaselineDocumentReader() {}
 
-    static OpenAPI read(InputStream input) {
+    record Read(OpenAPI model, WrittenValues written) {}
+
+    static Read read(InputStream input) {
         JsonNode tree = tree(text(bytes(input)));
         String version = tree.path("openapi").asString("");
         if (version.isEmpty()) {
             throw new UnreadableReportException("It has no openapi field, so it is not an OpenAPI document.");
         }
         try {
-            return (version.startsWith(OPENAPI_3_0) ? Json.mapper() : Json31.mapper()).treeToValue(tree, OpenAPI.class);
+            ObjectMapper mapper = version.startsWith(OPENAPI_3_0) ? Json.mapper() : Json31.mapper();
+            return new Read(mapper.treeToValue(tree, OpenAPI.class), new WrittenValues(tree));
         } catch (JacksonException malformed) {
             throw new UnreadableReportException("It is JSON or YAML, but not a readable OpenAPI document.");
         }

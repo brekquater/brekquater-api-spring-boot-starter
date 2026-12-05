@@ -50,6 +50,10 @@ public final class SwaggerOpenApiContext implements OpenApiContext {
     private final DocumentSummary document;
 
     public SwaggerOpenApiContext(OpenAPI openApi) {
+        this(openApi, WrittenValues.NONE);
+    }
+
+    SwaggerOpenApiContext(OpenAPI openApi, WrittenValues written) {
         this.operations = OperationIndex.of(openApi);
         this.paths = OperationIndex.sortedPaths(openApi).keySet().stream()
                 .map(path -> new ApiPath(path, PATHS.append(path)))
@@ -62,7 +66,7 @@ public final class SwaggerOpenApiContext implements OpenApiContext {
         this.oauthFlows = OAuthFlowIndex.of(openApi);
         List<SchemaIndex.Visit> visits = SchemaIndex.of(openApi);
         this.schemas = SchemaIndex.nodes(visits, new LocalRefs(openApi));
-        this.examples = ExampleIndex.of(openApi, visits);
+        this.examples = ExampleIndex.of(openApi, visits, written);
         this.document = new DocumentSummary(
                 Optional.ofNullable(openApi.getOpenapi()).orElse(NOT_STATED),
                 info.title().orElse(NOT_STATED),
