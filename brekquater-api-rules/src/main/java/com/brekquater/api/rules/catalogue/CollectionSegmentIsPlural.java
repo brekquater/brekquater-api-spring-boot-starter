@@ -20,7 +20,8 @@ import java.util.regex.Pattern;
 /**
  * BQ-NAM-004: a collection is named in the plural, as in {@code /orders/{id}}. The check looks at the literal segment
  * before each path parameter, and at its last word: it passes when that word ends in {@code s} or is on a short list
- * of plurals that do not. A version segment such as {@code v1} is not a collection. This is a guess from spelling.
+ * of plurals that do not. A version segment such as {@code v1} is not a collection, and neither
+ * is a lookup such as {@code by-email}. This is a guess from spelling.
  */
 public final class CollectionSegmentIsPlural extends OpenApiRule<ApiPath> {
 
@@ -30,6 +31,7 @@ public final class CollectionSegmentIsPlural extends OpenApiRule<ApiPath> {
 
     private static final Pattern WORD_BOUNDARY = Pattern.compile("[-_.]|(?<=[a-z0-9])(?=[A-Z])");
     private static final String PARAMETER_START = "{";
+    private static final String LOOKUP = "by";
 
     @Override
     public String id() {
@@ -77,7 +79,8 @@ public final class CollectionSegmentIsPlural extends OpenApiRule<ApiPath> {
     private static boolean isName(String segment) {
         return !segment.isEmpty()
                 && !segment.contains(PARAMETER_START)
-                && VersionSegment.in(segment).isEmpty();
+                && VersionSegment.in(segment).isEmpty()
+                && !WORD_BOUNDARY.split(segment, 2)[0].equalsIgnoreCase(LOOKUP);
     }
 
     private static boolean isPlural(String segment) {

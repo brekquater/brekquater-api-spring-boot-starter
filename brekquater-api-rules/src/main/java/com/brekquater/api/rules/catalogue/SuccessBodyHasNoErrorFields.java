@@ -50,7 +50,7 @@ public final class SuccessBodyHasNoErrorFields extends OpenApiRule<ApiMediaType>
         return DocumentTargets.responses(document).stream()
                 .filter(ApiResponse::isSuccess)
                 .flatMap(response -> response.content().stream())
-                .filter(mediaType -> mediaType.isJson() && mediaType.schema().isPresent())
+                .filter(mediaType -> DocumentTargets.isJson(mediaType) && mediaType.schema().isPresent())
                 .toList();
     }
 

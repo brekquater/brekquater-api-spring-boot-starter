@@ -47,6 +47,15 @@ class DocumentationDetailRulesTest {
         }
 
         @Test
+        void judgesTheParameterTheOperationRedefinesInsteadOfThePathsOne() {
+            RuleFixture result = RuleFixture.evaluate(rule, SPEC + """
+                    /orders: {parameters: [{name: size, in: query}], get: {parameters: [{name: size, in: query, description: Page size}]}}
+                    """.indent(2));
+
+            assertThat(result.failingLocations()).isEmpty();
+        }
+
+        @Test
         void skipsOperationsWithoutParameters() {
             RuleFixture result = RuleFixture.evaluate(rule, SPEC + """
                     /orders: {get: {}}
@@ -117,6 +126,26 @@ class DocumentationDetailRulesTest {
         }
 
         @Test
+        void passesExamplesOnTheItemsOfAPropertyAndOnTheValuesOfAMap() {
+            RuleFixture result = RuleFixture.evaluate(rule, SPEC + """
+                    /tags: {get: {responses: {'200': {description: OK, content: {application/json: {schema: {properties: {tags: {type: array, items: {type: string, examples: [a]}}}}}}}}}}
+                    /totals: {get: {responses: {'200': {description: OK, content: {application/json: {schema: {type: object, additionalProperties: {type: integer, examples: [2]}}}}}}}}
+                    """.indent(2));
+
+            assertThat(result.failingLocations()).isEmpty();
+            assertThat(result.applicableTargets()).isEqualTo(2);
+        }
+
+        @Test
+        void skipsBareStringsSuchAsFileDownloads() {
+            RuleFixture result = RuleFixture.evaluate(rule, SPEC + """
+                    /file: {get: {responses: {'200': {description: OK, content: {'*/*': {schema: {type: string, format: binary}}}}}}}
+                    """.indent(2));
+
+            assertThat(result.applicableTargets()).isZero();
+        }
+
+        @Test
         void reportsABodyWithoutAnyExample() {
             RuleFixture result = RuleFixture.evaluate(rule, SPEC + """
                       /orders: {get: {responses: {'200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}}}}}
@@ -172,6 +201,8 @@ class DocumentationDetailRulesTest {
                     /v1/{id}: {get: {}}
                     /status: {get: {}}
                     /{tenant}/{id}: {get: {}}
+                    /users/by-email/{email}: {get: {}}
+                    /orders/byNumber/{number}: {get: {}}
                     """.indent(2));
 
             assertThat(result.applicableTargets()).isZero();

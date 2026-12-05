@@ -23,8 +23,6 @@ public record ApiMediaType(
         String name, JsonPointer pointer, Optional<ApiSchema> schema, boolean hasExample, Set<String> bodyProperties) {
 
     private static final String PROBLEM_DETAILS_PREFIX = "application/problem+";
-    private static final String JSON = "json";
-    private static final String ANY_TYPE = "*/*";
 
     public ApiMediaType {
         Objects.requireNonNull(name, "name");
@@ -36,15 +34,6 @@ public record ApiMediaType(
     /** Creates a media type with no example and no known properties. */
     public ApiMediaType(String name, JsonPointer pointer, Optional<ApiSchema> schema) {
         this(name, pointer, schema, false, Set.of());
-    }
-
-    /**
-     * Returns whether the body is JSON. springdoc writes {@code *}{@code /*} for a body whose type the controller
-     * does not name, and such a body is JSON in Spring.
-     */
-    public boolean isJson() {
-        String lower = name.toLowerCase(Locale.ROOT);
-        return lower.contains(JSON) || lower.equals(ANY_TYPE);
     }
 
     /** Returns whether this is an RFC 9457 problem details type, in its JSON or XML form. */

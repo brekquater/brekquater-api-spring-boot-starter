@@ -8,7 +8,7 @@ category: DOCUMENTATION
 reads: OPENAPI
 ---
 
-**Checks:** Every JSON request or response body with a schema shows an example: on the media type, on the schema, or on at least one property of the schema. `$ref` to `components/schemas`, composition and array items are followed; the properties of nested objects are not. A body offered as `*/*` counts as JSON. Only presence is checked; [BQ-DOC-009](BQ-DOC-009.md) and [BQ-DOC-010](BQ-DOC-010.md) check that examples fit. The finding is listed and does not change the score.
+**Checks:** Every JSON request or response body with a schema shows an example: on the media type, on the schema, or on at least one property of the schema or that property's items. `$ref` to `components/schemas`, composition, array items and map values are followed; the properties of nested objects are not. A body offered as `*/*` counts as JSON. A body that is a bare string is not checked, because springdoc documents text and file downloads that way. Only presence is checked; [BQ-DOC-009](BQ-DOC-009.md) and [BQ-DOC-010](BQ-DOC-010.md) check that examples fit. The finding is listed and does not change the score.
 
 ## Why it matters when you scale
 

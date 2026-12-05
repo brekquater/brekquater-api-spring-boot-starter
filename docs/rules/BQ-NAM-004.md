@@ -8,7 +8,7 @@ category: NAMING
 reads: OPENAPI
 ---
 
-**Checks:** The literal segment before each path parameter is plural: its last word (`orderItems` and `order-items` end in `items`) ends in `s`, or is one of `children`, `criteria`, `data`, `equipment`, `feedback`, `information`, `media`, `men`, `metadata`, `people`, `series`, `species` or `women`. Version segments such as `v1` are not checked. This is a guess from spelling, so the finding is listed and does not change the score.
+**Checks:** The literal segment before each path parameter is plural: its last word (`orderItems` and `order-items` end in `items`) ends in `s`, or is one of `children`, `criteria`, `data`, `equipment`, `feedback`, `information`, `media`, `men`, `metadata`, `people`, `series`, `species` or `women`. Version segments such as `v1` and lookups such as `by-email` are not checked. This is a guess from spelling, so the finding is listed and does not change the score.
 
 ## Why it matters when you scale
 

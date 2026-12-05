@@ -13,8 +13,9 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Says whether a body shows an example: on its media type, on its schema or on a property of the schema. Local
- * {@code $ref}, composition and array items are followed; the properties of nested objects are not.
+ * Says whether a body shows an example: on its media type, on its schema, or on a property of the schema or that
+ * property's items. Local {@code $ref}, composition, array items and map values are followed; the properties of nested
+ * objects are not.
  */
 final class BodyExamples {
 
@@ -47,6 +48,11 @@ final class BodyExamples {
         if (!(candidate instanceof Schema<?> schema)) {
             return false;
         }
+        return showsHereOrBehindItsRef(schema)
+                || schema.getItems() != null && showsHereOrBehindItsRef(schema.getItems());
+    }
+
+    private boolean showsHereOrBehindItsRef(Schema<?> schema) {
         return shows(schema) || refs.resolve(schema.get$ref()).filter(BodyExamples::shows).isPresent();
     }
 
@@ -63,6 +69,9 @@ final class BodyExamples {
         Stream<Object> composed = Stream.<List<?>>of(schema.getAllOf(), schema.getAnyOf(), schema.getOneOf())
                 .filter(Objects::nonNull)
                 .flatMap(branches -> branches.stream().map(Object.class::cast));
-        return Stream.concat(composed, Stream.<Object>ofNullable(schema.getItems()));
+        Stream<Object> elements = Stream.of(schema.getItems(), schema.getAdditionalProperties())
+                .filter(Objects::nonNull)
+                .map(Object.class::cast);
+        return Stream.concat(composed, elements);
     }
 }
