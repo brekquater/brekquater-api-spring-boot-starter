@@ -29,7 +29,8 @@ final class SharedRequestBodies {
                 .flatMap(use -> components.sharedName(use).stream())
                 .distinct()
                 .sorted()
-                .forEach(name -> contents.put(BODIES.append(name).append("content"), components.shared(name).getContent()));
+                .forEach(name ->
+                        contents.put(BODIES.append(name).append("content"), components.shared(name).getContent()));
         return contents;
     }
 }

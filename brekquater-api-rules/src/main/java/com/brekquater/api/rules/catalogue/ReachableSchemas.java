@@ -16,8 +16,8 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
- * Finds the schemas a client can send or receive: those written inline in a parameter or a body, and every named
- * schema they refer to, directly or through other named schemas.
+ * Finds the schemas a client can send or receive: those written inline in a parameter, a body or a shared request
+ * body, and every named schema they refer to, directly or through other named schemas.
  */
 final class ReachableSchemas {
 
