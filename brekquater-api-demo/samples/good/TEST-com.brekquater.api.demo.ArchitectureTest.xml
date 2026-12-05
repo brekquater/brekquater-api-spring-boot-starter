@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SPDX-License-Identifier: Apache-2.0
+  Copyright Brekquater
+  Made-up sample report for the demo; see ../README.md.
+-->
+<testsuite name="com.brekquater.api.demo.ArchitectureTest" tests="1" failures="0" errors="0" skipped="0">
+  <testcase name="controllersStayOutOfRepositories" classname="ArchitectureTest" time="0.1"/>
+</testsuite>

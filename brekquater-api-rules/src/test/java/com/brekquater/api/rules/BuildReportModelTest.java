@@ -78,6 +78,11 @@ class BuildReportModelTest {
     void rejectsTestCountsThatDoNotAddUp() {
         assertThatIllegalArgumentException().isThrownBy(() -> new TestResults(1, 1, List.of(new FailedTest("A", "b"))));
         assertThatIllegalArgumentException().isThrownBy(() -> new TestResults(1, -1, List.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> new TestResults(2, 1, List.of(), 2));
+        assertThatIllegalArgumentException().isThrownBy(
+                () -> new TestResults(2, 0, List.of(new FailedTest("A", "b", true, Optional.empty())), 0));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new FailedTest("A", "b", false, Optional.of("a rule")));
         assertThat(new TestResults(2, 1, List.of(new FailedTest("A", "b"))).passed()).isZero();
     }
 

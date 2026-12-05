@@ -30,6 +30,7 @@ public final class JunitXmlReport {
     private static final class TestCaseCollector implements HardenedXml.ElementHandler {
 
         private static final Set<String> ROOTS = Set.of("testsuite", "testsuites");
+        private static final String SUITE = "testsuite";
         private static final String TEST_CASE = "testcase";
         private static final String SKIPPED = "skipped";
         private static final Set<String> FAILED = Set.of("failure", "error");
@@ -42,19 +43,25 @@ public final class JunitXmlReport {
         private FailedTest testCase = new FailedTest("", "");
         private boolean currentFailed;
         private boolean currentSkipped;
+        private boolean insideArchitectureSuite;
+        private int architectureTests;
 
         @Override
         public void start(XMLStreamReader element) {
             String name = element.getLocalName();
             requireRoot(name);
-            if (name.equals(TEST_CASE)) {
+            if (name.equals(SUITE)) {
+                insideArchitectureSuite = ArchitectureMarks.isArchitectureSuite(attribute(element, "name"));
+            } else if (name.equals(TEST_CASE)) {
                 testCase = new FailedTest(attribute(element, "classname"), attribute(element, "name"));
                 insideTestCase = true;
                 currentFailed = false;
                 currentSkipped = false;
             } else if (insideTestCase) {
-                currentFailed |= FAILED.contains(name);
                 currentSkipped |= name.equals(SKIPPED);
+                if (FAILED.contains(name)) {
+                    fail(element);
+                }
             }
         }
 
@@ -67,7 +74,7 @@ public final class JunitXmlReport {
         }
 
         TestResults results() {
-            return new TestResults(tests, skipped, failed);
+            return new TestResults(tests, skipped, failed, architectureTests);
         }
 
         private void requireRoot(String name) {
@@ -77,12 +84,24 @@ public final class JunitXmlReport {
             rootSeen = true;
         }
 
+        private void fail(XMLStreamReader element) {
+            currentFailed = true;
+            String message = attribute(element, "message");
+            if (ArchitectureMarks.isViolation(attribute(element, "type"), message)) {
+                testCase = new FailedTest(
+                        testCase.className(), testCase.name(), true, ArchitectureMarks.brokenRule(message));
+            }
+        }
+
         private void count() {
             tests++;
             if (currentFailed) {
                 failed.add(testCase);
+                architectureTests += testCase.architectureViolation() ? 1 : 0;
             } else if (currentSkipped) {
                 skipped++;
+            } else if (insideArchitectureSuite) {
+                architectureTests++;
             }
         }
 

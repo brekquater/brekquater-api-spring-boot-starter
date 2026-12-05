@@ -4,7 +4,8 @@
   Copyright Brekquater
   Made-up sample report for the demo; see ../README.md.
 -->
-<testsuite name="com.brekquater.api.demo.LegacyOrdersTest" tests="2" failures="1" errors="0" skipped="0">
+<testsuite name="com.brekquater.api.demo.LegacyOrdersTest" tests="3" failures="2" errors="0" skipped="0">
   <testcase name="listsOrders" classname="com.brekquater.api.demo.LegacyOrdersTest" time="0.1"/>
   <testcase name="deletesAnOrder" classname="com.brekquater.api.demo.LegacyOrdersTest" time="0.1"><failure message="Status expected:&lt;204&gt; but was:&lt;500&gt;" type="java.lang.AssertionError">java.lang.AssertionError</failure></testcase>
+  <testcase name="controllersStayOutOfRepositories" classname="com.brekquater.api.demo.LegacyOrdersTest" time="0.1"><failure message="Architecture Violation [Priority: MEDIUM] - Rule &apos;no classes that reside in a package &apos;..web..&apos; should depend on classes that reside in a package &apos;..data..&apos;&apos; was violated (1 times):&#10;Field &lt;com.example.legacy.web.OrderController.orders&gt; has type &lt;com.example.legacy.data.OrderRepository&gt; in (OrderController.java:0)" type="java.lang.AssertionError">java.lang.AssertionError</failure></testcase>
 </testsuite>
