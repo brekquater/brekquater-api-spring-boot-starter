@@ -6,8 +6,6 @@ description: Run the Brekquater API rules in a Maven build, without starting the
 
 `brekquater-api-maven-plugin` runs the same rules and scoring as the starter against an OpenAPI file, during your build. It never starts your application. You can use it with or without the starter.
 
-**Not released yet.** It will come with a later release; until then, build it from source with `./mvnw install`.
-
 ## Set it up
 
 ```xml
