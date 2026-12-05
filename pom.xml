@@ -76,7 +76,6 @@
     <jackson.version>3.3.0</jackson.version>
     <archunit.version>1.5.1</archunit.version>
     <json-schema-validator.version>3.0.9</json-schema-validator.version>
-    <jqwik.version>1.10.2</jqwik.version>
     <jacoco.version>0.8.16</jacoco.version>
     <pitest.version>1.30.2</pitest.version>
     <pitest-junit5-plugin.version>1.2.3</pitest-junit5-plugin.version>
@@ -168,11 +167,6 @@
         <groupId>com.tngtech.archunit</groupId>
         <artifactId>archunit</artifactId>
         <version>${archunit.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>net.jqwik</groupId>
-        <artifactId>jqwik</artifactId>
-        <version>${jqwik.version}</version>
       </dependency>
       <dependency>
         <groupId>com.brekquater</groupId>
