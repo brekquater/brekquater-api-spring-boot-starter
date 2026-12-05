@@ -16,11 +16,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * A reports API that grew several versions without a plan. Each method is commented with the rules it breaks. Do
- * not copy it.
+ * not copy it. The methods answer with nothing: only their signatures are assessed, and returning what the caller
+ * sent would make the demo open to cross-site scripting.
  */
 @Profile("bad")
 @RestController
 class LegacyReportsController {
+
+    private static final String NO_REPORT = "";
 
     // BQ-DES-017: version 1 is older than version 2 but not deprecated.
     @GetMapping("/v1/reports")
@@ -38,14 +41,14 @@ class LegacyReportsController {
     @Operation(extensions = @Extension(properties = @ExtensionProperty(name = "x-sunset", value = "2027-01-31")))
     @GetMapping("/api/v2.1/reports/{id}")
     String findV21(@PathVariable String id) {
-        return id;
+        return NO_REPORT;
     }
 
     // BQ-DES-015: a version header where the other operations use the path. BQ-EVO-005: the last release also
     // accepted format=XLS.
     @GetMapping("/reports/latest")
     String latest(@RequestHeader("X-API-Version") String version, @RequestParam(defaultValue = "PDF") ReportFormat format) {
-        return version + format;
+        return NO_REPORT;
     }
 
     /** The formats a report can be downloaded in. */
@@ -58,6 +61,6 @@ class LegacyReportsController {
     @Operation(deprecated = true, extensions = @Extension(properties = @ExtensionProperty(name = "x-sunset", value = "soon")))
     @GetMapping("/v1/reports/summary")
     String summary() {
-        return "";
+        return NO_REPORT;
     }
 }
