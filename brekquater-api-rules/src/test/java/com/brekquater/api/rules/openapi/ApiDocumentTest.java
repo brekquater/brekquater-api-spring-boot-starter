@@ -6,6 +6,7 @@ package com.brekquater.api.rules.openapi;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.brekquater.api.rules.ApiExample;
+import com.brekquater.api.rules.OpenApiContext;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -54,7 +55,55 @@ class ApiDocumentTest {
         assertThat(examples).hasSize(3).allSatisfy(example -> assertThat(example.problems()).isEmpty());
     }
 
+    @Test
+    void countsAnExampleOfTheWrongTypeAsShownOnItsBody() {
+        OpenApiContext document = contextOf("""
+                openapi: 3.0.3
+                info: {title: Orders API, version: "1.0"}
+                paths:
+                  /orders:
+                    get:
+                      responses:
+                        '200':
+                          description: OK
+                          content:
+                            application/json:
+                              schema: {$ref: '#/components/schemas/Order'}
+                components:
+                  schemas:
+                    Order:
+                      type: object
+                      properties:
+                        count: {type: integer, example: many}
+                """);
+
+        assertThat(document.operations().get(0).responses().get(0).content().get(0).hasExample()).isTrue();
+    }
+
+    @Test
+    void leavesOutTheEnumValuesThatCannotBeReadAsTheirType() {
+        OpenApiContext document = contextOf("""
+                openapi: 3.0.3
+                info: {title: Orders API, version: "1.0"}
+                paths: {}
+                components:
+                  schemas:
+                    Order:
+                      type: object
+                      properties:
+                        count: {type: integer, enum: [1, many], example: 2}
+                        paid: {type: boolean, enum: [maybe]}
+                        day: {type: string, format: date, enum: [someday]}
+                """);
+
+        assertThat(document.examples()).singleElement().satisfies(example -> assertThat(example.problems()).isNotEmpty());
+    }
+
     private static List<ApiExample> examplesOf(String yaml) {
-        return ApiDocument.read(new ByteArrayInputStream(yaml.getBytes(StandardCharsets.UTF_8))).context().examples();
+        return contextOf(yaml).examples();
+    }
+
+    private static OpenApiContext contextOf(String yaml) {
+        return ApiDocument.read(new ByteArrayInputStream(yaml.getBytes(StandardCharsets.UTF_8))).context();
     }
 }

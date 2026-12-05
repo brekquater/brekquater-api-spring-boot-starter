@@ -7,12 +7,14 @@ import com.brekquater.api.rules.ApiMediaType;
 import com.brekquater.api.rules.JsonPointer;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Resolves {@code $ref} references to the document's {@code components}. Only one level is followed: components
@@ -37,9 +39,13 @@ final class Components {
     }
 
     static Components of(OpenAPI openApi) {
+        return of(openApi, Set.of());
+    }
+
+    static Components of(OpenAPI openApi, Set<Schema<?>> withLostExample) {
         return new Components(
                 Optional.ofNullable(openApi.getComponents()).orElseGet(io.swagger.v3.oas.models.Components::new),
-                new MediaTypes(new LocalRefs(openApi)));
+                new MediaTypes(new LocalRefs(openApi), withLostExample));
     }
 
     List<ApiMediaType> mediaTypes(Content content, JsonPointer pointer) {

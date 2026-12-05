@@ -4,7 +4,12 @@
 package com.brekquater.api.rules.openapi;
 
 import com.brekquater.api.rules.JsonPointer;
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.MissingNode;
 
@@ -32,6 +37,16 @@ final class WrittenValues {
         return node.isMissingNode() || node.isNull()
                 ? Optional.empty()
                 : Optional.of(JsonValues.MAPPER.treeToValue(node, Object.class));
+    }
+
+    /** Returns, by identity, the schemas whose written example the model lost. */
+    Set<Schema<?>> schemasWithLostExample(List<SchemaIndex.Visit> visits) {
+        Set<Schema<?>> lost = Collections.newSetFromMap(new IdentityHashMap<>());
+        visits.stream()
+                .filter(visit -> visit.schema().getExample() == null)
+                .filter(visit -> at(visit.pointer().append("example")).isPresent())
+                .forEach(visit -> lost.add(visit.schema()));
+        return Collections.unmodifiableSet(lost);
     }
 
     static int index(String token) {

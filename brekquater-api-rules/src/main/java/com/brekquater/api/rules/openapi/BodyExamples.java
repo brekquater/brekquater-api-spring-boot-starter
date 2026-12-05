@@ -21,8 +21,11 @@ final class BodyExamples {
 
     private final LocalRefs refs;
 
-    BodyExamples(LocalRefs refs) {
+    private final Set<Schema<?>> withLostExample;
+
+    BodyExamples(LocalRefs refs, Set<Schema<?>> withLostExample) {
         this.refs = refs;
+        this.withLostExample = withLostExample;
     }
 
     boolean in(MediaType mediaType) {
@@ -53,11 +56,14 @@ final class BodyExamples {
     }
 
     private boolean showsHereOrBehindItsRef(Schema<?> schema) {
-        return shows(schema) || refs.resolve(schema.get$ref()).filter(BodyExamples::shows).isPresent();
+        return shows(schema) || refs.resolve(schema.get$ref()).filter(this::shows).isPresent();
     }
 
-    private static boolean shows(Schema<?> schema) {
-        return schema.getExample() != null || schema.getExamples() != null && !schema.getExamples().isEmpty();
+    // An example of the wrong type is still shown; BQ-DOC-009 reports what is wrong with it.
+    private boolean shows(Schema<?> schema) {
+        return schema.getExample() != null
+                || withLostExample.contains(schema)
+                || schema.getExamples() != null && !schema.getExamples().isEmpty();
     }
 
     private static Stream<Object> properties(Schema<?> schema) {

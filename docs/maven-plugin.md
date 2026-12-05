@@ -200,7 +200,7 @@ The plugin does not read `application.yml`. If you change rules or scoring there
 
 | Parameter | Default | What it does |
 |---|---|---|
-| `openApiFile` | `target/openapi.json` | The document to check. Also `-Dbrekquater.openApiFile=...` |
+| `openApiFile` | `target/openapi.json` | The document to check. An `enum` value that cannot be read as its type, such as text for an integer, is left out; no rule reports it. Also `-Dbrekquater.openApiFile=...` |
 | `failOn` | `NONE` | See above; any case. Also `-Dbrekquater.failOn=...`, [unless the POM sets it](#override-a-setting-for-one-run) |
 | `acceptedFile` | `brekquater-accepted.json` | The accepted findings |
 | `skip` | `false` | Skips the check. Also `-Dbrekquater.skip=true` |
