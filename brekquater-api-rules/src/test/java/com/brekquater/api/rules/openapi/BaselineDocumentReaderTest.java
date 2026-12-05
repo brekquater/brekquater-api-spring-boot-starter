@@ -22,7 +22,7 @@ class BaselineDocumentReaderTest {
             """;
 
     private static OpenAPI read(byte[] bytes) {
-        return BaselineDocumentReader.read(new ByteArrayInputStream(bytes));
+        return BaselineDocumentReader.read(new ByteArrayInputStream(bytes)).model();
     }
 
     private static OpenAPI read(String text) {
