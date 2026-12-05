@@ -17,7 +17,8 @@ final class ReportHints {
             RuleInput.COVERAGE, "Run the build with the jacoco-maven-plugin report goal, for example ./mvnw verify." + GUIDE,
             RuleInput.TEST_RESULTS, "Run the tests, for example ./mvnw verify, to write Surefire reports." + GUIDE,
             RuleInput.VULNERABILITIES, "Run OSV-Scanner or OWASP Dependency-Check with JSON output." + GUIDE,
-            RuleInput.BASELINE, "Commit the OpenAPI document of your last release as openapi-baseline.json." + GUIDE);
+            RuleInput.BASELINE, "Commit the OpenAPI document of your last release as openapi-baseline.json." + GUIDE,
+            RuleInput.STATIC_ANALYSIS, "Run PMD, SpotBugs or Checkstyle with SARIF output." + GUIDE);
 
     /** The hint for the baseline when the current OpenAPI document could not be read, so nothing was compared. */
     static final String BASELINE_NOT_COMPARED =

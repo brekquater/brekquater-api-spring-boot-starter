@@ -64,6 +64,10 @@ public record AssessmentContext(
         return reports.baseline().content();
     }
 
+    public Optional<StaticAnalysis> staticAnalysis() {
+        return reports.staticAnalysis().content();
+    }
+
     public boolean provides(RuleInput input) {
         return switch (input) {
             case OPENAPI -> openApi.isPresent();
@@ -71,6 +75,7 @@ public record AssessmentContext(
             case TEST_RESULTS -> testResults().isPresent();
             case VULNERABILITIES -> vulnerabilities().isPresent();
             case BASELINE -> changes().isPresent();
+            case STATIC_ANALYSIS -> staticAnalysis().isPresent();
         };
     }
 }

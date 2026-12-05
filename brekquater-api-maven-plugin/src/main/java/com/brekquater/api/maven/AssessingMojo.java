@@ -10,6 +10,7 @@ import com.brekquater.api.rules.RuleRegistry;
 import com.brekquater.api.rules.evidence.UnreadableReportException;
 import com.brekquater.api.rules.files.BuildReportFiles;
 import com.brekquater.api.rules.files.ReportLocations;
+import com.brekquater.api.rules.files.StaticAnalysisLocations;
 import com.brekquater.api.rules.openapi.ApiDocument;
 import com.brekquater.api.rules.report.Assessment;
 import com.brekquater.api.rules.scoring.ScoreCalculator;
@@ -134,7 +135,8 @@ abstract class AssessingMojo extends AbstractMojo {
                 // Maven leaves a list parameter that is not configured null or empty.
                 testResults == null ? List.of() : testResults.stream().map(File::toPath).toList(),
                 Optional.ofNullable(vulnerabilityReport).map(File::toPath).stream().toList(),
-                Optional.ofNullable(baseline).map(File::toPath));
+                Optional.ofNullable(baseline).map(File::toPath),
+                StaticAnalysisLocations.NONE);
         return new ProjectReports(
                 configured, ProjectReports.usualLocations(projectDirectory.toPath(), buildDirectory.toPath()));
     }

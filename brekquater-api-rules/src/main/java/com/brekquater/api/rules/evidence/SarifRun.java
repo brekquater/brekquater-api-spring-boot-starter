@@ -86,8 +86,15 @@ final class SarifRun {
 
     private SourcePlace place(JsonNode result) {
         JsonNode location = result.path("locations").path(0).path("physicalLocation");
-        String path = paths.relative(location.path("artifactLocation"), run.path("originalUriBaseIds"));
+        String path = paths.relative(artifactOf(location), run.path("originalUriBaseIds"));
         return new SourcePlace(path, Math.max(0, location.path("region").path("startLine").asInt(0)));
+    }
+
+    // A result may give its file only as a position in the run's list of artifacts.
+    private JsonNode artifactOf(JsonNode physicalLocation) {
+        JsonNode named = physicalLocation.path("artifactLocation");
+        int position = named.path("index").asInt(-1);
+        return named.has("uri") || position < 0 ? named : run.path("artifacts").path(position).path("location");
     }
 
     private static Optional<String> helpUrl(JsonNode rule) {

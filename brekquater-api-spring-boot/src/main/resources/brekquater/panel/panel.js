@@ -40,8 +40,10 @@
     { ruleId: "BQ-VUL-003", label: "Medium", chip: "bq-minor" },
     { ruleId: "BQ-VUL-004", label: "Low", chip: "bq-info" }
   ];
-  var REPORT_INPUTS = ["COVERAGE", "TEST_RESULTS", "VULNERABILITIES"];
-  var EVIDENCE_SOURCES = { COVERAGE: "Coverage report", TEST_RESULTS: "Test", VULNERABILITIES: "Dependency" };
+  var REPORT_INPUTS = ["COVERAGE", "TEST_RESULTS", "VULNERABILITIES", "STATIC_ANALYSIS"];
+  var EVIDENCE_SOURCES = {
+    COVERAGE: "Coverage report", TEST_RESULTS: "Test", VULNERABILITIES: "Dependency", STATIC_ANALYSIS: "Code"
+  };
   var NOT_ASSESSED_REASONS = {
     MISSING_INPUT: "Input not found",
     NOT_IMPLEMENTED: "Not assessed yet"

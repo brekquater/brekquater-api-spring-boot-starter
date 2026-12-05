@@ -364,6 +364,26 @@ class SarifLogTest {
         assertThat(StaticAnalysis.none().issues()).isEmpty();
     }
 
+    @Test
+    void findsAFileThatAResultNamesOnlyByItsPositionAmongTheArtifacts() {
+        String log = """
+                {"version": "2.1.0", "runs": [{"artifacts": [{"location": {"uri": "src/Orders.java"}}],
+                  "results": [{"locations": [{"physicalLocation": {"artifactLocation": {"index": 0},
+                                                                  "region": {"startLine": 7}}}]}]}]}
+                """;
+
+        assertThat(read(log).issues()).extracting(AnalysisIssue::source)
+                .containsExactly(new SourcePlace("src/Orders.java", 7));
+    }
+
+    @Test
+    void namesNoFileForAPositionThatIsNotAmongTheArtifacts() {
+        String log = withResult("""
+                {"locations": [{"physicalLocation": {"artifactLocation": {"index": 3}}}]}""");
+
+        assertThat(read(log).issues()).extracting(issue -> issue.source().path()).containsExactly("");
+    }
+
     private static String withResult(String results) {
         return """
                 {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Tool", "rules": [

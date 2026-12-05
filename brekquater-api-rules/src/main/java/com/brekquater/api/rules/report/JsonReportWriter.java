@@ -83,6 +83,7 @@ final class JsonReportWriter implements ReportWriter {
         inputs.add(input(RuleInput.TEST_RESULTS, reports.testResults()));
         inputs.add(input(RuleInput.VULNERABILITIES, reports.vulnerabilities()));
         inputs.add(documentRead ? input(RuleInput.BASELINE, reports.baseline()) : baselineNotCompared());
+        inputs.add(input(RuleInput.STATIC_ANALYSIS, reports.staticAnalysis()));
         return inputs;
     }
 

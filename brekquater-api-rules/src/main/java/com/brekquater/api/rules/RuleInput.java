@@ -17,5 +17,7 @@ public enum RuleInput {
     /** An OSV-Scanner or OWASP Dependency-Check report on the application's dependencies. */
     VULNERABILITIES,
     /** The OpenAPI document of the last release, committed with the application and compared with the current one. */
-    BASELINE
+    BASELINE,
+    /** SARIF reports of static analysis tools such as PMD, SpotBugs and Checkstyle on the application's code. */
+    STATIC_ANALYSIS
 }

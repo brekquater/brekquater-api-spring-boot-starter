@@ -8,11 +8,13 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - You need springdoc-openapi 3.2.1 or later. If your build pins an older springdoc version, raise it or remove the pin.
 - With strict mode on, startup can now fail where it passed before: the new rule `BQ-SEC-010` (no OAuth password flow) is a blocker.
-- If you wrote your own code against the rules API: `ApiOperation` and `OpenApiContext` have new methods, which any implementation of yours must add. The records `ApiSecurityRequirement` (`schemeNames` became `scopes`) and `BuildReports` (new `baseline`) changed their components; their old constructors and `schemeNames()` remain, but record patterns on them must change. A `switch` over `RuleInput` must handle `BASELINE`.
+- If you wrote your own code against the rules API: `ApiOperation` and `OpenApiContext` have new methods, which any implementation of yours must add. The records `ApiSecurityRequirement` (`schemeNames` became `scopes`) and `BuildReports` (new `baseline` and `staticAnalysis`) changed their components; their old constructors and `schemeNames()` remain, but record patterns on them must change. A `switch` over `RuleInput` must handle `BASELINE` and `STATIC_ANALYSIS`.
 - Your application's Spring Boot version still decides which Jackson it runs. Spring Boot 4.1.0 to 4.1.2 manage versions affected by CVE-2026-110879; with `spring-boot-starter-parent`, set the property `jackson-bom.version` to 3.1.8 or later, or move to Spring Boot 4.2.0.
 
 ### Added
 
+- 3 code quality rules over the SARIF reports of static analysis tools such as PMD, SpotBugs and Checkstyle: no result of level error (`BQ-QUA-001`, major), warning (`BQ-QUA-002`, minor) or note (`BQ-QUA-003`, listed only). They are the first rules of the `CODE_QUALITY` category, so a project that already writes such reports to the default places will see its score change. Set other places with `brekquater.api.reports.static-analysis`. The Maven plugin does not read these reports yet. See [build reports](docs/reports.md#static-analysis-sarif).
+- A new input, `STATIC_ANALYSIS`, in the assessment's `inputs` list, and `AssessmentContext.staticAnalysis()` for rules.
 - `brekquater-api-maven-plugin`: its `check` goal runs the rules on an OpenAPI file during the build, without starting the application. It writes the same JSON report as the starter and fails the build only for the severities `failOn` names (none by default). Its `accept` goal records the current findings in `brekquater-accepted.json`, so only new ones fail the build. It also writes SARIF 2.1.0 for GitHub code scanning. See [the Maven plugin](docs/maven-plugin.md).
 - 9 rules, checked against what springdoc generates for real controllers:
   - design: a `200` has a body, otherwise `204` (`BQ-DES-005`); no two paths differ only in variable names (`BQ-DES-006`); `204`, `205` and `304` have no body (`BQ-DES-007`); `PATCH` uses JSON Merge Patch or JSON Patch (`BQ-DES-008`); schema patterns are anchored with `^` and `$` (`BQ-DES-009`);
@@ -52,6 +54,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - The panel inside Swagger UI is now a column on the right of the operations on screens at least 1200 pixels wide; narrower screens keep the collapsible bar under the title. It is also redesigned: a score card with the grade in words, coloured category scores, findings in one list (most severe first) with filters for severity and category and a search box, coverage bars, and a **Refresh** button.
 - The panel and the dashboard use the Brekquater brand: ivory and charcoal surfaces, gold accents, section labels in spaced capitals, and the Brekquater mark. Severity and score colours are unchanged.
 - The page at `/brekquater/api` is now a dashboard: operations listed by tag with their finding counts, a view per operation, and a theme switch (System, Light, Dark).
+
+### Fixed
+
+- A test report that two configured locations lead to is read once, not counted twice.
 
 ## [0.1.0] - 2026-11-21
 

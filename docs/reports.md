@@ -1,16 +1,17 @@
 ---
-description: Feed JaCoCo, Surefire, Failsafe, OSV-Scanner or OWASP Dependency-Check reports, and the OpenAPI document of your last release, to the starter to turn on its testing, vulnerability and breaking-change rules.
+description: Feed JaCoCo, Surefire, Failsafe, OSV-Scanner, OWASP Dependency-Check or SARIF reports, and the OpenAPI document of your last release, to the starter to turn on its testing, vulnerability, code quality and breaking-change rules.
 ---
 
 # Build reports
 
-Besides the OpenAPI document, the starter reads three kinds of report that your build can write, and the OpenAPI document of your last release. Each one turns on more rules:
+Besides the OpenAPI document, the starter reads four kinds of report that your build can write, and the OpenAPI document of your last release. Each one turns on more rules:
 
 | Report | Rules | Category |
 |---|---|---|
 | JaCoCo XML coverage | [BQ-TST-001](rules/BQ-TST-001.md) line coverage, [BQ-TST-002](rules/BQ-TST-002.md) branch coverage | TESTING |
 | Surefire or Failsafe XML test results | [BQ-TST-003](rules/BQ-TST-003.md) no failing tests | TESTING |
 | OSV-Scanner or OWASP Dependency-Check JSON | [BQ-VUL-001](rules/BQ-VUL-001.md) to [BQ-VUL-004](rules/BQ-VUL-004.md), one per CVSS band | SECURITY |
+| SARIF from static analysis tools | [BQ-QUA-001](rules/BQ-QUA-001.md) errors, [BQ-QUA-002](rules/BQ-QUA-002.md) warnings, [BQ-QUA-003](rules/BQ-QUA-003.md) notes | CODE_QUALITY |
 | OpenAPI document of the last release | [BQ-EVO-001](rules/BQ-EVO-001.md) to [BQ-EVO-009](rules/BQ-EVO-009.md), breaking changes since that release | DESIGN |
 
 No report is required. When one is missing, its rules are skipped, the category says so, and the assessment's `inputs` list tells you what to run.
@@ -28,6 +29,7 @@ Paths are relative to the working directory, which is the project directory when
 | Coverage | `target/site/jacoco/jacoco.xml` | `brekquater.api.reports.coverage` |
 | Test results | every `TEST-*.xml` in `target/surefire-reports` and `target/failsafe-reports` | `brekquater.api.reports.test-results` |
 | Vulnerabilities | `target/osv-scanner.json`, then `target/dependency-check-report.json` | `brekquater.api.reports.vulnerabilities` |
+| Static analysis | `target/pmd.sarif.json`, `target/spotbugsSarif.json`, and every `*.sarif` and `*.sarif.json` in `target/sarif` | `brekquater.api.reports.static-analysis` |
 | Baseline document | `openapi-baseline.json` | `brekquater.api.reports.baseline` |
 
 The starter notices when a report is written again and reassesses on the next request. A report larger than 50 MB, or one that is malformed, is marked `UNREADABLE`, and the log says why.
@@ -98,6 +100,80 @@ To accept an advisory you have reviewed, add it to `osv-scanner.toml` with a rea
 ```
 
 The first run downloads the NVD data, which is slow without an NVD API key; see the plugin's documentation for `nvdApiKey`. The starter uses the newest CVSS version in the report (v4, then v3, then v2). Vulnerabilities you suppress in Dependency-Check's suppression file are not read.
+
+## Static analysis: SARIF
+
+PMD, SpotBugs, Checkstyle and many other tools can write [SARIF](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) 2.1.0. The starter reads the files and runs no tool itself. The [Maven plugin](maven-plugin.md) does not read them yet.
+
+PMD, with [`maven-pmd-plugin`](https://maven.apache.org/plugins/maven-pmd-plugin/), writes `target/pmd.sarif.json`:
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-pmd-plugin</artifactId>
+  <version>3.28.0</version>
+  <configuration>
+    <format>net.sourceforge.pmd.renderers.SarifRenderer</format>
+  </configuration>
+</plugin>
+```
+
+```bash
+./mvnw compile pmd:pmd
+```
+
+SpotBugs, with [`spotbugs-maven-plugin`](https://spotbugs.github.io/spotbugs-maven-plugin/), writes `target/spotbugsSarif.json`:
+
+```xml
+<plugin>
+  <groupId>com.github.spotbugs</groupId>
+  <artifactId>spotbugs-maven-plugin</artifactId>
+  <version>4.10.5.0</version>
+  <configuration>
+    <sarifOutput>true</sarifOutput>
+  </configuration>
+</plugin>
+```
+
+```bash
+./mvnw compile spotbugs:spotbugs
+```
+
+Checkstyle needs a newer Checkstyle than `maven-checkstyle-plugin` 3.6.0 brings. The one it brings writes Windows paths that make the file invalid JSON, which the starter reports as `UNREADABLE`.
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-checkstyle-plugin</artifactId>
+  <version>3.6.0</version>
+  <dependencies>
+    <dependency>
+      <groupId>com.puppycrawl.tools</groupId>
+      <artifactId>checkstyle</artifactId>
+      <version>10.26.1</version>
+    </dependency>
+  </dependencies>
+  <configuration>
+    <configLocation>google_checks.xml</configLocation>
+    <outputFileFormat>sarif</outputFileFormat>
+    <outputFile>${project.build.directory}/sarif/checkstyle.sarif</outputFile>
+  </configuration>
+</plugin>
+```
+
+```bash
+./mvnw checkstyle:checkstyle
+```
+
+Checkstyle's configured severity decides the rule. `google_checks.xml` reports warnings. The default, `sun_checks.xml`, reports every remark, style included, as an error, which fails `BQ-QUA-001`. With your own configuration, set `severity` to match what you mean.
+
+What is read:
+
+- Every configured file, merged. If one cannot be used, all are marked `UNREADABLE`, so a missing part cannot make a rule pass. Files that hold no scan at all count as no report.
+- The level of each result decides the rule: `error`, `warning` or `note`. Passing, suppressed and fixed results are left out.
+- A file inside the project is shown relative to it; any other file by its name only. Code snippets are never read.
+
+Findings show your tools' messages and where in your code they are, so treat the assessment like the reports themselves.
 
 ## Breaking changes: the baseline document
 
