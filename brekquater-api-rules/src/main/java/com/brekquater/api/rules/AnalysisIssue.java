@@ -29,6 +29,8 @@ public record AnalysisIssue(
         boolean security,
         Optional<Double> securityScore) {
 
+    private static final double HIGHEST_SECURITY_SCORE = 10;
+
     /** Order of issues in every report: the most serious first, then by tool, rule, place and message. */
     public static final Comparator<AnalysisIssue> REPORT_ORDER = Comparator.comparing(AnalysisIssue::level)
             .thenComparing(AnalysisIssue::tool)
@@ -44,7 +46,15 @@ public record AnalysisIssue(
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(helpUrl, "helpUrl");
         Objects.requireNonNull(securityScore, "securityScore");
+        securityScore.ifPresent(AnalysisIssue::requireScoreInRange);
         security = security || securityScore.isPresent();
+    }
+
+    // Negated, so that NaN is refused too.
+    private static void requireScoreInRange(double score) {
+        if (!(score > 0 && score <= HIGHEST_SECURITY_SCORE)) {
+            throw new IllegalArgumentException("securityScore must be above 0 and at most 10: " + score);
+        }
     }
 
     /** Creates a problem that is not about security. */

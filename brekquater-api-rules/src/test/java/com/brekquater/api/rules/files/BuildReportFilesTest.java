@@ -227,7 +227,7 @@ class BuildReportFilesTest {
         BuildReports reports = new BuildReportFiles(defaults(), warnings::add).read();
 
         assertThat(reports.staticAnalysis().status()).isEqualTo(ReportStatus.MISSING);
-        assertThat(warnings).singleElement().asString().contains("BQ-QUA");
+        assertThat(warnings).singleElement().asString().contains("static analysis rules are skipped");
     }
 
     @Test

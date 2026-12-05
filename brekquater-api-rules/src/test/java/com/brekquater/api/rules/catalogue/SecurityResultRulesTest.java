@@ -4,7 +4,10 @@
 package com.brekquater.api.rules.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import com.brekquater.api.rules.AnalysisIssue;
+import com.brekquater.api.rules.AnalysisLevel;
 import com.brekquater.api.rules.AssessmentContext;
 import com.brekquater.api.rules.BuildReport;
 import com.brekquater.api.rules.BuildReports;
@@ -12,13 +15,17 @@ import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.ReportFile;
 import com.brekquater.api.rules.Rule;
 import com.brekquater.api.rules.RuleResult;
+import com.brekquater.api.rules.SourcePlace;
 import com.brekquater.api.rules.evidence.SarifLog;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SecurityResultRulesTest {
 
@@ -72,6 +79,13 @@ class SecurityResultRulesTest {
             assertThat(rule.evaluate(analysed("", ""))).isEqualTo(RuleResult.notApplicable());
             assertThat(rule.evaluate(AssessmentContext.empty())).isEqualTo(RuleResult.notApplicable());
         });
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0, 10.1, Double.NaN})
+    void anIssueRefusesAScoreOutsideTheRange(double score) {
+        assertThatIllegalArgumentException().isThrownBy(() -> new AnalysisIssue(AnalysisLevel.ERROR, "Lint", "R", "a",
+                new SourcePlace("", 0), Optional.empty(), true, Optional.of(score)));
     }
 
     private static AssessmentContext analysed(String rules, String results) {

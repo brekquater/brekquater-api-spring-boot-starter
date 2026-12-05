@@ -166,6 +166,16 @@ Checkstyle needs a newer Checkstyle than `maven-checkstyle-plugin` 3.6.0 brings.
 ./mvnw checkstyle:checkstyle
 ```
 
+Checkstyle's configured severity decides the rule. `google_checks.xml` reports warnings. The default, `sun_checks.xml`, reports every remark, style included, as an error, which fails `BQ-QUA-001`. With your own configuration, set `severity` to match what you mean.
+
+What is read:
+
+- Every configured file, merged. If one cannot be used, all are marked `UNREADABLE`, so a missing part cannot make a rule pass. Files that hold no scan at all count as no report.
+- The level of each result decides the rule: `error`, `warning` or `note`. For [security results](#security-results), a security score decides first. Passing, suppressed and fixed results are left out.
+- A file inside the project is shown relative to it; any other file by its name only. Code snippets are never read.
+
+Findings show your tools' messages and where in your code they are, so treat the assessment like the reports themselves.
+
 ### Security results
 
 A result whose rule is tagged `security`, or has a `security-severity` score, counts for [BQ-SEC-018](rules/BQ-SEC-018.md) to [BQ-SEC-020](rules/BQ-SEC-020.md) instead of the code quality rules.
@@ -183,19 +193,7 @@ A result whose rule is tagged `security`, or has a `security-severity` score, co
   ```
 
 - **PMD** reports them when your ruleset includes `category/java/security.xml`.
-- **Semgrep and Trivy** can write SARIF; put the file in `target/sarif`. If you give the starter Trivy's findings about vulnerable dependencies as SARIF and the same dependencies in a [vulnerability report](#vulnerabilities-osv-scanner-recommended), each one is counted twice, so use only one of the two.
-
-### Levels
-
-Checkstyle's configured severity decides the rule. `google_checks.xml` reports warnings. The default, `sun_checks.xml`, reports every remark, style included, as an error, which fails `BQ-QUA-001`. With your own configuration, set `severity` to match what you mean.
-
-What is read:
-
-- Every configured file, merged. If one cannot be used, all are marked `UNREADABLE`, so a missing part cannot make a rule pass. Files that hold no scan at all count as no report.
-- The level of each result decides the rule: `error`, `warning` or `note`. Passing, suppressed and fixed results are left out.
-- A file inside the project is shown relative to it; any other file by its name only. Code snippets are never read.
-
-Findings show your tools' messages and where in your code they are, so treat the assessment like the reports themselves.
+- **Semgrep and Trivy** can write SARIF; put the file in `target/sarif`. Report vulnerable dependencies in a [vulnerability report](#vulnerabilities-osv-scanner-recommended), not in SARIF: only the report can make a Critical one a blocker, and giving both counts each one twice. With Trivy, leave its vulnerability scanner out of the SARIF run, for example with `--scanners misconfig,secret`.
 
 ## Breaking changes: the baseline document
 

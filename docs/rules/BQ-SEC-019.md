@@ -30,7 +30,7 @@ Without a score, warnings count as major because Find Security Bugs reports even
 Fails, in SARIF:
 
 ```json
-{"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "SpotBugs", "rules": [
+{"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "ExampleScanner", "rules": [
   {"id": "weak-hash", "properties": {"tags": ["security"], "security-severity": "5.5"}}
 ]}}, "results": [
   {"ruleId": "weak-hash", "level": "warning", "message": {"text": "Weak hash function"},

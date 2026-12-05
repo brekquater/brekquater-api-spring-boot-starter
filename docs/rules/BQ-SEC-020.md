@@ -30,7 +30,7 @@ Without a score, warnings count as major because Find Security Bugs reports even
 Listed, in SARIF:
 
 ```json
-{"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "SpotBugs", "rules": [
+{"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "ExampleScanner", "rules": [
   {"id": "verbose-error", "properties": {"tags": ["security"], "security-severity": "2.0"}}
 ]}}, "results": [
   {"ruleId": "verbose-error", "level": "note", "message": {"text": "Error message may reveal internals"},
