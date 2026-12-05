@@ -67,6 +67,10 @@ record FindingKey(String ruleId, String location, String message, String item, i
         return keys.stream().map(key -> key.at(seen.merge(key, 1, Integer::sum) - 1)).toList();
     }
 
+    FindingKey unnumbered() {
+        return at(0);
+    }
+
     private FindingKey at(int position) {
         return new FindingKey(ruleId, location, message, item, position);
     }

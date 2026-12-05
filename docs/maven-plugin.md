@@ -135,7 +135,7 @@ Pin the action to a commit in a real workflow. `always()` uploads the findings a
 
 - **Where a finding appears:** findings about the API point to their line in the OpenAPI file; test, coverage and vulnerability findings point to the module's `pom.xml`. Paths are relative to the folder that holds `.git`.
 - **Point to a committed file to see findings on your code.** If the OpenAPI file is written by hand and committed, GitHub can show each finding on its line. A file generated into `target/` is not in the repository, and [GitHub's SARIF documentation](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support-for-code-scanning) does not say how it shows such a finding. Findings never point into Java code.
-- **Findings in your code** (`BQ-QUA`) are left out of this file, because the tool's own report already holds them. To see them in GitHub, upload that report in another `upload-sarif` step, with its own `category`.
+- **Findings in your code** (`BQ-QUA`) are left out of this file, because the tool's own report already holds them. To see them in GitHub, upload that report in another `upload-sarif` step, with its own `category`. GitHub places a result by its path from the repository root. SpotBugs writes paths that start at the source root, such as `com/example/Orders.java` without `src/main/java`, so its findings may not appear on your code.
 - **Severity:** `BLOCKER` and `MAJOR` are errors, `MINOR` a warning, `INFO` a note. Security rules also carry GitHub's `security-severity` score.
 - **Accepted findings** are in the file, marked as suppressed. GitHub's documentation does not say whether it hides suppressed results, so they may appear as alerts.
 

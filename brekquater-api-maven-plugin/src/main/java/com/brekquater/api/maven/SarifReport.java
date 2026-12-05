@@ -25,7 +25,7 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Writes findings as SARIF 2.1.0, with the members GitHub code scanning requires (Builder pattern over a JSON tree).
  * An accepted finding is written too, marked as suppressed, so that it does not look fixed. Problems in the code are
- * left out: the tool's own SARIF file reports them, on their lines, and repeating them would double every alert.
+ * left out: the tool's own SARIF file reports them, and repeating them would double every alert.
  */
 final class SarifReport {
 

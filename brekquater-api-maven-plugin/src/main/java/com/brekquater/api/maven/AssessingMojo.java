@@ -5,7 +5,9 @@ package com.brekquater.api.maven;
 
 import com.brekquater.api.rules.CoverageTargets;
 import com.brekquater.api.rules.Finding;
+import com.brekquater.api.rules.Rule;
 import com.brekquater.api.rules.RuleEngine;
+import com.brekquater.api.rules.RuleInput;
 import com.brekquater.api.rules.RuleRegistry;
 import com.brekquater.api.rules.evidence.UnreadableReportException;
 import com.brekquater.api.rules.files.BuildReportFiles;
@@ -25,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -186,7 +189,16 @@ abstract class AssessingMojo extends AbstractMojo {
     }
 
     /** The rule and score settings, read and checked. */
-    record RuleSettings(RuleRegistry rules, ScoringPolicy scoring, CoverageTargets targets) {}
+    record RuleSettings(RuleRegistry rules, ScoringPolicy scoring, CoverageTargets targets) {
+
+        /** Returns the IDs of the rules whose findings are problems in the code. */
+        Set<String> codeRules() {
+            return rules.rules().stream()
+                    .filter(rule -> rule.input() == RuleInput.STATIC_ANALYSIS)
+                    .map(Rule::id)
+                    .collect(Collectors.toSet());
+        }
+    }
 
     /** An assessment together with the document it assessed. */
     record Assessed(Assessment assessment, ApiDocument document, FindingKeys findingKeys) {

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -41,9 +42,11 @@ final class AcceptedFindings {
     /**
      * Reads the file, or returns nothing accepted when there is none.
      *
+     * @param countsRepeats whether a rule's equal entries each stand for one finding; for any other rule a repeated
+     *     entry says the same as the first
      * @throws IOException when the file is there and is not a list of accepted findings
      */
-    static AcceptedFindings read(Path file) throws IOException {
+    static AcceptedFindings read(Path file, Predicate<String> countsRepeats) throws IOException {
         if (!Files.exists(file)) {
             return new AcceptedFindings(List.of());
         }
@@ -59,7 +62,9 @@ final class AcceptedFindings {
         if (read.size() != root.path("findings").size()) {
             throw new IOException("Every entry needs a \"ruleId\" and a \"location\".");
         }
-        return new AcceptedFindings(FindingKey.numbered(read));
+        return new AcceptedFindings(FindingKey.numbered(read).stream()
+                .map(key -> countsRepeats.test(key.ruleId()) ? key : key.unnumbered())
+                .toList());
     }
 
     // Some Windows editors put one in front of UTF-8 text.
@@ -102,8 +107,8 @@ final class AcceptedFindings {
     private static Optional<FindingKey> key(JsonNode node) {
         String ruleId = node.path("ruleId").asString("");
         String location = node.path("location").asString("");
-        // The location is empty for a problem in the code whose tool named no file, but it is never left out.
-        return ruleId.isEmpty() || !node.has("location")
+        // The location is empty for a problem in the code whose tool named no file, but it is always written as text.
+        return ruleId.isEmpty() || !node.path("location").isString()
                 ? Optional.empty()
                 : Optional.of(new FindingKey(
                         ruleId, location, node.path("message").asString(""), node.path("item").asString("")));

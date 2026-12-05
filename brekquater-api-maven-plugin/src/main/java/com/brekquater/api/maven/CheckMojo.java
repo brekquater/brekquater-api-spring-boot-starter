@@ -59,8 +59,8 @@ public final class CheckMojo extends AssessingMojo {
             return;
         }
         FailOn threshold = configured(() -> Settings.failOn(failOn));
-        AcceptedFindings accepted = accepted();
         RuleSettings settings = ruleSettings();
+        AcceptedFindings accepted = accepted(settings);
         ProjectReports reports = projectReports();
         Assessed assessed = assess(settings, reports);
         write(assessed.assessment());
@@ -75,10 +75,10 @@ public final class CheckMojo extends AssessingMojo {
         gate.enforce(result.findings(), gaps);
     }
 
-    private AcceptedFindings accepted() throws MojoExecutionException {
+    private AcceptedFindings accepted(RuleSettings settings) throws MojoExecutionException {
         Path file = acceptedPath();
         try {
-            return AcceptedFindings.read(file);
+            return AcceptedFindings.read(file, settings.codeRules()::contains);
         } catch (IOException exception) {
             throw new MojoExecutionException(file + " could not be read. " + exception.getMessage(), exception);
         }

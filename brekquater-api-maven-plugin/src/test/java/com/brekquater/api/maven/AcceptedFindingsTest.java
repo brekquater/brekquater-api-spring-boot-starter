@@ -41,6 +41,10 @@ class AcceptedFindingsTest {
                 new Evidence(source, location), "Fix it.", "https://x");
     }
 
+    private static AcceptedFindings read(Path file) throws IOException {
+        return AcceptedFindings.read(file, "BQ-TST-901"::equals);
+    }
+
     private static FindingKey key(RuleInput source, String location, String message) {
         return FindingKey.of(finding(source, location, message), DOCUMENT);
     }
@@ -79,7 +83,7 @@ class AcceptedFindingsTest {
         Path file = project.resolve("brekquater-accepted.json");
         Files.writeString(file, "\uFEFF{\"schemaVersion\": 1, \"findings\": []}");
 
-        assertThat(AcceptedFindings.read(file).size()).isZero();
+        assertThat(read(file).size()).isZero();
     }
 
     private static Finding inCode(String location) {
@@ -90,7 +94,7 @@ class AcceptedFindingsTest {
         Path file = project.resolve("brekquater-accepted.json");
         FindingKeys keys = FindingKeys.of(List.of(findings), DOCUMENT);
         AcceptedFindings.of(Stream.of(findings).map(keys::of).toList()).write(file);
-        return AcceptedFindings.read(file);
+        return read(file);
     }
 
     private static List<Boolean> covered(AcceptedFindings accepted, Finding... findings) {
@@ -139,6 +143,15 @@ class AcceptedFindingsTest {
     }
 
     @Test
+    void takesARepeatedEntryAsOneForARuleThatDoesNotCountThem() throws IOException {
+        Path file = project.resolve("brekquater-accepted.json");
+        String entry = "{\"ruleId\": \"BQ-DOC-001\", \"location\": \"/paths\"}";
+        Files.writeString(file, "{\"schemaVersion\": 1, \"findings\": [" + entry + ", " + entry + "]}");
+
+        assertThat(read(file).size()).isEqualTo(1);
+    }
+
+    @Test
     void createsTheDirectoriesTheFileGoesInto() throws IOException {
         Path file = project.resolve(Path.of("api", "quality", "accepted.json"));
 
@@ -171,8 +184,8 @@ class AcceptedFindingsTest {
 
         assertThat(Files.readString(file)).doesNotContain("\r").endsWith("}\n")
                 .containsSubsequence("\"/a\"", "\"A changed.\"", "\"/b\"", "\"B.\"");
-        assertThat(AcceptedFindings.read(file).size()).isEqualTo(2);
-        assertThat(AcceptedFindings.read(file).unmatchedBy(keys)).isZero();
+        assertThat(read(file).size()).isEqualTo(2);
+        assertThat(read(file).unmatchedBy(keys)).isZero();
     }
 
     @Test
@@ -184,7 +197,7 @@ class AcceptedFindingsTest {
 
     @Test
     void acceptsNothingWhenThereIsNoFile() throws IOException {
-        assertThat(AcceptedFindings.read(project.resolve("none.json")).size()).isZero();
+        assertThat(read(project.resolve("none.json")).size()).isZero();
     }
 
     @Test
@@ -192,10 +205,12 @@ class AcceptedFindingsTest {
         Path file = project.resolve("brekquater-accepted.json");
 
         Files.writeString(file, "{ not json");
-        assertThatThrownBy(() -> AcceptedFindings.read(file)).hasMessage("It is not valid JSON.");
+        assertThatThrownBy(() -> read(file)).hasMessage("It is not valid JSON.");
         Files.writeString(file, "[]");
-        assertThatThrownBy(() -> AcceptedFindings.read(file)).hasMessageContaining("schemaVersion");
+        assertThatThrownBy(() -> read(file)).hasMessageContaining("schemaVersion");
         Files.writeString(file, "{\"schemaVersion\": 1, \"findings\": [{\"ruleId\": \"BQ-DOC-001\"}]}");
-        assertThatThrownBy(() -> AcceptedFindings.read(file)).hasMessageContaining("location");
+        assertThatThrownBy(() -> read(file)).hasMessageContaining("location");
+        Files.writeString(file, "{\"schemaVersion\": 1, \"findings\": [{\"ruleId\": \"R\", \"location\": null}]}");
+        assertThatThrownBy(() -> read(file)).hasMessageContaining("location");
     }
 }

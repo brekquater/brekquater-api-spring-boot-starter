@@ -60,10 +60,12 @@ record ProjectReports(ReportLocations configured, ReportLocations defaults) {
         return !configured.staticAnalysis().reports().isEmpty();
     }
 
-    // Files that hold no scan count as no report, which must not pass for reports that were asked for by name.
+    // Files that hold no scan count as no report, which must not pass for reports that were asked for by name. A named
+    // file that is not there is already reported as missing.
     Optional<String> unscanned(BuildReports read) {
         boolean nothingRead = read.staticAnalysis().status() == ReportStatus.MISSING;
-        return analysisNamed() && nothingRead
+        boolean allThere = configured.staticAnalysis().reports().stream().allMatch(Files::exists);
+        return analysisNamed() && allThere && nothingRead
                 ? Optional.of("The configured static analysis reports hold no scan, so the code was not checked.")
                 : Optional.empty();
     }

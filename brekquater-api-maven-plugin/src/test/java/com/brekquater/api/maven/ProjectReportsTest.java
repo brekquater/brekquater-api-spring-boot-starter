@@ -57,6 +57,15 @@ class ProjectReportsTest {
     }
 
     @Test
+    void reportsAMissingNamedStaticAnalysisReportOnlyAsMissing() {
+        ReportLocations named = new ReportLocations(Optional.empty(), List.of(), List.of(), Optional.empty(),
+                new StaticAnalysisLocations(List.of(project.resolve("nope.sarif")), project));
+
+        assertThat(reports(named).missing()).hasSize(1);
+        assertThat(reports(named).unscanned(BuildReports.none())).isEmpty();
+    }
+
+    @Test
     void listsOnlyTheConfiguredFilesThatAreNotThere() throws IOException {
         Path present = Files.writeString(project.resolve("coverage.xml"), "<report/>");
         Path absent = project.resolve("basline.json");
