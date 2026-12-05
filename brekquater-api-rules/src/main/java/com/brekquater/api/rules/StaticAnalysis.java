@@ -23,11 +23,6 @@ public record StaticAnalysis(List<AnalysisIssue> issues) {
         return NONE;
     }
 
-    /** Returns the issues of one level. */
-    public List<AnalysisIssue> at(AnalysisLevel level) {
-        return issues.stream().filter(issue -> issue.level() == level).toList();
-    }
-
     /** Returns these results and {@code other} as one, for example the reports of two tools. */
     public StaticAnalysis plus(StaticAnalysis other) {
         return new StaticAnalysis(Stream.concat(issues.stream(), other.issues.stream()).toList());

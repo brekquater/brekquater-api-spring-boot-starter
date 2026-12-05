@@ -139,7 +139,7 @@ public final class BuildReportFiles {
                 .flatMap(Optional::stream)
                 .reduce(StaticAnalysis::plus);
         if (scans.isEmpty()) {
-            warnings.accept("No static analysis report holds a scan, so the BQ-QUA rules are skipped.");
+            warnings.accept("No static analysis report holds a scan, so the static analysis rules are skipped.");
         }
         return scans;
     }

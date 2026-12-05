@@ -4,7 +4,35 @@
     {
       "tool": {
         "driver": {
-          "name": "ExampleLint"
+          "name": "ExampleLint",
+          "rules": [
+            {
+              "id": "SqlInjection",
+              "properties": {
+                "tags": [
+                  "security"
+                ]
+              }
+            },
+            {
+              "id": "WeakHash",
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "VerboseError",
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "2.0"
+              }
+            }
+          ]
         }
       },
       "results": [
@@ -60,6 +88,63 @@
                 },
                 "region": {
                   "startLine": 28
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SqlInjection",
+          "level": "warning",
+          "message": {
+            "text": "This query is built from input."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/com/brekquater/api/demo/bad/LegacyOrdersController.java"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "WeakHash",
+          "level": "warning",
+          "message": {
+            "text": "MD5 is a weak hash."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/com/brekquater/api/demo/bad/LegacyOrdersController.java"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "VerboseError",
+          "level": "note",
+          "message": {
+            "text": "This error message may reveal internals."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/com/brekquater/api/demo/bad/LegacyOrdersController.java"
+                },
+                "region": {
+                  "startLine": 40
                 }
               }
             }
