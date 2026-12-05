@@ -71,6 +71,12 @@ class LegacyAccountsController {
         // Nothing to close in a demo.
     }
 
+    // BQ-NAM-004: one account of many, under a singular name.
+    @GetMapping("/account/{id}/owner")
+    String owner(@PathVariable String id) {
+        return ACCOUNT.login();
+    }
+
     /**
      * An account as the legacy API returns it, password included.
      *

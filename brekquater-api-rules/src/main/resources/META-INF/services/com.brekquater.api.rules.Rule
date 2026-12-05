@@ -75,3 +75,7 @@ com.brekquater.api.rules.catalogue.PathParameterOperationDocuments404
 com.brekquater.api.rules.catalogue.SuccessBodyHasNoErrorFields
 com.brekquater.api.rules.catalogue.CollectionPostDocuments201
 com.brekquater.api.rules.catalogue.DeleteHasNoRequestBody
+com.brekquater.api.rules.catalogue.ParameterHasDescription
+com.brekquater.api.rules.catalogue.TagIsNotGeneratedName
+com.brekquater.api.rules.catalogue.JsonBodyHasExample
+com.brekquater.api.rules.catalogue.CollectionSegmentIsPlural

@@ -5,6 +5,9 @@ package com.brekquater.api.demo.good;
 
 import com.brekquater.api.demo.Order;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,23 +28,27 @@ import org.springframework.web.bind.annotation.RestController;
 @Profile("good")
 @RestController
 @RequestMapping("/orders")
+@Tag(name = "Orders")
 class OrdersController {
 
     private static final Map<String, Order> ORDERS =
             Map.of("1001", new Order("1001", "SHIPPED"), "1002", new Order("1002", "PENDING"));
     private static final String NEW_ORDER_ID = "1003";
     private static final String NEW_ORDER_STATUS = "PENDING";
+    private static final String ID = "Order number";
     private static final String MERGE_PATCH = "application/merge-patch+json";
 
     @Operation(summary = "List orders, one page at a time")
     @GetMapping
-    List<Order> listOrders(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+    List<Order> listOrders(
+            @Parameter(description = "Page to return, counted from 0") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Orders per page") @RequestParam(defaultValue = "20") int size) {
         return ORDERS.values().stream().sorted((a, b) -> a.id().compareTo(b.id())).skip((long) page * size).limit(size).toList();
     }
 
     @Operation(summary = "Find one order by its number")
     @GetMapping("/{id}")
-    Order findOrder(@PathVariable String id) {
+    Order findOrder(@Parameter(description = ID) @PathVariable String id) {
         return Optional.ofNullable(ORDERS.get(id)).orElseThrow(() -> new OrderNotFoundException(id));
     }
 
@@ -55,14 +62,14 @@ class OrdersController {
     @Operation(summary = "Cancel an order")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void cancelOrder(@PathVariable String id) {
+    void cancelOrder(@Parameter(description = ID) @PathVariable String id) {
         findOrder(id);
     }
 
     // JSON Merge Patch (RFC 7396): fields that are sent are replaced, fields that are left out stay as they are.
     @Operation(summary = "Change the status of an order")
     @PatchMapping(path = "/{id}", consumes = MERGE_PATCH)
-    Order changeOrder(@PathVariable String id, @RequestBody OrderChange change) {
+    Order changeOrder(@Parameter(description = ID) @PathVariable String id, @RequestBody OrderChange change) {
         return new Order(findOrder(id).id(), change.status());
     }
 
@@ -71,7 +78,7 @@ class OrdersController {
      *
      * @param status the new status
      */
-    record OrderChange(String status) {}
+    record OrderChange(@Schema(example = "CANCELLED") String status) {}
 
     /**
      * What a client sends to place an order.
@@ -79,5 +86,5 @@ class OrdersController {
      * @param product the product to order
      * @param quantity how many to order
      */
-    record NewOrder(String product, int quantity) {}
+    record NewOrder(@Schema(example = "coffee-beans") String product, @Schema(example = "2") int quantity) {}
 }

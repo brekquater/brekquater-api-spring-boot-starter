@@ -23,6 +23,9 @@ public interface ApiOperation {
 
     Optional<String> description();
 
+    /** Returns the tags that group the operation, in document order; empty when it declares none. */
+    List<String> tags();
+
     /** Returns the parameters of the operation, including those its path item declares for every operation. */
     List<ApiParameter> parameters();
 

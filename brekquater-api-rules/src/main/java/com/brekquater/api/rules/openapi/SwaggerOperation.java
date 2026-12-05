@@ -79,13 +79,21 @@ final class SwaggerOperation implements ApiOperation {
     }
 
     @Override
+    public List<String> tags() {
+        return Optional.ofNullable(operation.getTags()).orElse(List.of()).stream()
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    @Override
     public List<ApiParameter> parameters() {
         List<Parameter> own = Optional.ofNullable(operation.getParameters()).orElse(List.of());
         return Stream.concat(pathItemParameters.stream(), own.stream())
                 .filter(Objects::nonNull)
                 .map(components::resolve)
                 .filter(parameter -> parameter.getName() != null && parameter.getIn() != null)
-                .map(parameter -> new ApiParameter(parameter.getName(), parameter.getIn()))
+                .map(parameter -> new ApiParameter(
+                        parameter.getName(), parameter.getIn(), Optional.ofNullable(parameter.getDescription())))
                 .toList();
     }
 
@@ -97,7 +105,7 @@ final class SwaggerOperation implements ApiOperation {
     @Override
     public List<ApiMediaType> requestContent() {
         return Optional.ofNullable(operation.getRequestBody())
-                .map(body -> MediaTypes.of(body.getContent(), pointer().append(REQUEST_BODY).append(CONTENT)))
+                .map(body -> components.mediaTypes(body.getContent(), pointer().append(REQUEST_BODY).append(CONTENT)))
                 .orElse(List.of());
     }
 

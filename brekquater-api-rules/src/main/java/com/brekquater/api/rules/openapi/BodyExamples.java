@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright Brekquater
+
+package com.brekquater.api.rules.openapi;
+
+import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.Schema;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Stream;
+
+/**
+ * Says whether a body shows an example: on its media type, on its schema or on a property of the schema. Local
+ * {@code $ref}, composition and array items are followed; the properties of nested objects are not.
+ */
+final class BodyExamples {
+
+    private final LocalRefs refs;
+
+    BodyExamples(LocalRefs refs) {
+        this.refs = refs;
+    }
+
+    boolean in(MediaType mediaType) {
+        boolean ownExample = mediaType.getExample() != null
+                || mediaType.getExamples() != null && !mediaType.getExamples().isEmpty();
+        return ownExample || body(mediaType.getSchema(), new HashSet<>());
+    }
+
+    // "visited" holds the refs already looked at, so schemas that refer to each other end the walk.
+    private boolean body(Object candidate, Set<String> visited) {
+        if (!(candidate instanceof Schema<?> schema)) {
+            return false;
+        }
+        if (schema.get$ref() != null) {
+            return visited.add(schema.get$ref()) && body(refs.resolve(schema.get$ref()).orElse(null), visited);
+        }
+        return shows(schema)
+                || properties(schema).anyMatch(this::property)
+                || parts(schema).anyMatch(part -> body(part, visited));
+    }
+
+    private boolean property(Object candidate) {
+        if (!(candidate instanceof Schema<?> schema)) {
+            return false;
+        }
+        return shows(schema) || refs.resolve(schema.get$ref()).filter(BodyExamples::shows).isPresent();
+    }
+
+    private static boolean shows(Schema<?> schema) {
+        return schema.getExample() != null || schema.getExamples() != null && !schema.getExamples().isEmpty();
+    }
+
+    private static Stream<Object> properties(Schema<?> schema) {
+        Map<?, ?> properties = schema.getProperties() == null ? Map.of() : schema.getProperties();
+        return properties.values().stream().map(Object.class::cast);
+    }
+
+    private static Stream<Object> parts(Schema<?> schema) {
+        Stream<Object> composed = Stream.<List<?>>of(schema.getAllOf(), schema.getAnyOf(), schema.getOneOf())
+                .filter(Objects::nonNull)
+                .flatMap(branches -> branches.stream().map(Object.class::cast));
+        return Stream.concat(composed, Stream.<Object>ofNullable(schema.getItems()));
+    }
+}
