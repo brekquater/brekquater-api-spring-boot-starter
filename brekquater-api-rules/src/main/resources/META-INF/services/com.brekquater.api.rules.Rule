@@ -79,3 +79,6 @@ com.brekquater.api.rules.catalogue.ParameterHasDescription
 com.brekquater.api.rules.catalogue.TagIsNotGeneratedName
 com.brekquater.api.rules.catalogue.JsonBodyHasExample
 com.brekquater.api.rules.catalogue.CollectionSegmentIsPlural
+com.brekquater.api.rules.catalogue.RequestArrayHasMaxItems
+com.brekquater.api.rules.catalogue.RequestStringHasMaxLength
+com.brekquater.api.rules.catalogue.ApiDocumentsRateLimit

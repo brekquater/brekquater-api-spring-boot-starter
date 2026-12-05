@@ -25,6 +25,7 @@ class ApiDocumentation {
 
     private static final String BEARER = "bearer";
     private static final String UNAUTHORIZED = "401";
+    private static final String TOO_MANY_REQUESTS = "429";
 
     @Bean
     OpenAPI ordersApi() {
@@ -40,11 +41,18 @@ class ApiDocumentation {
     }
 
     // Added here and not with @ApiResponse, which would replace the 200 springdoc documents by default (BQ-ERR-003).
+    // The demo documents both answers and enforces neither; a real service limits request rates, often in a gateway.
     @Bean
-    OpenApiCustomizer documentsMissingCredentials() {
+    OpenApiCustomizer documentsRefusals() {
         return document -> document.getPaths().values().stream()
                 .flatMap(path -> path.readOperations().stream())
-                .forEach(operation -> operation.getResponses()
-                        .computeIfAbsent(UNAUTHORIZED, code -> new ApiResponse().description("No valid credential was sent")));
+                .forEach(operation -> {
+                    operation.getResponses().computeIfAbsent(UNAUTHORIZED, code -> refusal("No valid credential was sent"));
+                    operation.getResponses().computeIfAbsent(TOO_MANY_REQUESTS, code -> refusal("Too many requests"));
+                });
+    }
+
+    private static ApiResponse refusal(String description) {
+        return new ApiResponse().description(description);
     }
 }

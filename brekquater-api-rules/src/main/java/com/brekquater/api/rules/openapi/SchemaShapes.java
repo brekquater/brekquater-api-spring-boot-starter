@@ -30,7 +30,17 @@ final class SchemaShapes {
                 Optional.ofNullable(schema.getFormat()),
                 literals(schema),
                 describesValue(schema, types),
-                properties(schema));
+                properties(schema),
+                Optional.ofNullable(schema.getMaxItems()),
+                maxLength(schema));
+    }
+
+    // A string constant is as long as it is, so it needs no maxLength of its own.
+    private static Optional<Integer> maxLength(Schema<?> schema) {
+        Optional<Integer> constant = Optional.ofNullable(schema.getConst())
+                .filter(String.class::isInstance)
+                .map(value -> ((String) value).length());
+        return Optional.ofNullable(schema.getMaxLength()).or(() -> constant);
     }
 
     private static List<ApiLiteral> literals(Schema<?> schema) {

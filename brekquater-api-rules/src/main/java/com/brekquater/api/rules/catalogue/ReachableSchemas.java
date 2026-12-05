@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright Brekquater
+
+package com.brekquater.api.rules.catalogue;
+
+import com.brekquater.api.rules.ApiSchemaNode;
+import com.brekquater.api.rules.OpenApiContext;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/**
+ * Finds the schemas a client can send or receive: those written inline in a parameter or a body, and every named
+ * schema they refer to, directly or through other named schemas.
+ */
+final class ReachableSchemas {
+
+    private static final String PATHS = "paths";
+    private static final String RESPONSES = "responses";
+    private static final String REQUEST_BODY = "requestBody";
+    private static final String PARAMETERS = "parameters";
+    private static final String COMPONENTS = "components";
+    private static final String SCHEMAS = "schemas";
+    // "paths" and the path come first; then either the path's own "parameters", or a method and what it holds.
+    private static final int PATH_MEMBER = 2;
+    private static final int OPERATION_MEMBER = 3;
+
+    private ReachableSchemas() {}
+
+    static List<ApiSchemaNode> inResponses(OpenApiContext document) {
+        return reachedFrom(document, ReachableSchemas::isInResponse);
+    }
+
+    static List<ApiSchemaNode> inRequests(OpenApiContext document) {
+        return reachedFrom(document, ReachableSchemas::isInRequest);
+    }
+
+    private static List<ApiSchemaNode> reachedFrom(OpenApiContext document, Predicate<ApiSchemaNode> inline) {
+        Set<String> reachable = reachableNames(document, inline);
+        return document.schemas().stream()
+                .filter(inline.or(schema -> namedSchema(schema).filter(reachable::contains).isPresent()))
+                .toList();
+    }
+
+    private static Set<String> reachableNames(OpenApiContext document, Predicate<ApiSchemaNode> inline) {
+        Set<String> reachable = new HashSet<>();
+        Deque<String> pending = new ArrayDeque<>();
+        document.schemas().stream().filter(inline)
+                .forEach(schema -> schema.referencedSchemaName().ifPresent(pending::add));
+        while (!pending.isEmpty()) {
+            String name = pending.pop();
+            if (reachable.add(name)) {
+                document.schemas().stream()
+                        .filter(schema -> namedSchema(schema).filter(name::equals).isPresent())
+                        .forEach(schema -> schema.referencedSchemaName().ifPresent(pending::add));
+            }
+        }
+        return reachable;
+    }
+
+    private static boolean isInResponse(ApiSchemaNode schema) {
+        return isUnder(schema, OPERATION_MEMBER, RESPONSES);
+    }
+
+    private static boolean isInRequest(ApiSchemaNode schema) {
+        return isUnder(schema, PATH_MEMBER, PARAMETERS)
+                || isUnder(schema, OPERATION_MEMBER, PARAMETERS)
+                || isUnder(schema, OPERATION_MEMBER, REQUEST_BODY);
+    }
+
+    private static boolean isUnder(ApiSchemaNode schema, int position, String member) {
+        List<String> tokens = schema.pointer().tokens();
+        return tokens.size() > position && tokens.get(0).equals(PATHS) && tokens.get(position).equals(member);
+    }
+
+    // A named schema, or anything inside one, sits at /components/schemas/{name}/...
+    private static Optional<String> namedSchema(ApiSchemaNode schema) {
+        List<String> tokens = schema.pointer().tokens();
+        boolean named = tokens.size() > 2 && tokens.get(0).equals(COMPONENTS) && tokens.get(1).equals(SCHEMAS);
+        return named ? Optional.of(tokens.get(2)) : Optional.empty();
+    }
+}

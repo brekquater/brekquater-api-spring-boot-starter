@@ -36,7 +36,7 @@ public final class SecretIsNotReturned extends MajorSecurityRule<ApiSchemaNode> 
 
     @Override
     protected List<ApiSchemaNode> targets(OpenApiContext document) {
-        return ResponseSchemas.in(document).stream()
+        return ReachableSchemas.inResponses(document).stream()
                 .filter(schema -> schema.propertyName().filter(SecretIsNotReturned::namesSecret).isPresent())
                 .toList();
     }
