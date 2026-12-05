@@ -54,7 +54,8 @@ public final class SwaggerOpenApiContext implements OpenApiContext {
     }
 
     SwaggerOpenApiContext(OpenAPI openApi, WrittenValues written) {
-        this.operations = OperationIndex.of(openApi);
+        List<SchemaIndex.Visit> visits = SchemaIndex.of(openApi);
+        this.operations = OperationIndex.of(openApi, written.schemasWithLostExample(visits));
         this.paths = OperationIndex.sortedPaths(openApi).keySet().stream()
                 .map(path -> new ApiPath(path, PATHS.append(path)))
                 .toList();
@@ -64,7 +65,6 @@ public final class SwaggerOpenApiContext implements OpenApiContext {
         this.securitySchemes = SecuritySchemes.of(openApi);
         this.servers = Servers.of(openApi);
         this.oauthFlows = OAuthFlowIndex.of(openApi);
-        List<SchemaIndex.Visit> visits = SchemaIndex.of(openApi);
         this.schemas = SchemaIndex.nodes(visits, new LocalRefs(openApi));
         this.examples = ExampleIndex.of(openApi, visits, written);
         this.document = new DocumentSummary(

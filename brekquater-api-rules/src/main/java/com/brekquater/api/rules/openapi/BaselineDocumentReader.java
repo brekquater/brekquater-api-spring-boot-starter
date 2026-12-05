@@ -46,9 +46,18 @@ final class BaselineDocumentReader {
         }
         try {
             ObjectMapper mapper = version.startsWith(OPENAPI_3_0) ? Json.mapper() : Json31.mapper();
-            return new Read(mapper.treeToValue(tree, OpenAPI.class), new WrittenValues(tree));
+            return new Read(model(tree, mapper), new WrittenValues(tree));
         } catch (JacksonException malformed) {
             throw new UnreadableReportException("It is JSON or YAML, but not a readable OpenAPI document.");
+        }
+    }
+
+    // Only a document that cannot be read as it is gets the slower second attempt.
+    private static OpenAPI model(JsonNode tree, ObjectMapper mapper) {
+        try {
+            return mapper.treeToValue(tree, OpenAPI.class);
+        } catch (JacksonException mistyped) {
+            return mapper.treeToValue(new UnreadableEnums(mapper).removedFrom(tree), OpenAPI.class);
         }
     }
 
