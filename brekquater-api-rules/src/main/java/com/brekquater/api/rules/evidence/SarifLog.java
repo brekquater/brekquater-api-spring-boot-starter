@@ -8,6 +8,7 @@ import com.brekquater.api.rules.StaticAnalysis;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -25,20 +26,24 @@ public final class SarifLog {
     private SarifLog() {}
 
     /**
-     * Reads what the tools in a log found.
+     * Reads what the tools in a log found. Empty when the log holds no scan, for example when it only describes rules:
+     * that is not the same as a scan that found nothing.
      *
      * @param input the log
      * @param projectDirectory the directory file paths are made relative to
      * @throws UnreadableReportException if the file is not a SARIF 2.1.0 log, or a tool says it failed and reports
      *     nothing
      */
-    public static StaticAnalysis read(InputStream input, Path projectDirectory) {
+    public static Optional<StaticAnalysis> read(InputStream input, Path projectDirectory) {
         SourcePaths paths = SourcePaths.under(projectDirectory);
-        List<AnalysisIssue> issues = runs(parse(input)).stream()
+        List<SarifRun> others = runs(parse(input)).stream()
                 .filter(run -> !toolName(run).equals(OWN_TOOL))
-                .flatMap(run -> issuesOf(new SarifRun(run, paths)).stream())
+                .map(run -> new SarifRun(run, paths))
                 .toList();
-        return new StaticAnalysis(issues);
+        List<AnalysisIssue> issues = others.stream().flatMap(run -> issuesOf(run).stream()).toList();
+        return others.stream().anyMatch(SarifRun::scanned)
+                ? Optional.of(new StaticAnalysis(issues))
+                : Optional.empty();
     }
 
     private static List<JsonNode> runs(JsonNode log) {

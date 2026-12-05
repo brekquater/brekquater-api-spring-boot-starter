@@ -123,6 +123,11 @@ class SarifLogTest {
 
     @ParameterizedTest
     @CsvSource({
+        "../../../home/alice/secret/A.java, A.java",
+        "src/../../A.java, A.java",
+        "PROJECT_URI/../../home/alice/A.java, A.java",
+        "%2E%2E/alice/A.java, A.java",
+        "./src/../A.java, ./src/../A.java",
         "PROJECT_URI/src/A%20b+c.java, src/A b+c.java",
         "file:///elsewhere/secret/home/A.java, A.java",
         "/home/dev/other/A.java, A.java",
@@ -147,6 +152,35 @@ class SarifLogTest {
                 """;
 
         assertThat(read(log).issues()).extracting(issue -> issue.source().path()).containsExactly(SOURCE);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            "SRC": {"uri": "src/main/java/"}                                                             | src/main/java/
+            "SRC": {"uri": "src/main/java", "uriBaseId": "ROOT"}, "ROOT": {"uri": "PROJECT_URI/"}        | src/main/java/
+            "SRC": {"uri": "java/", "uriBaseId": "MAIN"}, "MAIN": {"uri": "src/main/"}                   | src/main/java/
+            "SRC": {"uri": "a/", "uriBaseId": "B"}, "B": {"uri": "b/", "uriBaseId": "SRC"}               | b/a/b/a/b/a/b/a/b/a/
+            "SRC": {"description": {"text": "Not said"}}                                                 | ''
+            """)
+    void keepsWhatRelativeAndChainedBasesAdd(String bases, String prefix) {
+        String log = """
+                {"version": "2.1.0", "runs": [{"originalUriBaseIds": {%s},
+                  "results": [{"locations": [{"physicalLocation": {
+                    "artifactLocation": {"uri": "Orders.java", "uriBaseId": "SRC"}}}]}]}]}
+                """.formatted(bases);
+
+        assertThat(read(log).issues()).extracting(issue -> issue.source().path()).containsExactly(prefix + "Orders.java");
+    }
+
+    @Test
+    void keepsWholePathsWhenTheProjectIsTheRootOfTheFileSystem() {
+        Path root = PROJECT.getRoot();
+        String log = withResult("{\"locations\": [{\"physicalLocation\": {\"artifactLocation\": {\"uri\": \""
+                + root.toUri() + "app/src/A.java\"}}}]}");
+
+        StaticAnalysis analysis = SarifLog.read(stream(log), root).orElseThrow();
+
+        assertThat(analysis.issues()).extracting(issue -> issue.source().path()).containsExactly("app/src/A.java");
     }
 
     @ParameterizedTest
@@ -184,6 +218,79 @@ class SarifLogTest {
         assertThat(read(withResult(result)).issues()).hasSize(1);
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            {"rule": {"index": 0}}
+            {"ruleId": "R/variant", "ruleIndex": 0}
+            {"ruleId": "R", "ruleIndex": 7}
+            """)
+    void findsTheRuleByPositionOrByIdAndKeepsItsLevel(String result) {
+        assertThat(read(withResult(result)).issues()).extracting(AnalysisIssue::level)
+                .containsExactly(AnalysisLevel.ERROR);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            {"ruleId": "java/x", "rule": {"index": 0, "toolComponent": {"index": 0}}}
+            {"rule": {"index": 0, "toolComponent": {"index": 0}}}
+            {"ruleId": "java/x"}
+            {"ruleId": "java/x", "ruleIndex": 0, "rule": {"toolComponent": {"name": "queries"}}}
+            """)
+    void findsARuleThatAnExtensionOfTheToolDescribes(String result) {
+        String log = """
+                {"version": "2.1.0", "runs": [{"tool": {
+                  "driver": {"name": "Tool", "rules": [{"id": "other", "defaultConfiguration": {"level": "note"}}]},
+                  "extensions": [{"name": "queries", "rules": [{"id": "java/x", "helpUri": "https://example.com/x",
+                    "defaultConfiguration": {"level": "error"}}]}]},
+                  "results": [%s]}]}
+                """.formatted(result);
+
+        assertThat(read(log).issues())
+                .extracting(AnalysisIssue::level, AnalysisIssue::toolRule, AnalysisIssue::helpUrl)
+                .containsExactly(tuple(AnalysisLevel.ERROR, "java/x", Optional.of("https://example.com/x")));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            {"id": "found", "arguments": ["x", "$1"]}     | Found x in $1, {braces} and {2}.
+            {"id": "other"}                               | A rule.
+            {"text": "Said {0}", "id": "found"}           | Said {0}
+            """)
+    void putsAMessageTogetherFromTheTextItsRuleKeeps(String message, String said) {
+        String log = """
+                {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Tool", "rules": [
+                  {"id": "R", "shortDescription": {"text": "A rule."},
+                   "messageStrings": {"found": {"text": "Found {0} in {1}, {{braces}} and {2}."}}}]}},
+                  "results": [{"ruleId": "R", "message": %s}]}]}
+                """.formatted(message);
+
+        assertThat(read(log).issues()).extracting(AnalysisIssue::message).containsExactly(said);
+    }
+
+    @Test
+    void neverCutsACharacterInHalf() {
+        String emoji = Character.toString(0x1F600);
+        String log = withResult("{\"message\": {\"text\": \"" + "a".repeat(499) + emoji + " tail\"}}");
+
+        assertThat(read(log).issues()).extracting(AnalysisIssue::message).containsExactly("a".repeat(499) + "…");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            {"version": "2.1.0", "runs": []}
+            {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Tool"}}}]}
+            {"version": "2.1.0", "runs": [{"results": null}]}
+            {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Brekquater API"}}, "results": []}]}
+            """)
+    void saysThatALogHoldsNoScan(String log) {
+        assertThat(SarifLog.read(stream(log), PROJECT)).isEmpty();
+    }
+
+    @Test
+    void readsAScanThatFoundNothingAsAScan() {
+        assertThat(SarifLog.read(stream(withResult("")), PROJECT)).contains(StaticAnalysis.none());
+    }
+
     @Test
     void cutsALongMessageAndKeepsOnlyWebLinks() {
         String log = """
@@ -209,7 +316,8 @@ class SarifLogTest {
     void doesNotReadBackTheFindingsOfThisLibrary() {
         String log = """
                 {"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "Brekquater API"}},
-                  "results": [{"ruleId": "BQ-DOC-001"}]}]}
+                  "results": [{"ruleId": "BQ-DOC-001"}]},
+                 {"tool": {"driver": {"name": "Tool"}}, "results": []}]}
                 """;
 
         assertThat(read(log).issues()).isEmpty();
@@ -265,10 +373,13 @@ class SarifLogTest {
     }
 
     private static StaticAnalysis read(String log) {
+        return SarifLog.read(stream(log), PROJECT).orElseThrow();
+    }
+
+    private static InputStream stream(String log) {
         String uri = PROJECT.toUri().toString().replaceAll("/$", "");
         String filled = log.replace("PROJECT_URI", uri)
                 .replace("PROJECT_SINGLE_SLASH_URI", uri.replace("file:///", "file:/"));
-        InputStream input = new ByteArrayInputStream(filled.getBytes(StandardCharsets.UTF_8));
-        return SarifLog.read(input, PROJECT);
+        return new ByteArrayInputStream(filled.getBytes(StandardCharsets.UTF_8));
     }
 }

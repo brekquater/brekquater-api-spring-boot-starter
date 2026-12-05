@@ -8,26 +8,27 @@ import com.brekquater.api.rules.AnalysisLevel;
 import com.brekquater.api.rules.SourcePlace;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
 
 /** One run of one tool in a SARIF log. */
 final class SarifRun {
 
-    private static final int MAXIMUM_MESSAGE_LENGTH = 500;
     private static final String UNNAMED = "unnamed";
 
     private final JsonNode run;
     private final SourcePaths paths;
-    private final Map<String, JsonNode> rules;
+    private final SarifRules rules;
 
     SarifRun(JsonNode run, SourcePaths paths) {
         this.run = run;
         this.paths = paths;
-        this.rules = run.path("tool").path("driver").path("rules").values().stream()
-                .collect(Collectors.toMap(rule -> rule.path("id").stringValue(""), rule -> rule, (first, next) -> first));
+        this.rules = new SarifRules(run.path("tool"));
+    }
+
+    /** Whether the run holds a scan; a run without results only describes a tool and its rules. */
+    boolean scanned() {
+        return run.path("results").isArray();
     }
 
     boolean failed() {
@@ -42,7 +43,7 @@ final class SarifRun {
                 .toList();
     }
 
-    // Left out: results that are not failures, that someone suppressed, and that a baseline says are gone.
+    // None of what is left out is a problem the code still has and nobody has dealt with.
     private static boolean counts(JsonNode result) {
         return result.path("kind").stringValue("fail").equals("fail")
                 && !result.path("baselineState").stringValue("").equals("absent")
@@ -58,23 +59,18 @@ final class SarifRun {
     }
 
     private Optional<AnalysisIssue> issue(JsonNode result) {
-        String ruleId = ruleId(result);
-        JsonNode rule = rules.getOrDefault(ruleId, result.path("rule"));
+        JsonNode rule = rules.describing(result);
         return level(result, rule).map(level -> new AnalysisIssue(
-                level, toolName(), ruleId, message(result, rule), place(result), helpUrl(rule)));
+                level, toolName(), ruleId(result, rule), SarifMessage.of(result, rule), place(result), helpUrl(rule)));
     }
 
     private String toolName() {
         return run.path("tool").path("driver").path("name").stringValue(UNNAMED);
     }
 
-    private String ruleId(JsonNode result) {
-        String named = result.path("ruleId").stringValue(result.path("rule").path("id").stringValue(""));
-        if (!named.isEmpty()) {
-            return named;
-        }
-        int index = result.path("ruleIndex").asInt(-1);
-        return run.path("tool").path("driver").path("rules").path(index).path("id").stringValue(UNNAMED);
+    private static String ruleId(JsonNode result, JsonNode rule) {
+        String named = SarifRules.idIn(result);
+        return named.isEmpty() ? rule.path("id").stringValue(UNNAMED) : named;
     }
 
     // SARIF's order: the result's own level, else the rule's default, else warning. The level "none" is no problem.
@@ -86,12 +82,6 @@ final class SarifRun {
             case "note" -> Optional.of(AnalysisLevel.NOTE);
             default -> Optional.of(AnalysisLevel.WARNING);
         };
-    }
-
-    private static String message(JsonNode result, JsonNode rule) {
-        String described = rule.path("shortDescription").path("text").stringValue("The tool gave no message.");
-        String text = result.path("message").path("text").stringValue(described).strip().replaceAll("\\s+", " ");
-        return text.length() <= MAXIMUM_MESSAGE_LENGTH ? text : text.substring(0, MAXIMUM_MESSAGE_LENGTH) + "…";
     }
 
     private SourcePlace place(JsonNode result) {
