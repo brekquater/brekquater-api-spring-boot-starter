@@ -41,7 +41,9 @@ final class ExampleIndex {
         schemas.forEach(index::schemaValues);
         OperationIndex.sortedPaths(openApi)
                 .forEach((path, item) -> index.parameters(item.getParameters(), PATHS.append(path)));
-        SharedRequestBodies.usedIn(openApi).forEach((pointer, content) -> index.content(content, pointer));
+        SharedDefinitions shared = SharedDefinitions.of(openApi);
+        shared.contents().forEach((pointer, content) -> index.content(content, pointer));
+        shared.parameters().forEach((pointer, parameter) -> index.parameterAt(parameter, pointer));
         OperationIndex.sources(openApi).forEach(index::operation);
         return List.copyOf(index.examples);
     }
@@ -79,14 +81,18 @@ final class ExampleIndex {
         List<Parameter> declared = parameters == null ? List.of() : parameters;
         for (int index = 0; index < declared.size(); index++) {
             Parameter parameter = declared.get(index);
-            if (parameter != null && parameter.getSchema() != null) {
-                parameter(parameter, owner.append("parameters").append(String.valueOf(index)));
+            if (parameter != null) {
+                parameterAt(parameter, owner.append("parameters").append(String.valueOf(index)));
             }
         }
     }
 
-    private void parameter(Parameter parameter, JsonPointer pointer) {
+    // A parameter without a schema, such as a reference to a shared one, has nothing to check an example against.
+    private void parameterAt(Parameter parameter, JsonPointer pointer) {
         Schema<?> schema = parameter.getSchema();
+        if (schema == null) {
+            return;
+        }
         parameterValue(parameter.getExample(), schema, pointer.append(EXAMPLE));
         named(parameter.getExamples()).forEach((name, example) ->
                 parameterValue(example.getValue(), schema, pointer.append(EXAMPLES).append(name)));

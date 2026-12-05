@@ -122,7 +122,7 @@ Add the `x-brekquater-ignore` extension to the operation, with the IDs of the ru
 
 `parseValue = true` matters: without it the value is a string, not a list, and nothing is ignored.
 
-A suppressed finding counts as passing, so suppressing never lowers the score. Suppression only covers findings inside the operation. Findings on schemas and examples in shared components, such as `components/schemas` and `components/requestBodies`, findings about a path (`BQ-NAM-*`), the document's `info` (`BQ-DOC-002` to `BQ-DOC-004`) or the document-wide `security` list can only be switched off with `brekquater.api.rules.disabled`.
+A suppressed finding counts as passing, so suppressing never lowers the score. Suppression only covers findings inside the operation. Findings on schemas and examples in shared components, such as `components/schemas`, `components/requestBodies`, `components/responses` and `components/parameters`, findings about a path (`BQ-NAM-*`), the document's `info` (`BQ-DOC-002` to `BQ-DOC-004`) or the document-wide `security` list can only be switched off with `brekquater.api.rules.disabled`.
 
 To mark an operation public on purpose, so that `BQ-SEC-001` accepts it:
 

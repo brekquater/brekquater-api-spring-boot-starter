@@ -63,12 +63,34 @@ final class Components {
         return requestBodies.get(name);
     }
 
+    /** Returns the shared response of a name that {@link #sharedName} returned. */
+    ApiResponse sharedResponse(String name) {
+        return responses.get(name);
+    }
+
+    /** Returns the shared parameter of a name that {@link #sharedName} returned. */
+    Parameter sharedParameter(String name) {
+        return parameters.get(name);
+    }
+
     /** Returns the name of the shared request body that {@code body} refers to, when the document defines it. */
     Optional<String> sharedName(RequestBody body) {
-        return Optional.ofNullable(body.get$ref())
-                .filter(ref -> ref.startsWith(REQUEST_BODIES))
-                .map(ref -> ref.substring(REQUEST_BODIES.length()))
-                .filter(name -> requestBodies.get(name) != null);
+        return definedName(body.get$ref(), REQUEST_BODIES, requestBodies);
+    }
+
+    Optional<String> sharedName(ApiResponse response) {
+        return definedName(response.get$ref(), RESPONSES, responses);
+    }
+
+    Optional<String> sharedName(Parameter parameter) {
+        return definedName(parameter.get$ref(), PARAMETERS, parameters);
+    }
+
+    private static Optional<String> definedName(String reference, String prefix, Map<String, ?> definitions) {
+        return Optional.ofNullable(reference)
+                .filter(ref -> ref.startsWith(prefix))
+                .map(ref -> ref.substring(prefix.length()))
+                .filter(name -> definitions.get(name) != null);
     }
 
     private static <T> Optional<T> named(String reference, String prefix, Map<String, T> definitions) {

@@ -20,7 +20,7 @@ import java.util.TreeMap;
 
 /**
  * The one walk over every schema of a document. Named schemas come first, in name order, then those of the shared
- * request bodies that are used, then those of each path and operation, in operation order. A {@code $ref} is recorded
+ * request bodies, responses and parameters that are used, then those of each path and operation, in operation order. A {@code $ref} is recorded
  * but not followed, because the schema it names is walked on its own.
  */
 final class SchemaIndex {
@@ -49,7 +49,9 @@ final class SchemaIndex {
         Map<String, ?> named = Optional.<Map<String, ?>>ofNullable(components == null ? null : components.getSchemas())
                 .orElse(Map.of());
         new TreeMap<>(named).forEach((name, schema) -> index.walk(schema, COMPONENT_SCHEMAS.append(name), 0));
-        SharedRequestBodies.usedIn(openApi).forEach((pointer, content) -> index.walkContent(content, pointer));
+        SharedDefinitions shared = SharedDefinitions.of(openApi);
+        shared.contents().forEach((pointer, content) -> index.walkContent(content, pointer));
+        shared.parameters().forEach((pointer, parameter) -> index.walk(parameter.getSchema(), pointer.append(SCHEMA), 0));
         OperationIndex.sortedPaths(openApi).forEach(index::walkPathItem);
         OperationIndex.sources(openApi).forEach(index::walkOperation);
         return List.copyOf(index.visits);
