@@ -20,9 +20,9 @@ final class MediaTypes {
     private final SchemaShapes shapes;
     private final BodyExamples examples;
 
-    MediaTypes(LocalRefs refs) {
+    MediaTypes(LocalRefs refs, Set<Schema<?>> withLostExample) {
         this.shapes = new SchemaShapes(refs);
-        this.examples = new BodyExamples(refs);
+        this.examples = new BodyExamples(refs, withLostExample);
     }
 
     List<ApiMediaType> of(Content content, JsonPointer pointer) {

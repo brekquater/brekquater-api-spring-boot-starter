@@ -8,12 +8,14 @@ import com.brekquater.api.rules.HttpMethod;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -25,8 +27,8 @@ final class OperationIndex {
 
     private OperationIndex() {}
 
-    static List<ApiOperation> of(OpenAPI openApi) {
-        Components components = Components.of(openApi);
+    static List<ApiOperation> of(OpenAPI openApi, Set<Schema<?>> withLostExample) {
+        Components components = Components.of(openApi, withLostExample);
         return sources(openApi)
                 .map(source -> (ApiOperation) new SwaggerOperation(source, components))
                 .toList();

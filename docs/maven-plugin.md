@@ -198,8 +198,8 @@ The plugin does not read `application.yml`. If you change rules or scoring there
 
 | Parameter | Default | What it does |
 |---|---|---|
-| `openApiFile` | `target/openapi.json` | The document to check. Also `-Dbrekquater.openApiFile=...` |
-| `failOn` | `NONE` | See above; any case. Also `-Dbrekquater.failOn=...` |
+| `openApiFile` | `target/openapi.json` | The document to check. An `enum` value that cannot be read as its type, such as text for an integer, is left out; no rule reports it. Also `-Dbrekquater.openApiFile=...` |
+| `failOn` | `NONE` | See above; any case. Also `-Dbrekquater.failOn=...`, [unless the POM sets it](#override-a-setting-for-one-run) |
 | `acceptedFile` | `brekquater-accepted.json` | The accepted findings |
 | `skip` | `false` | Skips the check. Also `-Dbrekquater.skip=true` |
 | `reportFile` | `target/brekquater-api-report.json` | Where the JSON report is written |
@@ -214,6 +214,18 @@ The plugin does not read `application.yml`. If you change rules or scoring there
 | `testResults` | `target/surefire-reports`, `target/failsafe-reports` | Files or directories |
 | `vulnerabilityReport` | `target/osv-scanner.json`, then `target/dependency-check-report.json` | One report |
 | `staticAnalysisReports` | `target/pmd.sarif.json`, `target/spotbugsSarif.json`, `target/sarif` | SARIF files or directories, [read together](reports.md#static-analysis-sarif) |
+
+### Override a setting for one run
+
+As with any Maven plugin, a value written in the plugin's `<configuration>` wins over `-D`. The setup above writes `<failOn>MAJOR</failOn>`, so `-Dbrekquater.failOn=MINOR` changes nothing there. To keep a default that one run can override, leave `<failOn>` out of the plugin's configuration and set a project property instead:
+
+```xml
+<properties>
+  <brekquater.failOn>MAJOR</brekquater.failOn>
+</properties>
+```
+
+### Rules and scoring
 
 ```xml
 <configuration>

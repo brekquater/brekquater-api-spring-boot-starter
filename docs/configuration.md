@@ -101,6 +101,9 @@ About `authenticated`:
 When the assessment is served, it also appears in two places:
 
 - **Inside Swagger UI**, as a column on the right of the operations when the window is at least 1200 pixels wide, and as a collapsed "API maturity" bar between the API title and the operations on narrower screens. It shows the score card, category scores, the findings (most severe first, with filters for severity and category and a search box) and the build evidence. It follows Swagger UI's light and dark switch.
+
+  ![Swagger UI with the Brekquater column on the right: the score card, category scores and the findings](assets/swagger-panel.png)
+
 - **On a dashboard page** at `{base-path}`, by default `/brekquater/api`. It lists your operations by tag with the number of findings on each; pick one to see only its findings. It has its own theme switch (System, Light, Dark), remembered in the browser. This page works without Swagger UI, so it is also the fallback if the panel cannot be added to Swagger UI. It reads the assessed OpenAPI document from `{base-path}/openapi`, which follows the same mode as the assessment.
 
 **Refresh** fetches the assessment again. It is re-run only when the OpenAPI document or a build report has changed; otherwise the cached result comes back.
@@ -122,7 +125,7 @@ Add the `x-brekquater-ignore` extension to the operation, with the IDs of the ru
 
 `parseValue = true` matters: without it the value is a string, not a list, and nothing is ignored.
 
-A suppressed finding counts as passing, so suppressing never lowers the score. Suppression only covers findings inside the operation. Findings on schemas and examples in shared components, such as `components/schemas` and `components/requestBodies`, findings about a path (`BQ-NAM-*`), the document's `info` (`BQ-DOC-002` to `BQ-DOC-004`) or the document-wide `security` list can only be switched off with `brekquater.api.rules.disabled`.
+A suppressed finding counts as passing, so suppressing never lowers the score. Suppression only covers findings inside the operation. Findings on schemas and examples in shared components, such as `components/schemas`, `components/requestBodies`, `components/responses` and `components/parameters`, findings about a path (`BQ-NAM-*`), the document's `info` (`BQ-DOC-002` to `BQ-DOC-004`) or the document-wide `security` list can only be switched off with `brekquater.api.rules.disabled`.
 
 To mark an operation public on purpose, so that `BQ-SEC-001` accepts it:
 

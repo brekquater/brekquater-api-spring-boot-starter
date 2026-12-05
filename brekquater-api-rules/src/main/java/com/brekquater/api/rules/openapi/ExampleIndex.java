@@ -30,30 +30,39 @@ final class ExampleIndex {
     private static final String EXAMPLES = "examples";
 
     private final ExampleValidator validator;
+    private final WrittenValues written;
     private final List<ApiExample> examples = new ArrayList<>();
 
-    private ExampleIndex(ExampleValidator validator) {
+    private ExampleIndex(ExampleValidator validator, WrittenValues written) {
         this.validator = validator;
+        this.written = written;
     }
 
-    static List<ApiExample> of(OpenAPI openApi, List<SchemaIndex.Visit> schemas) {
-        ExampleIndex index = new ExampleIndex(new ExampleValidator(new LocalRefs(openApi)));
+    static List<ApiExample> of(OpenAPI openApi, List<SchemaIndex.Visit> schemas, WrittenValues written) {
+        ExampleIndex index = new ExampleIndex(new ExampleValidator(new LocalRefs(openApi)), written);
         schemas.forEach(index::schemaValues);
         OperationIndex.sortedPaths(openApi)
                 .forEach((path, item) -> index.parameters(item.getParameters(), PATHS.append(path)));
-        SharedRequestBodies.usedIn(openApi).forEach((pointer, content) -> index.content(content, pointer));
+        SharedDefinitions shared = SharedDefinitions.of(openApi);
+        shared.contents().forEach((pointer, content) -> index.content(content, pointer));
+        shared.parameters().forEach((pointer, parameter) -> index.parameterAt(parameter, pointer));
         OperationIndex.sources(openApi).forEach(index::operation);
         return List.copyOf(index.examples);
     }
 
     private void schemaValues(SchemaIndex.Visit visit) {
         Schema<?> schema = visit.schema();
-        schemaValue(schema.getDefault(), schema, visit.pointer().append("default"));
-        schemaValue(schema.getExample(), schema, visit.pointer().append(EXAMPLE));
+        writtenValue(schema.getDefault(), schema, visit.pointer().append("default"));
+        writtenValue(schema.getExample(), schema, visit.pointer().append(EXAMPLE));
         List<?> several = schema.getExamples() == null ? List.of() : schema.getExamples();
         for (int index = 0; index < several.size(); index++) {
             schemaValue(several.get(index), schema, visit.pointer().append(EXAMPLES).append(String.valueOf(index)));
         }
+    }
+
+    // The model's value stands in when there is no written document.
+    private void writtenValue(Object modelValue, Schema<?> schema, JsonPointer pointer) {
+        schemaValue(written.at(pointer).orElse(modelValue), schema, pointer);
     }
 
     private void schemaValue(Object value, Schema<?> schema, JsonPointer pointer) {
@@ -79,14 +88,18 @@ final class ExampleIndex {
         List<Parameter> declared = parameters == null ? List.of() : parameters;
         for (int index = 0; index < declared.size(); index++) {
             Parameter parameter = declared.get(index);
-            if (parameter != null && parameter.getSchema() != null) {
-                parameter(parameter, owner.append("parameters").append(String.valueOf(index)));
+            if (parameter != null) {
+                parameterAt(parameter, owner.append("parameters").append(String.valueOf(index)));
             }
         }
     }
 
-    private void parameter(Parameter parameter, JsonPointer pointer) {
+    // A parameter without a schema, such as a reference to a shared one, has nothing to check an example against.
+    private void parameterAt(Parameter parameter, JsonPointer pointer) {
         Schema<?> schema = parameter.getSchema();
+        if (schema == null) {
+            return;
+        }
         parameterValue(parameter.getExample(), schema, pointer.append(EXAMPLE));
         named(parameter.getExamples()).forEach((name, example) ->
                 parameterValue(example.getValue(), schema, pointer.append(EXAMPLES).append(name)));

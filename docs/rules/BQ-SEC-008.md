@@ -8,7 +8,7 @@ category: SECURITY
 reads: OPENAPI
 ---
 
-**Checks:** Every string a client can send declares `maxLength`, unless it has `enum`, `const` or `format`. A `pattern` alone does not count. Schemas of parameters and request bodies are checked, and every named schema they refer to; responses are not. A schema shared by requests and responses is checked, also for properties marked `readOnly`. Schemas written inside parameters shared through `components/parameters` are not checked. The finding is listed and does not change the score or the security rating.
+**Checks:** Every string a client can send declares `maxLength`, unless it has `enum`, `const` or `format`. A `pattern` alone does not count. Schemas of parameters and request bodies are checked, and every named schema they refer to; responses are not. A schema shared by requests and responses is checked, also for properties marked `readOnly`. The finding is listed and does not change the score or the security rating.
 
 ## Why it matters when you scale
 
@@ -51,7 +51,7 @@ Validation needs `spring-boot-starter-validation`.
 
 ## How to suppress it
 
-A finding on a schema written in one operation is covered by `x-brekquater-ignore` with the value `["BQ-SEC-008"]` on that operation (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation). A finding on a shared schema or request body, or on a path parameter, is not; disable the rule for the whole application, or accept it in the [Maven plugin](../maven-plugin.md#accept-what-you-have-now):
+A finding on a schema written in one operation is covered by `x-brekquater-ignore` with the value `["BQ-SEC-008"]` on that operation (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation). A finding on a shared schema, request body or parameter, or on a path parameter, is not; disable the rule for the whole application, or accept it in the [Maven plugin](../maven-plugin.md#accept-what-you-have-now):
 
 ```yaml
 brekquater:
