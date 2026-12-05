@@ -231,6 +231,20 @@ class BuildReportFilesTest {
     }
 
     @Test
+    void readsAReportOnceWhenTwoLocationsLeadToIt() throws IOException {
+        Path report = write("target/sarif/checkstyle.sarif", sarif("Checkstyle"));
+        StaticAnalysisLocations twice =
+                new StaticAnalysisLocations(List.of(report.getParent(), report), project);
+        ReportLocations locations =
+                new ReportLocations(Optional.empty(), List.of(), List.of(), Optional.empty(), twice);
+
+        BuildReports reports = filesAt(locations).read();
+
+        assertThat(reports.staticAnalysis().content())
+                .hasValueSatisfying(analysis -> assertThat(analysis.issues()).hasSize(1));
+    }
+
+    @Test
     void theFingerprintChangesWhenAStaticAnalysisReportAppears() throws IOException {
         BuildReportFiles files = filesAt(defaults());
         String before = files.fingerprint();

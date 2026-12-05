@@ -53,7 +53,8 @@ abstract class AnalysisLevelRule implements Rule {
     }
 
     private static String location(SourcePlace source) {
-        return source.line() == 0 ? source.path() : source.path() + ":" + source.line();
+        boolean hasLine = !source.path().isEmpty() && source.line() > 0;
+        return hasLine ? source.path() + ":" + source.line() : source.path();
     }
 
     private static Explanation explain(AnalysisIssue issue) {

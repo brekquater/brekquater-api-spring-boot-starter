@@ -55,6 +55,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - The panel and the dashboard use the Brekquater brand: ivory and charcoal surfaces, gold accents, section labels in spaced capitals, and the Brekquater mark. Severity and score colours are unchanged.
 - The page at `/brekquater/api` is now a dashboard: operations listed by tag with their finding counts, a view per operation, and a theme switch (System, Light, Dark).
 
+### Fixed
+
+- A test report that two configured locations lead to is read once, not counted twice.
+
 ## [0.1.0] - 2026-11-21
 
 The first release. Everything below is new.

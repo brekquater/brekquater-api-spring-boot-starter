@@ -23,8 +23,13 @@ import java.util.stream.Stream;
  */
 record ReportFileSet(List<Path> locations, Predicate<String> isReport) {
 
+    // A file that two locations lead to is read once, or its findings would be counted twice.
     List<Path> paths() {
-        return locations.stream().flatMap(this::reportsAt).toList();
+        return locations.stream()
+                .flatMap(this::reportsAt)
+                .map(path -> path.toAbsolutePath().normalize())
+                .distinct()
+                .toList();
     }
 
     List<StampedFile> files() {

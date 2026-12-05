@@ -63,6 +63,16 @@ class StaticAnalysisRulesTest {
     }
 
     @Test
+    void findingsInOneFileAreOrderedByLineNumber() {
+        AssessmentContext context = analysed(onLine(100) + "," + onLine(9) + "," + onLine(10));
+
+        List<Finding> findings = new NoStaticAnalysisWarning().evaluate(context).findings();
+
+        assertThat(findings.stream().sorted(Finding.REPORT_ORDER).map(finding -> finding.evidence().location()))
+                .containsExactly("A.java:9", "A.java:10", "A.java:100");
+    }
+
+    @Test
     void aScanWithoutProblemsPassesEveryRule() {
         AssessmentContext context = analysed("");
 
@@ -73,6 +83,12 @@ class StaticAnalysisRulesTest {
     void doesNotApplyWithoutAStaticAnalysisReport() {
         assertThat(RULES).allSatisfy(
                 rule -> assertThat(rule.evaluate(AssessmentContext.empty())).isEqualTo(RuleResult.notApplicable()));
+    }
+
+    private static String onLine(int line) {
+        return """
+                {"locations": [{"physicalLocation": {"artifactLocation": {"uri": "A.java"},
+                                                    "region": {"startLine": %d}}}]}""".formatted(line);
     }
 
     private static AssessmentContext analysed(String results) {

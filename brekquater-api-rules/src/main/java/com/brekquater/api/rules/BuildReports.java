@@ -32,21 +32,12 @@ public record BuildReports(
         Objects.requireNonNull(staticAnalysis, "staticAnalysis");
     }
 
-    /** Returns the build reports without static analysis reports. */
-    public BuildReports(
-            BuildReport<Coverage> coverage,
-            BuildReport<TestResults> testResults,
-            BuildReport<Vulnerabilities> vulnerabilities,
-            BuildReport<ApiChanges> baseline) {
-        this(coverage, testResults, vulnerabilities, baseline, BuildReport.missing());
-    }
-
-    /** Returns the build reports without a baseline document. */
+    /** Returns the build reports without a baseline document and static analysis reports. */
     public BuildReports(
             BuildReport<Coverage> coverage,
             BuildReport<TestResults> testResults,
             BuildReport<Vulnerabilities> vulnerabilities) {
-        this(coverage, testResults, vulnerabilities, BuildReport.missing());
+        this(coverage, testResults, vulnerabilities, BuildReport.missing(), BuildReport.missing());
     }
 
     public BuildReports withBaseline(BuildReport<ApiChanges> changes) {

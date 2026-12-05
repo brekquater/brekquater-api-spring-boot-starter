@@ -39,8 +39,7 @@ class ProjectReportsTest {
     void listsOnlyTheConfiguredFilesThatAreNotThere() throws IOException {
         Path present = Files.writeString(project.resolve("coverage.xml"), "<report/>");
         Path absent = project.resolve("basline.json");
-        ProjectReports reports =
-                reports(new ReportLocations(
+        ProjectReports reports = reports(new ReportLocations(
                 Optional.of(present), List.of(), List.of(), Optional.of(absent), StaticAnalysisLocations.NONE));
 
         assertThat(reports.locations().baseline()).contains(absent);

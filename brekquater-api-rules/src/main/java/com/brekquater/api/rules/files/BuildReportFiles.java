@@ -33,8 +33,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Finds the build reports on disk and reads them. Only file names ever leave this class: the reports it returns and
- * the warnings it gives never contain a directory, so they reveal nothing about the machine's layout.
+ * Finds the build reports on disk and reads them. Reports are named by file name only, and no absolute path leaves
+ * this class, so what it returns and warns about reveals nothing about the machine's layout. Static analysis results
+ * do say where in the project's code each problem is.
  */
 public final class BuildReportFiles {
 

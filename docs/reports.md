@@ -154,6 +154,7 @@ Checkstyle needs a newer Checkstyle than `maven-checkstyle-plugin` 3.6.0 brings.
     </dependency>
   </dependencies>
   <configuration>
+    <configLocation>google_checks.xml</configLocation>
     <outputFileFormat>sarif</outputFileFormat>
     <outputFile>${project.build.directory}/sarif/checkstyle.sarif</outputFile>
   </configuration>
@@ -163,6 +164,8 @@ Checkstyle needs a newer Checkstyle than `maven-checkstyle-plugin` 3.6.0 brings.
 ```bash
 ./mvnw checkstyle:checkstyle
 ```
+
+Checkstyle's configured severity decides the rule. `google_checks.xml` reports warnings. The default, `sun_checks.xml`, reports every remark, style included, as an error, which fails `BQ-QUA-001`. With your own configuration, set `severity` to match what you mean.
 
 What is read:
 
