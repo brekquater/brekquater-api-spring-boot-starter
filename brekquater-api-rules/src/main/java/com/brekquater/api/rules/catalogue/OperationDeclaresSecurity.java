@@ -4,7 +4,6 @@
 package com.brekquater.api.rules.catalogue;
 
 import com.brekquater.api.rules.ApiOperation;
-import com.brekquater.api.rules.ApiSecurityRequirement;
 import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
@@ -56,9 +55,7 @@ public final class OperationDeclaresSecurity extends OpenApiRule<ApiOperation> {
 
     @Override
     protected Optional<Explanation> check(ApiOperation operation, OpenApiContext document) {
-        List<ApiSecurityRequirement> effective = operation.declaredSecurity().orElse(document.rootSecurity());
-        boolean secured = !effective.isEmpty()
-                && effective.stream().noneMatch(ApiSecurityRequirement::allowsAnonymousAccess);
+        boolean secured = Authentication.isRequired(operation, document);
         return secured || operation.markedPublic() ? Optional.empty() : Optional.of(UNSECURED);
     }
 }

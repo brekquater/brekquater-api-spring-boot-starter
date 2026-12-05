@@ -93,6 +93,12 @@ class LegacyOrdersController {
         return changes;
     }
 
+    // BQ-ERR-006: the failure of an order travels in a successful answer.
+    @GetMapping("/orders/{id}/problem")
+    LegacyError problem(@PathVariable String id) {
+        return new LegacyError("Nothing is wrong", "0", id);
+    }
+
     /**
      * Search criteria sent in the body of a GET. BQ-DES-009: the pattern is not anchored, so JSON Schema
      * validators accept any value that merely contains a capital letter.

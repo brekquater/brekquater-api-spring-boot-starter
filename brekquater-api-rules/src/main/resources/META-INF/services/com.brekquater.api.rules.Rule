@@ -69,3 +69,9 @@ com.brekquater.api.rules.catalogue.SunsetDidNotMoveEarlier
 com.brekquater.api.rules.catalogue.NoStaticAnalysisError
 com.brekquater.api.rules.catalogue.NoStaticAnalysisWarning
 com.brekquater.api.rules.catalogue.NoStaticAnalysisNote
+com.brekquater.api.rules.catalogue.SecuredOperationDocuments401
+com.brekquater.api.rules.catalogue.OperationWithInputDocuments400
+com.brekquater.api.rules.catalogue.PathParameterOperationDocuments404
+com.brekquater.api.rules.catalogue.SuccessBodyHasNoErrorFields
+com.brekquater.api.rules.catalogue.CollectionPostDocuments201
+com.brekquater.api.rules.catalogue.DeleteHasNoRequestBody

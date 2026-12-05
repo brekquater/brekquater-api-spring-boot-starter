@@ -7,8 +7,10 @@ import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -22,6 +24,7 @@ import org.springframework.context.annotation.Profile;
 class ApiDocumentation {
 
     private static final String BEARER = "bearer";
+    private static final String UNAUTHORIZED = "401";
 
     @Bean
     OpenAPI ordersApi() {
@@ -34,5 +37,14 @@ class ApiDocumentation {
                 .components(new Components().addSecuritySchemes(
                         BEARER, new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme(BEARER)))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER));
+    }
+
+    // Added here and not with @ApiResponse, which would replace the 200 springdoc documents by default (BQ-ERR-003).
+    @Bean
+    OpenApiCustomizer documentsMissingCredentials() {
+        return document -> document.getPaths().values().stream()
+                .flatMap(path -> path.readOperations().stream())
+                .forEach(operation -> operation.getResponses()
+                        .addApiResponse(UNAUTHORIZED, new ApiResponse().description("No valid credential was sent")));
     }
 }
