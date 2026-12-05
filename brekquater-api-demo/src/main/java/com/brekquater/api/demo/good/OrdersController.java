@@ -37,7 +37,12 @@ class OrdersController {
     private static final String NEW_ORDER_ID = "1003";
     private static final String NEW_ORDER_STATUS = "PENDING";
     private static final String ID = "Order number";
+    // The limits are documented only: the demo has no validator, so a real service would add one and @Valid.
     private static final int ID_LENGTH = 20;
+    private static final int STATUS_LENGTH = 20;
+    private static final int PRODUCT_LENGTH = 100;
+    private static final int MAX_NOTES = 5;
+    private static final int NOTE_LENGTH = 40;
     private static final String MERGE_PATCH = "application/merge-patch+json";
 
     @Operation(summary = "List orders, one page at a time")
@@ -80,15 +85,17 @@ class OrdersController {
      *
      * @param status the new status
      */
-    record OrderChange(@Schema(example = "CANCELLED") @Size(max = 20) String status) {}
+    record OrderChange(@Schema(example = "CANCELLED") @Size(max = STATUS_LENGTH) String status) {}
 
     /**
      * What a client sends to place an order.
      *
      * @param product the product to order
      * @param quantity how many to order
+     * @param notes remarks for the packer
      */
     record NewOrder(
-            @Schema(example = "coffee-beans") @Size(max = 100) String product,
-            @Schema(example = "2") int quantity) {}
+            @Schema(example = "coffee-beans") @Size(max = PRODUCT_LENGTH) String product,
+            @Schema(example = "2") int quantity,
+            @Size(max = MAX_NOTES) List<@Size(max = NOTE_LENGTH) String> notes) {}
 }

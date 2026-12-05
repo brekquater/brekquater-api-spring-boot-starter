@@ -39,7 +39,9 @@ final class SchemaShapes {
     private static Optional<Integer> maxLength(Schema<?> schema) {
         Optional<Integer> constant = Optional.ofNullable(schema.getConst())
                 .filter(String.class::isInstance)
-                .map(value -> ((String) value).length());
+                .map(String.class::cast)
+                // JSON Schema counts characters, not the two halves Java uses for some of them.
+                .map(value -> value.codePointCount(0, value.length()));
         return Optional.ofNullable(schema.getMaxLength()).or(() -> constant);
     }
 

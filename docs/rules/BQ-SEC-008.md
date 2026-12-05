@@ -37,11 +37,15 @@ properties:
 springdoc writes `maxLength` from `@Size`, and `@Valid` makes Spring enforce it:
 
 ```java
-record NewOrder(@Size(max = 500) String note) {}
+record NewOrder(
+        @Size(max = 500) String note,
+        @Size(max = 10) List<@Size(max = 50) String> tags) {}
 
 @PostMapping("/orders")
 void place(@Valid @RequestBody NewOrder order) {}
 ```
+
+For the strings of a list, put `@Size` on the element type: on the field it limits only how many there are. springdoc does not write a limit for the values of a map from `Map<String, @Size(max = 50) String>`; use a list or a class with fields, or suppress the finding.
 
 Validation needs `spring-boot-starter-validation`.
 

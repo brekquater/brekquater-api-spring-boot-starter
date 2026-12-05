@@ -9,9 +9,11 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * Finds the schemas a client can send or receive: those written inline in a parameter or a body, and every named
@@ -47,19 +49,27 @@ final class ReachableSchemas {
     }
 
     private static Set<String> reachableNames(OpenApiContext document, Predicate<ApiSchemaNode> inline) {
+        Map<String, List<ApiSchemaNode>> named = byName(document);
+        Deque<String> pending = new ArrayDeque<>(referencedBy(document.schemas().stream().filter(inline).toList()));
         Set<String> reachable = new HashSet<>();
-        Deque<String> pending = new ArrayDeque<>();
-        document.schemas().stream().filter(inline)
-                .forEach(schema -> schema.referencedSchemaName().ifPresent(pending::add));
         while (!pending.isEmpty()) {
             String name = pending.pop();
             if (reachable.add(name)) {
-                document.schemas().stream()
-                        .filter(schema -> namedSchema(schema).filter(name::equals).isPresent())
-                        .forEach(schema -> schema.referencedSchemaName().ifPresent(pending::add));
+                pending.addAll(referencedBy(named.getOrDefault(name, List.of())));
             }
         }
         return reachable;
+    }
+
+    // Grouped once, so that following a reference does not search the whole document again.
+    private static Map<String, List<ApiSchemaNode>> byName(OpenApiContext document) {
+        return document.schemas().stream()
+                .filter(schema -> namedSchema(schema).isPresent())
+                .collect(Collectors.groupingBy(schema -> namedSchema(schema).orElseThrow()));
+    }
+
+    private static List<String> referencedBy(List<ApiSchemaNode> schemas) {
+        return schemas.stream().flatMap(schema -> schema.referencedSchemaName().stream()).toList();
     }
 
     private static boolean isInResponse(ApiSchemaNode schema) {

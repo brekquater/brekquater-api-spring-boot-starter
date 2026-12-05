@@ -17,7 +17,8 @@ public final class RequestStringHasMaxLength extends RequestLimitRule {
 
     private static final Explanation UNLIMITED = new Explanation(
             "Request accepts a string of any length.",
-            "Limit it with @Size(max = ...) on the field or parameter, and validate the request with @Valid.");
+            "Limit it with @Size(max = ...) on the field or parameter, or on the element type for the strings of a "
+                    + "list, as in List<@Size(max = 50) String>. Validate the request with @Valid.");
 
     /** Creates the rule. */
     public RequestStringHasMaxLength() {
