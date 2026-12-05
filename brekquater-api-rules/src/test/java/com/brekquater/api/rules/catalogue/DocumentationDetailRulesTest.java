@@ -158,6 +158,15 @@ class DocumentationDetailRulesTest {
         }
 
         @Test
+        void skipsProblemDetailsBecauseTheirShapeIsStandard() {
+            RuleFixture result = RuleFixture.evaluate(rule, SPEC + """
+                    /orders: {get: {responses: {'404': {description: Not Found, content: {Application/Problem+JSON: {schema: {type: object}}}}}}}
+                    """.indent(2));
+
+            assertThat(result.applicableTargets()).isZero();
+        }
+
+        @Test
         void skipsBodiesThatAreNotJsonOrHaveNoSchema() {
             RuleFixture result = RuleFixture.evaluate(rule, SPEC + """
                     /orders: {get: {responses: {'200': {description: OK, content: {text/csv: {schema: {type: string}}, application/json: {}}}}}}
