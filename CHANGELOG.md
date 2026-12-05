@@ -64,6 +64,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- Request bodies shared through `components/requestBodies` were not checked: rules that read request bodies, schemas or examples, and the breaking-change rules, skipped them. A finding about a schema or an example in such a body points to `components/requestBodies`, once however many operations use it. Scores can change.
 - A test report that two configured locations lead to is read once, not counted twice.
 
 ## [0.1.0] - 2026-11-21

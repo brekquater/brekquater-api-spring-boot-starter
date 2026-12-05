@@ -220,6 +220,24 @@ class BreakingChangeRulesTest {
                             + "/components/schemas/NewOrder/allOf/1/properties/region.",
                     "The request body is required now, but was optional or absent in the baseline.");
         }
+
+        @Test
+        void comparesABodyThatMovedIntoTheSharedRequestBodies() {
+            RuleFixture result = compare(rule, OLD, """
+                    /orders:
+                      post:
+                        requestBody: {$ref: '#/components/requestBodies/NewOrder'}
+                        responses: {'201': {description: Created}}
+                    components:
+                      requestBodies:
+                        NewOrder: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewOrder'}}}}
+                      schemas:
+                        NewOrder: {type: object, properties: {item: {type: string}}, required: [item]}
+                    """);
+
+            assertThat(result.messages())
+                    .containsExactly("The request body is required now, but was optional or absent in the baseline.");
+        }
     }
 
     @Nested
