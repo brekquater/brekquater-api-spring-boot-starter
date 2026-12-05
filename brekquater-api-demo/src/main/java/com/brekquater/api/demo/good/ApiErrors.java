@@ -4,6 +4,7 @@
 package com.brekquater.api.demo.good;
 
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.context.annotation.Profile;
@@ -22,6 +23,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 class ApiErrors {
 
+    static final String NOT_FOUND_EXAMPLE =
+            "{\"title\": \"Not Found\", \"status\": 404, \"detail\": \"Order 1009 does not exist.\"}";
+    static final String BAD_REQUEST_EXAMPLE =
+            "{\"title\": \"Bad Request\", \"status\": 400, \"detail\": \"The quantity must be positive.\"}";
+
     @ExceptionHandler(OrderNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ApiResponse(
@@ -29,7 +35,8 @@ class ApiErrors {
             description = "The order does not exist",
             content = @Content(
                     mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                    schema = @Schema(implementation = ProblemDetail.class)))
+                    schema = @Schema(implementation = ProblemDetail.class),
+                    examples = @ExampleObject(ApiErrors.NOT_FOUND_EXAMPLE)))
     ProblemDetail orderNotFound(OrderNotFoundException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
@@ -41,7 +48,8 @@ class ApiErrors {
             description = "The request is not valid",
             content = @Content(
                     mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                    schema = @Schema(implementation = ProblemDetail.class)))
+                    schema = @Schema(implementation = ProblemDetail.class),
+                    examples = @ExampleObject(ApiErrors.BAD_REQUEST_EXAMPLE)))
     ProblemDetail badRequest(IllegalArgumentException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }

@@ -3,9 +3,13 @@
 
 package com.brekquater.api.rules.openapi;
 
+import com.brekquater.api.rules.ApiMediaType;
+import com.brekquater.api.rules.JsonPointer;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -20,17 +24,24 @@ final class Components {
 
     private final Map<String, Parameter> parameters;
     private final Map<String, ApiResponse> responses;
+    private final MediaTypes mediaTypes;
 
-    private Components(Map<String, Parameter> parameters, Map<String, ApiResponse> responses) {
+    private Components(Map<String, Parameter> parameters, Map<String, ApiResponse> responses, MediaTypes mediaTypes) {
         this.parameters = parameters;
         this.responses = responses;
+        this.mediaTypes = mediaTypes;
     }
 
     static Components of(OpenAPI openApi) {
         Optional<io.swagger.v3.oas.models.Components> components = Optional.ofNullable(openApi.getComponents());
         return new Components(
                 components.map(io.swagger.v3.oas.models.Components::getParameters).orElse(Map.of()),
-                components.map(io.swagger.v3.oas.models.Components::getResponses).orElse(Map.of()));
+                components.map(io.swagger.v3.oas.models.Components::getResponses).orElse(Map.of()),
+                new MediaTypes(new LocalRefs(openApi)));
+    }
+
+    List<ApiMediaType> mediaTypes(Content content, JsonPointer pointer) {
+        return mediaTypes.of(content, pointer);
     }
 
     Parameter resolve(Parameter parameter) {

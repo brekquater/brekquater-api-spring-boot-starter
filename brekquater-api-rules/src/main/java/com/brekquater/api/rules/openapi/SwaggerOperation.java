@@ -39,6 +39,9 @@ final class SwaggerOperation implements ApiOperation {
     private final Operation operation;
     private final List<Parameter> pathItemParameters;
     private final Components components;
+    // Read once: many rules ask for them, and reading a body walks the schemas it refers to.
+    private final List<ApiMediaType> requestContent;
+    private final List<ApiResponse> responses;
 
     SwaggerOperation(OperationSource source, Components components) {
         this.method = source.method();
@@ -46,6 +49,8 @@ final class SwaggerOperation implements ApiOperation {
         this.operation = source.operation();
         this.pathItemParameters = source.pathItemParameters();
         this.components = components;
+        this.requestContent = readRequestContent();
+        this.responses = Responses.of(operation.getResponses(), pointer(), components);
     }
 
     @Override
@@ -79,14 +84,34 @@ final class SwaggerOperation implements ApiOperation {
     }
 
     @Override
+    public List<String> tags() {
+        return Optional.ofNullable(operation.getTags()).orElse(List.of()).stream()
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    @Override
     public List<ApiParameter> parameters() {
-        List<Parameter> own = Optional.ofNullable(operation.getParameters()).orElse(List.of());
-        return Stream.concat(pathItemParameters.stream(), own.stream())
+        List<Parameter> own = resolved(Optional.ofNullable(operation.getParameters()).orElse(List.of()));
+        Stream<Parameter> inherited = resolved(pathItemParameters).stream()
+                .filter(shared -> own.stream().noneMatch(redefined -> isSameParameter(shared, redefined)));
+        return Stream.concat(inherited, own.stream())
+                .map(parameter -> new ApiParameter(
+                        parameter.getName(), parameter.getIn(), Optional.ofNullable(parameter.getDescription())))
+                .toList();
+    }
+
+    private List<Parameter> resolved(List<Parameter> declared) {
+        return declared.stream()
                 .filter(Objects::nonNull)
                 .map(components::resolve)
                 .filter(parameter -> parameter.getName() != null && parameter.getIn() != null)
-                .map(parameter -> new ApiParameter(parameter.getName(), parameter.getIn()))
                 .toList();
+    }
+
+    // OpenAPI identifies a parameter by its name and location; the operation's own one replaces the path's.
+    private static boolean isSameParameter(Parameter first, Parameter second) {
+        return first.getName().equals(second.getName()) && first.getIn().equals(second.getIn());
     }
 
     @Override
@@ -96,14 +121,18 @@ final class SwaggerOperation implements ApiOperation {
 
     @Override
     public List<ApiMediaType> requestContent() {
-        return Optional.ofNullable(operation.getRequestBody())
-                .map(body -> MediaTypes.of(body.getContent(), pointer().append(REQUEST_BODY).append(CONTENT)))
-                .orElse(List.of());
+        return requestContent;
     }
 
     @Override
     public List<ApiResponse> responses() {
-        return Responses.of(operation.getResponses(), pointer(), components);
+        return responses;
+    }
+
+    private List<ApiMediaType> readRequestContent() {
+        return Optional.ofNullable(operation.getRequestBody())
+                .map(body -> components.mediaTypes(body.getContent(), pointer().append(REQUEST_BODY).append(CONTENT)))
+                .orElse(List.of());
     }
 
     @Override

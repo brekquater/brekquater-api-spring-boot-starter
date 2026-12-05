@@ -9,13 +9,23 @@ import com.brekquater.api.rules.ApiResponse;
 import com.brekquater.api.rules.ApiSecurityRequirement;
 import com.brekquater.api.rules.OpenApiContext;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /** Target lists that several rules share, so each is defined once. */
 final class DocumentTargets {
 
+    private static final String JSON = "json";
+    private static final String ANY_TYPE = "*/*";
+
     private DocumentTargets() {}
+
+    // springdoc writes */* for a body whose type the controller does not name; such a body is JSON in Spring.
+    static boolean isJson(ApiMediaType mediaType) {
+        String name = mediaType.name().toLowerCase(Locale.ROOT);
+        return name.contains(JSON) || name.equals(ANY_TYPE);
+    }
 
     static List<ApiResponse> responses(OpenApiContext document) {
         return document.operations().stream().flatMap(operation -> operation.responses().stream()).toList();

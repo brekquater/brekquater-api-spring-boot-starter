@@ -28,13 +28,17 @@ final class Responses {
         return new TreeMap<>(declared)
                 .entrySet().stream()
                 .filter(entry -> Objects.nonNull(entry.getValue()))
-                .map(entry -> response(entry.getKey(), components.resolve(entry.getValue()), pointer))
+                .map(entry -> response(entry, components, pointer))
                 .toList();
     }
 
     private static ApiResponse response(
-            String code, io.swagger.v3.oas.models.responses.ApiResponse response, JsonPointer responses) {
+            Map.Entry<String, io.swagger.v3.oas.models.responses.ApiResponse> declared,
+            Components components,
+            JsonPointer responses) {
+        String code = declared.getKey();
+        io.swagger.v3.oas.models.responses.ApiResponse response = components.resolve(declared.getValue());
         JsonPointer pointer = responses.append(code);
-        return new ApiResponse(code, pointer, MediaTypes.of(response.getContent(), pointer.append(CONTENT)));
+        return new ApiResponse(code, pointer, components.mediaTypes(response.getContent(), pointer.append(CONTENT)));
     }
 }

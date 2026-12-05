@@ -8,7 +8,7 @@ category: ERRORS
 reads: OPENAPI
 ---
 
-**Checks:** The JSON body of a `2xx` response defines no property `error`, `errorCode`, `errorMessage` or `success`, in any case style. `$ref` and composition of the schema are followed; nested objects are not. A body offered as `*/*` counts as JSON. A response shared through `$ref` to `components/responses` is not checked. This is a guess from names, so the finding is listed and does not change the score.
+**Checks:** The JSON body of a `2xx` response defines no property `error`, `errorCode`, `errorMessage` or `success`, in any case style. `$ref` and composition of the schema are followed; nested objects are not. A body offered as `*/*` counts as JSON. This is a guess from names, so the finding is listed and does not change the score.
 
 ## Why it matters when you scale
 

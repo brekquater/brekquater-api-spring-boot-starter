@@ -180,7 +180,7 @@ class ErrorStatusRulesTest {
     }
 
     @Test
-    void doesNotCountASharedResponseWhoseBodyItCannotRead() {
+    void readsTheBodyOfASharedResponse() {
         RuleFixture result = RuleFixture.evaluate(new SuccessBodyHasNoErrorFields(), """
                 openapi: 3.1.0
                 info: {title: Orders API, version: "1.0"}
@@ -191,7 +191,8 @@ class ErrorStatusRulesTest {
                     Reply: {description: OK, content: {application/json: {schema: {properties: {error: {type: string}}}}}}
                 """);
 
-        assertThat(result.applicableTargets()).isZero();
+        assertThat(result.failingLocations())
+                .containsExactly("/paths/~1orders/get/responses/200/content/application~1json/schema");
     }
 
     @Test
