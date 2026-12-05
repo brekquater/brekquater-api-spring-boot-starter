@@ -5,6 +5,7 @@ package com.brekquater.api.maven;
 
 import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Finding;
+import com.brekquater.api.rules.RuleInput;
 import com.brekquater.api.rules.Severity;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -23,7 +24,8 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Writes findings as SARIF 2.1.0, with the members GitHub code scanning requires (Builder pattern over a JSON tree).
- * An accepted finding is written too, marked as suppressed, so that it does not look fixed.
+ * An accepted finding is written too, marked as suppressed, so that it does not look fixed. Problems in the code are
+ * left out: the tool's own SARIF file reports them, and repeating them would double every alert.
  */
 final class SarifReport {
 
@@ -47,7 +49,10 @@ final class SarifReport {
         this.accepted = accepted;
     }
 
-    void write(List<Finding> findings, String ruleSetVersion, Path file) throws IOException {
+    void write(List<Finding> all, String ruleSetVersion, Path file) throws IOException {
+        List<Finding> findings = all.stream()
+                .filter(finding -> finding.evidence().source() != RuleInput.STATIC_ANALYSIS)
+                .toList();
         ObjectNode log = JSON.createObjectNode().put("$schema", SCHEMA).put("version", "2.1.0");
         ObjectNode run = log.putArray("runs").addObject();
         Map<String, Finding> rules = firstOfEachRule(findings);

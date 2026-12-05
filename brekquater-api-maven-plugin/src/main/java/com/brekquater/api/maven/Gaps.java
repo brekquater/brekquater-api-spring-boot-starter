@@ -47,7 +47,11 @@ final class Gaps {
 
     private static Stream<String> unreadable(BuildReports reports) {
         return Stream.<BuildReport<?>>of(
-                        reports.coverage(), reports.testResults(), reports.vulnerabilities(), reports.baseline())
+                        reports.coverage(),
+                        reports.testResults(),
+                        reports.vulnerabilities(),
+                        reports.baseline(),
+                        reports.staticAnalysis())
                 .filter(report -> report.status() == ReportStatus.UNREADABLE)
                 .map(report -> report.file().orElseThrow().name()
                         + " could not be used, so the rules that need it did not run.");

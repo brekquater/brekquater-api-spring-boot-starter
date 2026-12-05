@@ -5,6 +5,7 @@ package com.brekquater.api.maven;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.brekquater.api.rules.BuildReports;
 import com.brekquater.api.rules.files.ReportLocations;
 import com.brekquater.api.rules.files.StaticAnalysisLocations;
 import java.io.IOException;
@@ -33,6 +34,35 @@ class ProjectReportsTest {
                 project.resolve("out").resolve("surefire-reports"),
                 project.resolve("out").resolve("failsafe-reports"));
         assertThat(reports.missing()).isEmpty();
+    }
+
+    @Test
+    void readsStaticAnalysisFromTheBuildDirectoryAndShowsPathsFromTheProject() {
+        StaticAnalysisLocations analysis = reports(ReportLocations.NONE).locations().staticAnalysis();
+
+        assertThat(analysis.reports()).containsExactly(
+                project.resolve("out").resolve("pmd.sarif.json"),
+                project.resolve("out").resolve("spotbugsSarif.json"),
+                project.resolve("out").resolve("sarif"));
+        assertThat(analysis.projectDirectory()).isEqualTo(project);
+    }
+
+    @Test
+    void saysSoWhenNamedStaticAnalysisReportsHoldNoScan() {
+        ReportLocations named = new ReportLocations(Optional.empty(), List.of(), List.of(), Optional.empty(),
+                new StaticAnalysisLocations(List.of(project), project));
+
+        assertThat(reports(named).unscanned(BuildReports.none())).isPresent();
+        assertThat(reports(ReportLocations.NONE).unscanned(BuildReports.none())).isEmpty();
+    }
+
+    @Test
+    void reportsAMissingNamedStaticAnalysisReportOnlyAsMissing() {
+        ReportLocations named = new ReportLocations(Optional.empty(), List.of(), List.of(), Optional.empty(),
+                new StaticAnalysisLocations(List.of(project.resolve("nope.sarif")), project));
+
+        assertThat(reports(named).missing()).hasSize(1);
+        assertThat(reports(named).unscanned(BuildReports.none())).isEmpty();
     }
 
     @Test

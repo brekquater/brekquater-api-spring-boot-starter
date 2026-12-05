@@ -1,0 +1,18 @@
+{
+  "schemaVersion" : 1,
+  "findings" : [ {
+    "ruleId" : "BQ-EVO-002",
+    "location" : "/paths/~1orders/get",
+    "message" : "The query parameter size is required now, but was optional or absent in the baseline."
+  },
+  {
+    "ruleId" : "BQ-EVO-002",
+    "location" : "/paths/~1orders/get",
+    "message" : "The query parameter page is required now, but was optional or absent in the baseline."
+  },
+  {
+    "ruleId" : "BQ-QUA-001",
+    "location" : "src/main/java/sample/Orders.java",
+    "message" : "SpotBugs NP_ALWAYS_NULL: Null pointer dereference"
+  } ]
+}

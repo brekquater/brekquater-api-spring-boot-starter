@@ -103,7 +103,7 @@ The first run downloads the NVD data, which is slow without an NVD API key; see 
 
 ## Static analysis: SARIF
 
-PMD, SpotBugs, Checkstyle and many other tools can write [SARIF](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) 2.1.0. The starter reads the files and runs no tool itself. The [Maven plugin](maven-plugin.md) does not read them yet.
+PMD, SpotBugs, Checkstyle and many other tools can write [SARIF](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) 2.1.0. The starter reads the files and runs no tool itself. The [Maven plugin](maven-plugin.md#check-your-code) reads the same files.
 
 PMD, with [`maven-pmd-plugin`](https://maven.apache.org/plugins/maven-pmd-plugin/), writes `target/pmd.sarif.json`:
 

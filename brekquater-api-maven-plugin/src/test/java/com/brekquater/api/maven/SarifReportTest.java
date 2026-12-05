@@ -61,6 +61,14 @@ class SarifReportTest {
     }
 
     @Test
+    void leavesProblemsInTheCodeToTheToolsOwnFile() throws IOException {
+        JsonNode run = written(finding(Category.CODE_QUALITY, RuleInput.STATIC_ANALYSIS, "src/Orders.java:3"), false);
+
+        assertThat(run.path("results")).isEmpty();
+        assertThat(run.path("tool").path("driver").path("rules")).isEmpty();
+    }
+
+    @Test
     void pointsADocumentFindingAtItsLineWithAPathFromTheRepositoryRoot() throws IOException {
         JsonNode result = written(finding(Category.DOCUMENTATION, RuleInput.OPENAPI, "/paths/~1orders/get"), false)
                 .path("results").path(0);

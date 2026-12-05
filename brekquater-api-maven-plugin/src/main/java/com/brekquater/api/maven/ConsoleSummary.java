@@ -24,8 +24,10 @@ final class ConsoleSummary {
     }
 
     static String line(Finding finding) {
-        return finding.severity() + " " + finding.ruleId() + " at " + finding.evidence().location() + ": "
-                + finding.message() + " " + finding.docUrl();
+        String location = finding.evidence().location();
+        String place = location.isEmpty() ? "" : " at " + location;
+        return finding.severity() + " " + finding.ruleId() + place + ": " + finding.message() + " "
+                + finding.docUrl();
     }
 
     /**
