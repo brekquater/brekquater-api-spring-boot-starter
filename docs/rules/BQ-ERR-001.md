@@ -62,8 +62,11 @@ To document an error on one operation only:
 ```java
 @ApiResponse(responseCode = "404", description = "Order not found")
 @GetMapping("/orders/{id}")
+@ResponseStatus(HttpStatus.OK)
 Order findOrder(@PathVariable String id) { ... }
 ```
+
+Keep `@ResponseStatus` next to it: with springdoc 3.2.1, `@ApiResponse` on a method without it replaced the documented `200`.
 
 ## How to suppress it
 

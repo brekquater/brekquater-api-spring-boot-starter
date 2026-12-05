@@ -12,8 +12,11 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import java.util.List;
 import org.springframework.context.annotation.Profile;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -54,6 +57,18 @@ class LegacyAccountsController {
     @SecurityRequirement(name = "legacySso", scopes = "accounts:write")
     LegacyAccount find(@PathVariable String id) {
         return ACCOUNT;
+    }
+
+    // BQ-DES-003: creating an account is documented as 200.
+    @PostMapping("/accounts")
+    LegacyAccount open(@RequestBody LegacyAccount account) {
+        return account;
+    }
+
+    // BQ-DES-004: a DELETE that says in a body what to delete.
+    @DeleteMapping("/accounts")
+    void close(@RequestBody List<String> logins) {
+        // Nothing to close in a demo.
     }
 
     /**
