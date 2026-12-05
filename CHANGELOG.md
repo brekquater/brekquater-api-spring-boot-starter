@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
+The catalogue grows from 25 to 87 rules, the starter reads static analysis reports and a baseline of your last release, and a Maven plugin runs the same rules in your build.
+
 ### Upgrading from 0.1.0
 
 - You need springdoc-openapi 3.2.1 or later. If your build pins an older springdoc version, raise it or remove the pin.
@@ -56,6 +60,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- Built against Spring Boot 4.2.0. Spring Boot 4.1 applications are still supported.
 - The schema validator no longer logs `Unknown keyword components` when it checks examples.
 - Built against springdoc-openapi 3.2.1, which brings swagger-core 3.0.0 on Jackson 3. Applications need springdoc-openapi 3.2.1 or later, and the starter no longer uses Jackson 2.
 - The panel inside Swagger UI is now a column on the right of the operations on screens at least 1200 pixels wide; narrower screens keep the collapsible bar under the title. It is also redesigned: a score card with the grade in words, coloured category scores, findings in one list (most severe first) with filters for severity and category and a search box, coverage bars, and a **Refresh** button.
@@ -110,5 +115,6 @@ The first release. Everything below is new.
 
 - Built against Jackson 3.3.0 and 2.23.0, which include the fix for CVE-2026-110879 (CVSS 9.8, fixed in 3.1.8 and 2.21.8). Spring Boot 4.1.2 still manages 3.1.7 and 2.21.7, and an application's own Spring Boot version decides which Jackson it runs. Until a Spring Boot release manages the fixed versions, set them in your build, for example with the properties `jackson-bom.version` and `jackson-2-bom.version` when you use `spring-boot-starter-parent`.
 
-[Unreleased]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/brekquater/brekquater-api-spring-boot-starter/releases/tag/v0.1.0

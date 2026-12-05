@@ -1,7 +1,7 @@
 ---
 title: Getting started
 slug: /getting-started
-description: Add the Brekquater API starter to a Spring Boot 4.1 application and see its findings in Swagger UI.
+description: Add the Brekquater API starter to a Spring Boot 4.1 or 4.2 application and see its findings in Swagger UI.
 ---
 
 # Getting started
@@ -13,13 +13,13 @@ Add one dependency, run your Spring Boot application, open Swagger UI, and see w
 
 ## Quick start
 
-You need a Spring Boot 4.1 application that uses Spring MVC, and a JDK 17 or later. Add the dependency:
+You need a Spring Boot 4.1 or 4.2 application that uses Spring MVC, and a JDK 17 or later. Add the dependency:
 
 ```xml
 <dependency>
   <groupId>com.brekquater</groupId>
   <artifactId>brekquater-api-spring-boot-starter</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 

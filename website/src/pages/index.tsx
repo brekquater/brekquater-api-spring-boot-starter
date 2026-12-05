@@ -14,7 +14,7 @@ import {CATEGORY_NAMES, type Rule} from '@site/src/components/ruleLabels';
 const PROMISES = [
   {
     title: 'One dependency',
-    text: 'Add the starter to a Spring Boot 4.1 application. There is nothing to configure, and nothing to run next to it.',
+    text: 'Add the starter to a Spring Boot 4.1 or 4.2 application. There is nothing to configure, and nothing to run next to it.',
   },
   {
     title: 'Findings where you work',
@@ -48,7 +48,7 @@ function Hero(): ReactNode {
               Browse the rules
             </Link>
           </div>
-          <p className="bq-hero__proof">Apache-2.0 · On Maven Central · Spring Boot 4.1 · Java 17, 21 and 25</p>
+          <p className="bq-hero__proof">Apache-2.0 · On Maven Central · Spring Boot 4.1 and 4.2 · Java 17, 21 and 25</p>
         </div>
         <ThemedImage
           className="bq-hero__logo"
