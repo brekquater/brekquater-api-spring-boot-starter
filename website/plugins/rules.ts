@@ -7,14 +7,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import type {Rule} from '../src/components/ruleLabels';
+import {CATEGORY_NAMES, type Rule} from '../src/components/ruleLabels';
 
-export {CATEGORY_NAMES} from '../src/components/ruleLabels';
+export {CATEGORY_NAMES};
 
 export const RULES_DIR = path.join(__dirname, '..', '..', 'docs', 'rules');
 
 // The order categories appear in the sidebar.
-export const CATEGORY_ORDER = ['DESIGN', 'DOCUMENTATION', 'SECURITY', 'ERRORS', 'NAMING', 'TESTING', 'CODE_QUALITY'];
+export const CATEGORY_ORDER = Object.keys(CATEGORY_NAMES);
 
 /** The rule pages' file names, sorted by rule ID. */
 export function ruleFiles(): string[] {

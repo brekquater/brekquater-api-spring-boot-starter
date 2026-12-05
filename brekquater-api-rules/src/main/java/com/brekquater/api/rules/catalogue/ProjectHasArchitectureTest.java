@@ -59,7 +59,7 @@ public final class ProjectHasArchitectureTest implements Rule {
     private Finding finding(AssessmentContext context) {
         String report = context.reports().testResults().file().map(ReportFile::name).orElse(UNNAMED_REPORT);
         Explanation explanation = new Explanation(
-                "The test reports show no architecture test.",
+                "No architecture test passed or reported a broken rule.",
                 "Add an ArchUnit or Spring Modulith test in a class whose name ends with ArchitectureTest or "
                         + "ModularityTests, then build again.");
         return Finding.of(this, new Evidence(RuleInput.TEST_RESULTS, report), explanation);

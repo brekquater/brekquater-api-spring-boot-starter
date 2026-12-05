@@ -60,8 +60,24 @@ class ArchitectureTestReportTest {
         assertThat(results.architectureTests()).isEqualTo(1);
     }
 
+    // Gradle 9.4 starts the message with the exception class; ArchUnit writes a layered rule over several lines.
+    @Test
+    void marksAViolationInAGradleReportAndPutsItsRuleOnOneLine() {
+        TestResults results = read("""
+                <testsuite name="com.example.LayeringTest">
+                  <testcase name="layers" classname="com.example.LayeringTest">
+                    <failure message="java.lang.AssertionError: Architecture Violation [Priority: MEDIUM] - Rule &apos;Layered architecture considering all dependencies, consisting of&#13;&#10;layer &apos;Web&apos; (&apos;..web..&apos;)&#13;&#10;where layer &apos;Web&apos; may not be accessed by any layer&apos; was violated (1 times):" type="java.lang.AssertionError">trace</failure>
+                  </testcase>
+                </testsuite>
+                """);
+
+        assertThat(results.failed().get(0).brokenRule())
+                .contains("Layered architecture considering all dependencies, consisting of layer 'Web' ('..web..') "
+                        + "where layer 'Web' may not be accessed by any layer");
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"ArchitectureTest", "LayerArchitectureTests", "ArchTest", "ArchTests", "ArchUnitTest",
+    @ValueSource(strings = {"ArchitectureTest$Layers", "OrdersTest$ArchitectureTests", "ArchitectureTest", "LayerArchitectureTests", "ArchTest", "ArchTests", "ArchUnitTest",
             "ArchUnitTests", "ModularityTest", "ModularityTests", "ArchitectureIT", "ModularityIT"})
     void recognisesAnArchitectureSuiteByItsName(String simpleName) {
         assertThat(read(passingSuite("com.example." + simpleName)).architectureTests()).isEqualTo(1);
@@ -93,9 +109,9 @@ class ArchitectureTestReportTest {
                 <testsuite name="a"><testcase name="one" classname="A">
                   <failure message="Architecture Violation [Priority: HIGH] - Rule &apos;%s&apos; was violated (2 times):"/>
                 </testcase></testsuite>
-                """.formatted("x".repeat(500)));
+                """.formatted("x".repeat(900)));
 
-        assertThat(results.failed().get(0).brokenRule()).contains("x".repeat(200));
+        assertThat(results.failed().get(0).brokenRule()).contains("x".repeat(500) + "...");
     }
 
     private static String passingSuite(String name) {

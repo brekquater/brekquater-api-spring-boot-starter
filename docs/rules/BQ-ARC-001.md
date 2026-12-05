@@ -18,8 +18,8 @@ An architecture rule is the team's decision about which code may depend on which
 
 ## What is recognised
 
-- A broken rule: a failure whose message starts with ArchUnit's `Architecture Violation [Priority:`, in a test of any name, or Spring Modulith's `Violations` error. [BQ-TST-003](BQ-TST-003.md) does not report these again.
-- A test that passed: only in a class whose name ends with `ArchitectureTest`, `ArchitectureTests`, `ArchTest`, `ArchTests`, `ArchUnitTest`, `ArchUnitTests`, `ModularityTest`, `ModularityTests`, `ArchitectureIT` or `ModularityIT`. The report does not otherwise show that a passing test checked architecture.
+- A broken rule: a failure with ArchUnit's `Architecture Violation [Priority:` message, as Surefire, Failsafe or Gradle write it, in a test of any name, or Spring Modulith's `Violations` error. [BQ-TST-003](BQ-TST-003.md) does not report these again.
+- A test that passed: only in a class whose name ends with `ArchitectureTest`, `ArchitectureTests`, `ArchTest`, `ArchTests`, `ArchUnitTest`, `ArchUnitTests`, `ModularityTest`, `ModularityTests`, `ArchitectureIT` or `ModularityIT`, or in a class nested in one. The report does not otherwise show that a passing test checked architecture.
 
 ## What the report cannot show
 
@@ -46,7 +46,6 @@ Passes: the same test when no class in `billing` depends on `orders`.
 
 Remove the dependency the rule forbids, for example by publishing an application event instead of calling into the other module. If the design changed on purpose, change the rule.
 
-
 ## How to suppress it
 
 These findings come from a build report, not from the OpenAPI document, so `x-brekquater-ignore` does not apply. Turn the rule off for the whole application:
@@ -57,6 +56,8 @@ brekquater:
     rules:
       disabled: [BQ-ARC-001]
 ```
+
+Broken architecture tests are then reported nowhere, because [BQ-TST-003](BQ-TST-003.md) leaves them to this rule. Likewise, lowering this rule to `INFO` takes them out of the score.
 
 ## Based on
 

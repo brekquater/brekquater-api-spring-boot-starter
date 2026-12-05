@@ -3,8 +3,10 @@
 
 package com.brekquater.api.rules.evidence;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * How a test report shows that a test checks architecture. Only a broken rule is marked, by ArchUnit's message or
@@ -16,20 +18,27 @@ final class ArchitectureMarks {
     private static final List<String> SUITE_SUFFIXES = List.of(
             "ArchitectureTest", "ArchitectureTests", "ArchTest", "ArchTests", "ArchUnitTest", "ArchUnitTests",
             "ModularityTest", "ModularityTests", "ArchitectureIT", "ModularityIT");
-    private static final String ARCH_UNIT_MESSAGE = "Architecture Violation [Priority:";
+    // Surefire writes the assertion's message; Gradle puts the exception class in front of it.
+    private static final Pattern ARCH_UNIT_MESSAGE =
+            Pattern.compile("^(java\\.lang\\.AssertionError: )?Architecture Violation \\[Priority:");
+    private static final Pattern NESTED_CLASS = Pattern.compile("\\$");
+    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final String MODULITH_TYPE = "org.springframework.modulith.core.Violations";
     private static final String RULE_START = "Rule '";
     private static final String RULE_END = "' was violated (";
-    private static final int LONGEST_DESCRIPTION = 200;
+    private static final int LONGEST_DESCRIPTION = 500;
+    private static final String CUT = "...";
 
     private ArchitectureMarks() {}
 
+    // Tests of a @Nested class are reported as "Outer$Inner"; either name can say what they check.
     static boolean isArchitectureSuite(String suiteName) {
-        return SUITE_SUFFIXES.stream().anyMatch(suiteName::endsWith);
+        return Arrays.stream(NESTED_CLASS.split(suiteName))
+                .anyMatch(className -> SUITE_SUFFIXES.stream().anyMatch(className::endsWith));
     }
 
     static boolean isViolation(String failureType, String failureMessage) {
-        return failureType.equals(MODULITH_TYPE) || failureMessage.startsWith(ARCH_UNIT_MESSAGE);
+        return failureType.equals(MODULITH_TYPE) || ARCH_UNIT_MESSAGE.matcher(failureMessage).find();
     }
 
     // The violation count and details after the description change with the code, so they are left out.
@@ -39,7 +48,12 @@ final class ArchitectureMarks {
         if (start < 0 || end < start + RULE_START.length()) {
             return Optional.empty();
         }
-        String description = failureMessage.substring(start + RULE_START.length(), end);
-        return Optional.of(description.substring(0, Math.min(description.length(), LONGEST_DESCRIPTION)));
+        return Optional.of(onOneLine(failureMessage.substring(start + RULE_START.length(), end)));
+    }
+
+    // ArchUnit describes some rules, such as a layered architecture, over several lines.
+    private static String onOneLine(String description) {
+        String line = WHITESPACE.matcher(description).replaceAll(" ").strip();
+        return line.length() <= LONGEST_DESCRIPTION ? line : line.substring(0, LONGEST_DESCRIPTION) + CUT;
     }
 }

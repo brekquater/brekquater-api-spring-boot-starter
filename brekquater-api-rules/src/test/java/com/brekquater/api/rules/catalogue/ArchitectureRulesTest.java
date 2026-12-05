@@ -41,7 +41,7 @@ class ArchitectureRulesTest {
         assertThat(new ArchitectureTestsPass().evaluate(with(results)).findings())
                 .extracting(Finding::message)
                 .containsExactly(
-                        "Architecture test ArchitectureTest#billingStaysOut failed: billing stays out.",
+                        "Architecture test ArchitectureTest#billingStaysOut broke the rule \"billing stays out\".",
                         "Architecture test com.example.ModulesTest#modulesAreSound failed.");
     }
 
@@ -69,7 +69,11 @@ class ArchitectureRulesTest {
 
         assertThat(result.findings())
                 .singleElement()
-                .satisfies(finding -> assertThat(finding.evidence().location()).isEqualTo("surefire-reports"));
+                .satisfies(finding -> {
+                    assertThat(finding.evidence().location()).isEqualTo("surefire-reports");
+                    assertThat(finding.message())
+                            .isEqualTo("No architecture test passed or reported a broken rule.");
+                });
     }
 
     @Test

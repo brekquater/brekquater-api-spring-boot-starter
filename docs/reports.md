@@ -79,7 +79,7 @@ class ArchitectureTest {
 }
 ```
 
-A broken rule is recognised in a test of any name; a passing test only in such a class.
+A broken rule is recognised in a test of any name; a passing test only in such a class. The `testsFailed` metric of `TESTING` counts every failed test, including the broken rules that are listed under `ARCHITECTURE`.
 
 ## Vulnerabilities: OSV-Scanner (recommended)
 

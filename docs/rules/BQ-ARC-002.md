@@ -37,7 +37,6 @@ class ModularityTests {
 
 Add an ArchUnit (`com.tngtech.archunit:archunit-junit5`) or Spring Modulith test in a class with a recognised name. If you already have one under another name, rename the class.
 
-
 ## How to suppress it
 
 These findings come from a build report, not from the OpenAPI document, so `x-brekquater-ignore` does not apply. Turn the rule off for the whole application:
