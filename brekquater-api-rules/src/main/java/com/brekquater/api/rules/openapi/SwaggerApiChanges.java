@@ -85,7 +85,7 @@ public final class SwaggerApiChanges {
     private void compare(OperationSource old, OperationSource now) {
         JsonPointer operation = pointer(now);
         parameters(old, now, operation);
-        requestBody(old.operation().getRequestBody(), now.operation().getRequestBody(), operation);
+        requestBody(bodyOf(old, oldComponents), bodyOf(now, newComponents), operation);
         responses(old.operation(), now.operation(), operation);
         sunset(old.operation(), now.operation(), operation);
     }
@@ -141,6 +141,11 @@ public final class SwaggerApiChanges {
     private static String parameterKey(Parameter parameter) {
         String name = HEADER.equals(parameter.getIn()) ? parameter.getName().toLowerCase(Locale.ROOT) : parameter.getName();
         return parameter.getIn() + ":" + name;
+    }
+
+    private static RequestBody bodyOf(OperationSource source, Components components) {
+        RequestBody declared = source.operation().getRequestBody();
+        return declared == null ? null : components.resolve(declared);
     }
 
     private void requestBody(RequestBody old, RequestBody now, JsonPointer operation) {

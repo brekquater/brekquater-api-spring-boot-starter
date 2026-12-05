@@ -131,6 +131,7 @@ final class SwaggerOperation implements ApiOperation {
 
     private List<ApiMediaType> readRequestContent() {
         return Optional.ofNullable(operation.getRequestBody())
+                .map(components::resolve)
                 .map(body -> components.mediaTypes(body.getContent(), pointer().append(REQUEST_BODY).append(CONTENT)))
                 .orElse(List.of());
     }

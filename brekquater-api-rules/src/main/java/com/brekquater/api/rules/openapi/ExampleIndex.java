@@ -41,6 +41,7 @@ final class ExampleIndex {
         schemas.forEach(index::schemaValues);
         OperationIndex.sortedPaths(openApi)
                 .forEach((path, item) -> index.parameters(item.getParameters(), PATHS.append(path)));
+        SharedRequestBodies.usedIn(openApi).forEach((pointer, content) -> index.content(content, pointer));
         OperationIndex.sources(openApi).forEach(index::operation);
         return List.copyOf(index.examples);
     }

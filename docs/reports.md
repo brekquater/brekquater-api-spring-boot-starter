@@ -210,7 +210,7 @@ The file can be JSON or YAML, in OpenAPI 3.0 or 3.1, and must be saved as UTF-8.
 What is compared:
 
 - Operations are matched by method and path. When no path is the same, one that differs only in path variable names is used, so renaming `{id}` to `{orderId}`, or changing an operationId, is not a change. An operation that several current ones could have become is skipped rather than guessed.
-- Parameters, request bodies and the JSON bodies of success responses are compared, following shared schemas, nested objects, arrays and `allOf`. A change in a shared schema is reported on every operation that uses it, and the message says where the schema is. A `*/*` body, which springdoc writes by default, is compared as JSON.
+- Parameters, request bodies and the JSON bodies of success responses are compared, following shared request bodies and schemas, nested objects, arrays and `allOf`. A change in a shared schema is reported on every operation that uses it, and the message says where the schema is. A `*/*` body, which springdoc writes by default, is compared as JSON.
 - The server address springdoc generates for the running application is ignored.
 
 When a change is intended, release it, and refresh the baseline in the same release.

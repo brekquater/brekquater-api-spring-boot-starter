@@ -16,14 +16,15 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
- * Finds the schemas a client can send or receive: those written inline in a parameter or a body, and every named
- * schema they refer to, directly or through other named schemas.
+ * Finds the schemas a client can send or receive: those written inline in a parameter, a body or a shared request
+ * body, and every named schema they refer to, directly or through other named schemas.
  */
 final class ReachableSchemas {
 
     private static final String PATHS = "paths";
     private static final String RESPONSES = "responses";
     private static final String REQUEST_BODY = "requestBody";
+    private static final String REQUEST_BODIES = "requestBodies";
     private static final String PARAMETERS = "parameters";
     private static final String COMPONENTS = "components";
     private static final String SCHEMAS = "schemas";
@@ -79,7 +80,14 @@ final class ReachableSchemas {
     private static boolean isInRequest(ApiSchemaNode schema) {
         return isUnder(schema, PATH_MEMBER, PARAMETERS)
                 || isUnder(schema, OPERATION_MEMBER, PARAMETERS)
-                || isUnder(schema, OPERATION_MEMBER, REQUEST_BODY);
+                || isUnder(schema, OPERATION_MEMBER, REQUEST_BODY)
+                || isInSharedRequestBody(schema);
+    }
+
+    // Only the shared bodies that an operation uses are among the document's schemas.
+    private static boolean isInSharedRequestBody(ApiSchemaNode schema) {
+        List<String> tokens = schema.pointer().tokens();
+        return tokens.size() > 1 && tokens.get(0).equals(COMPONENTS) && tokens.get(1).equals(REQUEST_BODIES);
     }
 
     private static boolean isUnder(ApiSchemaNode schema, int position, String member) {
