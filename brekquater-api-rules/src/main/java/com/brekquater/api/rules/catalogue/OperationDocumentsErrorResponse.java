@@ -19,8 +19,8 @@ public final class OperationDocumentsErrorResponse extends OperationRule {
 
     private static final Explanation NO_ERROR_RESPONSE = new Explanation(
             "Operation documents no error response.",
-            "Add @ApiResponse(responseCode = \"400\", ...) to the controller method, or handle the error in a "
-                    + "@ControllerAdvice method annotated with @ResponseStatus.");
+            "Handle the error in a @ControllerAdvice method annotated with @ResponseStatus. If you add "
+                    + "@ApiResponse(responseCode = \"400\", ...) instead, keep the success status with @ResponseStatus.");
 
     @Override
     public String id() {

@@ -56,6 +56,8 @@ Order placeOrder(@RequestBody NewOrder order) { ... }
 
 springdoc documents `ResponseEntity.created(...)` as `200`, because the status is only set when the method runs. Add `@ApiResponse(responseCode = "201", ...)` to such a method.
 
+**On a released API this is a breaking change.** A client that tests for `200` stops working, and [BQ-EVO-006](BQ-EVO-006.md) reports the removed status as a major finding. Make the change with a new major version, or suppress this finding until then.
+
 ## How to suppress it
 
 For one operation, add `x-brekquater-ignore` with the value `["BQ-DES-003"]` to the operation (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation).

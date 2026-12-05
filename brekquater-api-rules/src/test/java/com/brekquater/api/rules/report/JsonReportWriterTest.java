@@ -111,8 +111,8 @@ class JsonReportWriterTest {
                       "category": "ERRORS",
                       "message": "Operation documents no error response.",
                       "evidence": {"source": "OPENAPI", "location": "/paths/~1orders/get"},
-                      "remediation": "Add @ApiResponse(responseCode = \\"400\\", ...) to the controller method, or \
-                handle the error in a @ControllerAdvice method annotated with @ResponseStatus.",
+                      "remediation": "Handle the error in a @ControllerAdvice method annotated with @ResponseStatus. If \
+                you add @ApiResponse(responseCode = \\"400\\", ...) instead, keep the success status with @ResponseStatus.",
                       "docUrl": "https://starter.brekquater.com/api/rules/BQ-ERR-001"
                     },
                     {

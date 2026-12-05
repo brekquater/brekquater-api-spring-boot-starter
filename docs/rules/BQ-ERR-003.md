@@ -48,11 +48,11 @@ OpenApiCustomizer documentsMissingCredentials() {
     return document -> document.getPaths().values().stream()
             .flatMap(path -> path.readOperations().stream())
             .forEach(operation -> operation.getResponses()
-                    .addApiResponse("401", new ApiResponse().description("No valid credential")));
+                    .computeIfAbsent("401", code -> new ApiResponse().description("No valid credential")));
 }
 ```
 
-If only some operations are secured, filter them.
+A `401` that an operation already documents is kept. If only some operations are secured, filter them.
 
 An `@ApiResponse` annotation works too, but with springdoc 3.2.1 it replaces the `200` that a method without `@ResponseStatus` gets by default. Add `@ResponseStatus(HttpStatus.OK)` to such a method.
 

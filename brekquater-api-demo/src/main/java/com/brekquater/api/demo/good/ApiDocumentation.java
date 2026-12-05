@@ -45,6 +45,6 @@ class ApiDocumentation {
         return document -> document.getPaths().values().stream()
                 .flatMap(path -> path.readOperations().stream())
                 .forEach(operation -> operation.getResponses()
-                        .addApiResponse(UNAUTHORIZED, new ApiResponse().description("No valid credential was sent")));
+                        .computeIfAbsent(UNAUTHORIZED, code -> new ApiResponse().description("No valid credential was sent")));
     }
 }

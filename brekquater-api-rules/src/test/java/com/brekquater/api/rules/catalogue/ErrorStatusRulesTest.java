@@ -180,6 +180,33 @@ class ErrorStatusRulesTest {
     }
 
     @Test
+    void doesNotCountASharedResponseWhoseBodyItCannotRead() {
+        RuleFixture result = RuleFixture.evaluate(new SuccessBodyHasNoErrorFields(), """
+                openapi: 3.1.0
+                info: {title: Orders API, version: "1.0"}
+                paths:
+                  /orders: {get: {responses: {'200': {$ref: '#/components/responses/Reply'}}}}
+                components:
+                  responses:
+                    Reply: {description: OK, content: {application/json: {schema: {properties: {error: {type: string}}}}}}
+                """);
+
+        assertThat(result.applicableTargets()).isZero();
+    }
+
+    @Test
+    void leavesABodyThatIsNotJsonAlone() {
+        RuleFixture result = RuleFixture.evaluate(new SuccessBodyHasNoErrorFields(), """
+                openapi: 3.1.0
+                info: {title: Orders API, version: "1.0"}
+                paths:
+                  /orders: {get: {responses: {'200': {description: OK, content: {text/xml: {schema: {properties: {success: {type: boolean}}}}}}}}}
+                """);
+
+        assertThat(result.applicableTargets()).isZero();
+    }
+
+    @Test
     void followsAReferenceToTheSchemaOfASuccessBody() {
         RuleFixture result = RuleFixture.evaluate(new SuccessBodyHasNoErrorFields(), """
                 openapi: 3.1.0
