@@ -51,9 +51,6 @@ out/
 .DS_Store
 Thumbs.db
 
-# Test tool caches
-.jqwik-database
-
 # Local Claude Code settings
 .claude/settings.local.json
 .claude/launch.json
