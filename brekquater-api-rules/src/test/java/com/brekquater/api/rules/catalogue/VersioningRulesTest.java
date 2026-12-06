@@ -35,6 +35,8 @@ class VersioningRulesTest {
             assertThat(version("1.4.0").failingLocations()).isEmpty();
             assertThat(version("0.2.0-SNAPSHOT").failingLocations()).isEmpty();
             assertThat(version("2.0.0-rc.1+build.5").failingLocations()).isEmpty();
+            assertThat(version("1.0.0-x-y-z.--").failingLocations()).isEmpty();
+            assertThat(version("1.0.0-0.3.7").failingLocations()).isEmpty();
             assertThat(version("2026-11-27").failingLocations()).isEmpty();
             assertThat(version("2026-11-27-preview").applicableTargets()).isEqualTo(1);
         }
@@ -44,6 +46,10 @@ class VersioningRulesTest {
             assertThat(version("1.0").failingLocations()).containsExactly("/info");
             assertThat(version("v2").failingLocations()).containsExactly("/info");
             assertThat(version("1.02.0").failingLocations()).containsExactly("/info");
+            assertThat(version("1.0.0-").failingLocations()).containsExactly("/info");
+            assertThat(version("1.0.0+").failingLocations()).containsExactly("/info");
+            assertThat(version("1.0.0-01").failingLocations()).containsExactly("/info");
+            assertThat(version("1.0.0-alpha..1").failingLocations()).containsExactly("/info");
             assertThat(version("latest").messages()).containsExactly("API version latest is neither MAJOR.MINOR.PATCH nor a date.");
         }
 

@@ -30,7 +30,7 @@ public final class EnumValuesShareCasing extends OpenApiRule<EnumValuesShareCasi
     private static final String UPPER_SNAKE = "UPPER_SNAKE_CASE";
     private static final List<String> TIE_ORDER =
             List.of(UPPER_SNAKE, "snake_case", "camelCase", "kebab-case", "PascalCase");
-    private static final Pattern UPPER_SNAKE_SHAPE = Pattern.compile("[A-Z][A-Z0-9]*(_[A-Z0-9]+)+");
+    private static final Pattern UPPER_SNAKE_CHARACTERS = Pattern.compile("[A-Z][A-Z0-9_]*");
     private static final Pattern ONE_WORD = Pattern.compile("[A-Z][A-Z0-9]*|[A-Z][a-z0-9]*");
     private static final String STRING = "string";
 
@@ -107,10 +107,18 @@ public final class EnumValuesShareCasing extends OpenApiRule<EnumValuesShareCasi
         if (ONE_WORD.matcher(value).matches()) {
             return Optional.empty();
         }
-        if (UPPER_SNAKE_SHAPE.matcher(value).matches()) {
+        if (isUpperSnake(value)) {
             return Optional.of(UPPER_SNAKE);
         }
         return CaseStyle.of(value).filter(style -> style != CaseStyle.MIXED).map(CaseStyle::label);
+    }
+
+    // Plain checks instead of one repeating group, so a long value cannot overflow the regex engine's stack.
+    private static boolean isUpperSnake(String value) {
+        return UPPER_SNAKE_CHARACTERS.matcher(value).matches()
+                && value.contains("_")
+                && !value.contains("__")
+                && !value.endsWith("_");
     }
 
     private static Explanation explain(List<String> values, String common) {

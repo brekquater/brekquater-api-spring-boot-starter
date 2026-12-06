@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  */
 public final class PathSegmentsAreKebabCase extends PathRule {
 
-    private static final Pattern KEBAB_CASE = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
+    private static final Pattern KEBAB_CHARACTERS = Pattern.compile("[a-z0-9-]+");
 
     @Override
     public String id() {
@@ -25,9 +25,17 @@ public final class PathSegmentsAreKebabCase extends PathRule {
     @Override
     protected Optional<Explanation> check(ApiPath path) {
         List<String> offending = path.literalSegments().stream()
-                .filter(segment -> !KEBAB_CASE.matcher(segment).matches())
+                .filter(segment -> !isKebabCase(segment))
                 .toList();
         return offending.isEmpty() ? Optional.empty() : Optional.of(notKebabCase(offending));
+    }
+
+    // Plain checks instead of one repeating group, so a long segment cannot overflow the regex engine's stack.
+    private static boolean isKebabCase(String segment) {
+        return KEBAB_CHARACTERS.matcher(segment).matches()
+                && !segment.startsWith("-")
+                && !segment.endsWith("-")
+                && !segment.contains("--");
     }
 
     private static Explanation notKebabCase(List<String> segments) {

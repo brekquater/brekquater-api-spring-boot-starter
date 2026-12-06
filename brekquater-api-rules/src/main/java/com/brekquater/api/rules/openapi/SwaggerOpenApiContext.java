@@ -34,8 +34,8 @@ import java.util.stream.Stream;
 public final class SwaggerOpenApiContext implements OpenApiContext {
 
     private static final String NOT_STATED = "";
-    private static final JsonPointer INFO = JsonPointer.root().append("info");
-    private static final JsonPointer PATHS = JsonPointer.root().append("paths");
+    private static final JsonPointer INFO_ROOT = JsonPointer.root().append("info");
+    private static final JsonPointer PATHS_ROOT = JsonPointer.root().append("paths");
     private static final JsonPointer SECURITY = JsonPointer.root().append("security");
 
     private final List<ApiOperation> operations;
@@ -57,7 +57,7 @@ public final class SwaggerOpenApiContext implements OpenApiContext {
         List<SchemaIndex.Visit> visits = SchemaIndex.of(openApi);
         this.operations = OperationIndex.of(openApi, written.schemasWithLostExample(visits));
         this.paths = OperationIndex.sortedPaths(openApi).keySet().stream()
-                .map(path -> new ApiPath(path, PATHS.append(path)))
+                .map(path -> new ApiPath(path, PATHS_ROOT.append(path)))
                 .toList();
         this.info = infoOf(openApi);
         this.rootSecurity = SecurityRequirements.of(
@@ -134,7 +134,7 @@ public final class SwaggerOpenApiContext implements OpenApiContext {
     private static ApiInfo infoOf(OpenAPI openApi) {
         Optional<Info> info = Optional.ofNullable(openApi.getInfo());
         return new ApiInfo(
-                INFO,
+                INFO_ROOT,
                 info.map(Info::getTitle),
                 info.map(Info::getVersion),
                 info.map(Info::getDescription),

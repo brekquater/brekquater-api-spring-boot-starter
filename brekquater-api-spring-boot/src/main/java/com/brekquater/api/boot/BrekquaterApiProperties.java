@@ -47,7 +47,7 @@ record BrekquaterApiProperties(
         private static final String PROPERTY = "brekquater.api.panel.base-path";
 
         Panel {
-            if (!basePath.matches("(/[A-Za-z0-9._~-]+)+")) {
+            if (!SafePanelPath.accepts(basePath)) {
                 throw new InvalidBrekquaterConfigurationException(
                         PROPERTY,
                         basePath,

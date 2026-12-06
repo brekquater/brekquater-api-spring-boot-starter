@@ -10,6 +10,7 @@ import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
 import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -22,11 +23,10 @@ import java.util.regex.Pattern;
 public final class InfoVersionIsSemantic extends OpenApiRule<ApiInfo> {
 
     private static final String PLACEHOLDER = "v0";
-    // The regular expression semver.org recommends, without the named groups.
-    private static final Pattern SEMANTIC = Pattern.compile(
-            "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)"
-                    + "(-((0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(\\.(0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?"
-                    + "(\\+([0-9a-zA-Z-]+(\\.[0-9a-zA-Z-]+)*))?");
+    // The grammar of semver.org, one part at a time: a regex with repeating groups can overflow its stack.
+    private static final Pattern CORE = Pattern.compile("(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)");
+    private static final Pattern PRERELEASE_IDENTIFIER = Pattern.compile("0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*");
+    private static final Pattern BUILD_IDENTIFIER = Pattern.compile("[0-9a-zA-Z-]+");
     private static final Pattern DATED = Pattern.compile("\\d{4}-\\d{2}-\\d{2}(-preview)?");
 
     @Override
@@ -60,12 +60,27 @@ public final class InfoVersionIsSemantic extends OpenApiRule<ApiInfo> {
     @Override
     protected Optional<Explanation> check(ApiInfo target, OpenApiContext document) {
         String version = target.version().orElseThrow().strip();
-        if (SEMANTIC.matcher(version).matches() || DATED.matcher(version).matches()) {
+        if (isSemantic(version) || DATED.matcher(version).matches()) {
             return Optional.empty();
         }
         return Optional.of(new Explanation(
                 "API version " + version + " is neither MAJOR.MINOR.PATCH nor a date.",
                 "Write all three numbers, for example new Info().version(\"1.4.0\"), or feed it from the build with "
                         + "BuildProperties.getVersion()."));
+    }
+
+    private static boolean isSemantic(String version) {
+        int buildStart = version.indexOf('+');
+        String withoutBuild = buildStart < 0 ? version : version.substring(0, buildStart);
+        int preReleaseStart = withoutBuild.indexOf('-');
+        String core = preReleaseStart < 0 ? withoutBuild : withoutBuild.substring(0, preReleaseStart);
+        return CORE.matcher(core).matches()
+                && (preReleaseStart < 0
+                        || allMatch(withoutBuild.substring(preReleaseStart + 1), PRERELEASE_IDENTIFIER))
+                && (buildStart < 0 || allMatch(version.substring(buildStart + 1), BUILD_IDENTIFIER));
+    }
+
+    private static boolean allMatch(String dotted, Pattern identifier) {
+        return Arrays.stream(dotted.split("\\.", -1)).allMatch(part -> identifier.matcher(part).matches());
     }
 }

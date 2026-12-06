@@ -71,6 +71,8 @@
     <sonar.organization>brekquater</sonar.organization>
     <sonar.projectKey>brekquater_brekquater-api-spring-boot-starter</sonar.projectKey>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+    <!-- The CI scripts are not library code, and Sonar would count their lines as uncovered. -->
+    <sonar.coverage.exclusions>.github/**</sonar.coverage.exclusions>
 
     <!-- Every version below was checked on Maven Central before it was pinned. -->
     <spring-boot.version>4.2.0</spring-boot.version>

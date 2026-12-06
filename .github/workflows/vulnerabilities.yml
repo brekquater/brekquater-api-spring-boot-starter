@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Brekquater
+
+name: Vulnerabilities
+
+# Two checks with two jobs. A pull request is checked for the vulnerable dependencies it would add. The whole
+# repository (the Maven modules and the docs site) is scanned against OSV.dev every week and on every push to master,
+# and the findings go to Security, Code scanning. The library itself never calls a vulnerability database.
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    name: New dependencies have no known vulnerability
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  osv-scan:
+    name: Scan against OSV.dev
+    if: github.event_name != 'pull_request'
+    permissions:
+      actions: read
+      contents: read
+      # Needed to upload the results to the code-scanning dashboard.
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      # The report is the point: a finding opens an alert in Security, it does not turn master red.
+      fail-on-vuln: false

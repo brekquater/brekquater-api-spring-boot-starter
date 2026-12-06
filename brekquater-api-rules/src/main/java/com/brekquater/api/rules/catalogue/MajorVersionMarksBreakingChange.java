@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  */
 public final class MajorVersionMarksBreakingChange implements Rule {
 
-    private static final Pattern MAJOR = Pattern.compile("v?(\\d+).*", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MAJOR = Pattern.compile("v?(\\d+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern DATED = Pattern.compile("\\d{4}-\\d{2}-\\d{2}(-preview)?");
     private static final String INFO_VERSION = "/info/version";
 
@@ -95,6 +95,6 @@ public final class MajorVersionMarksBreakingChange implements Rule {
 
     private static OptionalInt major(String version) {
         Matcher matcher = MAJOR.matcher(version);
-        return matcher.matches() ? OptionalInt.of(Integer.parseInt(matcher.group(1))) : OptionalInt.empty();
+        return matcher.lookingAt() ? OptionalInt.of(Integer.parseInt(matcher.group(1))) : OptionalInt.empty();
     }
 }

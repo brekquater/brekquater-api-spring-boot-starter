@@ -22,9 +22,9 @@ import java.util.Set;
  */
 final class Components {
 
-    private static final String PARAMETERS = "#/components/parameters/";
-    private static final String RESPONSES = "#/components/responses/";
-    private static final String REQUEST_BODIES = "#/components/requestBodies/";
+    private static final String PARAMETER_REFERENCE_PREFIX = "#/components/parameters/";
+    private static final String RESPONSE_REFERENCE_PREFIX = "#/components/responses/";
+    private static final String REQUEST_BODY_REFERENCE_PREFIX = "#/components/requestBodies/";
 
     private final Map<String, Parameter> parameters;
     private final Map<String, ApiResponse> responses;
@@ -53,11 +53,11 @@ final class Components {
     }
 
     Parameter resolve(Parameter parameter) {
-        return named(parameter.get$ref(), PARAMETERS, parameters).orElse(parameter);
+        return named(parameter.get$ref(), PARAMETER_REFERENCE_PREFIX, parameters).orElse(parameter);
     }
 
     ApiResponse resolve(ApiResponse response) {
-        return named(response.get$ref(), RESPONSES, responses).orElse(response);
+        return named(response.get$ref(), RESPONSE_REFERENCE_PREFIX, responses).orElse(response);
     }
 
     RequestBody resolve(RequestBody body) {
@@ -81,15 +81,15 @@ final class Components {
 
     /** Returns the name of the shared request body that {@code body} refers to, when the document defines it. */
     Optional<String> sharedName(RequestBody body) {
-        return definedName(body.get$ref(), REQUEST_BODIES, requestBodies);
+        return definedName(body.get$ref(), REQUEST_BODY_REFERENCE_PREFIX, requestBodies);
     }
 
     Optional<String> sharedName(ApiResponse response) {
-        return definedName(response.get$ref(), RESPONSES, responses);
+        return definedName(response.get$ref(), RESPONSE_REFERENCE_PREFIX, responses);
     }
 
     Optional<String> sharedName(Parameter parameter) {
-        return definedName(parameter.get$ref(), PARAMETERS, parameters);
+        return definedName(parameter.get$ref(), PARAMETER_REFERENCE_PREFIX, parameters);
     }
 
     private static Optional<String> definedName(String reference, String prefix, Map<String, ?> definitions) {

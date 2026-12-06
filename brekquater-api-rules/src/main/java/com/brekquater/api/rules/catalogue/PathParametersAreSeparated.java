@@ -17,7 +17,6 @@ import java.util.stream.IntStream;
 public final class PathParametersAreSeparated extends PathRule {
 
     private static final Pattern WHOLE_TEMPLATE = Pattern.compile("\\{[^{}]+}");
-    private static final Pattern TWO_TEMPLATES = Pattern.compile(".*\\{.*\\{.*");
 
     private static final Explanation ADJACENT = new Explanation(
             "The path has path parameters with no resource name between them.",
@@ -32,13 +31,17 @@ public final class PathParametersAreSeparated extends PathRule {
     @Override
     protected Optional<Explanation> check(ApiPath path) {
         List<String> segments = List.of(path.path().split("/"));
-        boolean sharedSegment = segments.stream().anyMatch(segment -> TWO_TEMPLATES.matcher(segment).matches());
+        boolean sharedSegment = segments.stream().anyMatch(PathParametersAreSeparated::hasTwoTemplates);
         return sharedSegment || hasAdjacentTemplates(segments) ? Optional.of(ADJACENT) : Optional.empty();
     }
 
     private static boolean hasAdjacentTemplates(List<String> segments) {
         return IntStream.range(1, segments.size())
                 .anyMatch(index -> isTemplate(segments.get(index)) && isTemplate(segments.get(index - 1)));
+    }
+
+    private static boolean hasTwoTemplates(String segment) {
+        return segment.indexOf('{') != segment.lastIndexOf('{');
     }
 
     private static boolean isTemplate(String segment) {

@@ -387,7 +387,7 @@
 
   function age(timestamp) {
     var minutes = Math.floor((Date.now() - Date.parse(timestamp)) / 60000);
-    if (isNaN(minutes) || minutes < 1) {
+    if (Number.isNaN(minutes) || minutes < 1) {
       return "just now";
     }
     if (minutes < 60) {
@@ -541,7 +541,7 @@
     applyTheme(savedTheme());
     var model = { selected: "" };
     var refresh = function () {
-      Promise.all([fetchJson("/assessment"), fetchJson("/openapi")]).then(function (results) {
+      void Promise.all([fetchJson("/assessment"), fetchJson("/openapi")]).then(function (results) {
         model.assessment = results[0];
         model.operations = operationsOf(results[1]);
         renderDashboard(root, model, refresh);
@@ -809,7 +809,7 @@
         wrapper.appendChild(panel(latest, expanded || ASIDE.matches, refresh));
       };
       var refresh = function () {
-        fetchJson("/assessment").then(function (latest) { render(latest, true); });
+        void fetchJson("/assessment").then(function (latest) { render(latest, true); });
       };
       ASIDE.addEventListener("change", function (change) {
         if (change.matches && wrapper.firstChild) {
@@ -849,6 +849,6 @@
   if (standaloneRoot) {
     dashboard(standaloneRoot);
   } else {
-    fetchJson("/assessment").then(injectIntoSwaggerUi);
+    void fetchJson("/assessment").then(injectIntoSwaggerUi);
   }
 })();
