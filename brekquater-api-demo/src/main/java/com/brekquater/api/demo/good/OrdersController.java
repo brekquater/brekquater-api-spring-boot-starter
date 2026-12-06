@@ -47,11 +47,16 @@ class OrdersController {
 
     @Operation(summary = "List orders, one page at a time")
     @GetMapping
-    List<Order> listOrders(
+    OrderPage listOrders(
             @Parameter(description = "Page to return, counted from 0") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Orders per page") @RequestParam(defaultValue = "20") int size) {
-        return ORDERS.values().stream().sorted((a, b) -> a.id().compareTo(b.id())).skip((long) page * size).limit(size).toList();
+        return new OrderPage(
+                ORDERS.values().stream().sorted((a, b) -> a.id().compareTo(b.id())).skip((long) page * size).limit(size).toList());
     }
+
+    /** One page of orders; an object, so that a total or a link can be added later without breaking clients. */
+    @Schema(example = "{\"items\": []}")
+    record OrderPage(List<Order> items) {}
 
     @Operation(summary = "Find one order by its number")
     @GetMapping("/{id}")

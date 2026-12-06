@@ -9,6 +9,12 @@
     },
     "version": "1.0.0"
   },
+  "servers": [
+    {
+      "url": "http://localhost:62060",
+      "description": "Generated server url"
+    }
+  ],
   "security": [
     {
       "bearer": []
@@ -18,7 +24,7 @@
     "/orders": {
       "get": {
         "tags": [
-          "orders-controller"
+          "Orders"
         ],
         "summary": "List orders, one page at a time",
         "operationId": "listOrders",
@@ -26,6 +32,7 @@
           {
             "name": "page",
             "in": "query",
+            "description": "Page to return, counted from 0",
             "required": false,
             "schema": {
               "type": "integer",
@@ -36,6 +43,7 @@
           {
             "name": "size",
             "in": "query",
+            "description": "Orders per page",
             "required": false,
             "schema": {
               "type": "integer",
@@ -51,6 +59,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Order 1009 does not exist."
                 }
               }
             }
@@ -61,6 +74,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The quantity must be positive."
                 }
               }
             }
@@ -70,10 +88,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Order"
-                  }
+                  "$ref": "#/components/schemas/OrderPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential was sent"
+          },
+          "429": {
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
                 }
               }
             }
@@ -82,7 +111,7 @@
       },
       "post": {
         "tags": [
-          "orders-controller"
+          "Orders"
         ],
         "summary": "Place an order",
         "operationId": "placeOrder",
@@ -103,6 +132,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Order 1009 does not exist."
                 }
               }
             }
@@ -113,6 +147,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The quantity must be positive."
                 }
               }
             }
@@ -126,6 +165,20 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "No valid credential was sent"
+          },
+          "429": {
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
           }
         }
       }
@@ -133,7 +186,7 @@
     "/orders/{id}": {
       "get": {
         "tags": [
-          "orders-controller"
+          "Orders"
         ],
         "summary": "Find one order by its number",
         "operationId": "findOrder",
@@ -141,9 +194,12 @@
           {
             "name": "id",
             "in": "path",
+            "description": "Order number",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 20,
+              "minLength": 0
             }
           }
         ],
@@ -154,6 +210,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Order 1009 does not exist."
                 }
               }
             }
@@ -164,6 +225,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The quantity must be positive."
                 }
               }
             }
@@ -177,12 +243,26 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "No valid credential was sent"
+          },
+          "429": {
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
           }
         }
       },
       "delete": {
         "tags": [
-          "orders-controller"
+          "Orders"
         ],
         "summary": "Cancel an order",
         "operationId": "cancelOrder",
@@ -190,9 +270,12 @@
           {
             "name": "id",
             "in": "path",
+            "description": "Order number",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 20,
+              "minLength": 0
             }
           }
         ],
@@ -203,6 +286,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Order 1009 does not exist."
                 }
               }
             }
@@ -213,18 +301,37 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The quantity must be positive."
                 }
               }
             }
           },
           "204": {
             "description": "No Content"
+          },
+          "401": {
+            "description": "No valid credential was sent"
+          },
+          "429": {
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
           }
         }
       },
       "patch": {
         "tags": [
-          "orders-controller"
+          "Orders"
         ],
         "summary": "Change the status of an order",
         "operationId": "changeOrder",
@@ -232,9 +339,12 @@
           {
             "name": "id",
             "in": "path",
+            "description": "Order number",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 20,
+              "minLength": 0
             }
           }
         ],
@@ -255,6 +365,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Not Found",
+                  "status": 404,
+                  "detail": "Order 1009 does not exist."
                 }
               }
             }
@@ -265,6 +380,11 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "example": {
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "The quantity must be positive."
                 }
               }
             }
@@ -275,6 +395,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Order"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid credential was sent"
+          },
+          "429": {
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
                 }
               }
             }
@@ -316,11 +450,25 @@
         "type": "object",
         "properties": {
           "product": {
-            "type": "string"
+            "type": "string",
+            "example": "coffee-beans",
+            "maxLength": 100,
+            "minLength": 0
           },
           "quantity": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "example": 2
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 0
+            },
+            "maxItems": 5,
+            "minItems": 0
           }
         }
       },
@@ -328,10 +476,12 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "example": "1001"
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "example": "SHIPPED"
           }
         }
       },
@@ -339,7 +489,21 @@
         "type": "object",
         "properties": {
           "status": {
-            "type": "string"
+            "type": "string",
+            "example": "CANCELLED",
+            "maxLength": 20,
+            "minLength": 0
+          }
+        }
+      },
+      "OrderPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            }
           }
         }
       }
