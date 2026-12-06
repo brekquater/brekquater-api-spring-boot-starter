@@ -29,7 +29,8 @@ describe('RuleCatalogue', () => {
     expect(html).toContain('aria-label="Rules"');
     expect(html).toContain('BQ-SEC-001');
     expect(html).toContain('BQ-DOC-001');
-    expect(html).toContain('aria-pressed="true"');
+    expect(html).toMatch(/aria-pressed="true">All</);
+    expect(html).not.toMatch(/aria-pressed="true">Security</);
   });
 
   it('offers a button only for each category that has rules', () => {

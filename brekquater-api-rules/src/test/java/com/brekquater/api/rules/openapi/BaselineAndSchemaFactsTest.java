@@ -10,6 +10,8 @@ import com.brekquater.api.rules.evidence.UnreadableReportException;
 import io.swagger.v3.oas.models.media.Schema;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class BaselineAndSchemaFactsTest {
@@ -70,7 +72,8 @@ class BaselineAndSchemaFactsTest {
     @Test
     void readsAnEmptyInputAsNotValid() {
         assertThatThrownBy(() -> BaselineDocumentReader.read(stream(new byte[0])))
-                .isInstanceOf(UnreadableReportException.class);
+                .isInstanceOf(UnreadableReportException.class)
+                .hasMessage("It is not valid JSON.");
     }
 
     @Test
@@ -78,7 +81,7 @@ class BaselineAndSchemaFactsTest {
         Schema<?> object = new Schema<>();
         object.setType("object");
         Schema<?> composed = new Schema<>();
-        composed.setAllOf(java.util.List.of(object));
+        composed.setAllOf(List.of(object));
 
         assertThat(SchemaFacts.types(object)).containsExactly("object");
         assertThat(SchemaFacts.of(composed).hasComposition()).isTrue();
@@ -87,7 +90,7 @@ class BaselineAndSchemaFactsTest {
     @Test
     void readsTypesGivenInTheOpenApi31Form() {
         Schema<?> schema = new Schema<>();
-        schema.setTypes(java.util.Set.of("string", "null"));
+        schema.setTypes(Set.of("string", "null"));
 
         assertThat(SchemaFacts.types(schema)).containsExactlyInAnyOrder("string", "null");
     }

@@ -41,6 +41,7 @@ jobs:
           cache-dependency-path: website/package-lock.json
       - run: npm ci
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
       # Every finding links to /api/rules/<RULE-ID>, and released jars keep those links forever.
       - name: Check that every rule page exists at its address

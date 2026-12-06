@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.brekquater.api.rules.RuleRegistry;
+import com.brekquater.api.rules.Severity;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -48,7 +49,7 @@ class PropertyValidationTest {
     void appliesRuleSettingsAndRemovesDisabledRules() {
         RuleRegistry discovered = RuleRegistry.fromServiceLoader();
         RuleRegistry selected = RuleSelection.of(discovered,
-                new BrekquaterApiProperties.Rules(Set.of("BQ-DOC-001"), Map.of("BQ-SEC-001", com.brekquater.api.rules.Severity.BLOCKER)));
+                new BrekquaterApiProperties.Rules(Set.of("BQ-DOC-001"), Map.of("BQ-SEC-001", Severity.BLOCKER)));
 
         assertThat(selected.ids()).doesNotContain("BQ-DOC-001").contains("BQ-SEC-001");
     }
@@ -64,7 +65,7 @@ class PropertyValidationTest {
     @Test
     void refusesASeverityOverrideForARuleThatDoesNotExist() {
         assertThatThrownBy(() -> RuleSelection.of(RuleRegistry.fromServiceLoader(),
-                new BrekquaterApiProperties.Rules(Set.of(), Map.of("BQ-TYPO-001", com.brekquater.api.rules.Severity.MINOR))))
+                new BrekquaterApiProperties.Rules(Set.of(), Map.of("BQ-TYPO-001", Severity.MINOR))))
                 .isInstanceOf(InvalidBrekquaterConfigurationException.class)
                 .hasMessageContaining("brekquater.api.rules.severity-overrides");
     }
@@ -72,7 +73,7 @@ class PropertyValidationTest {
     @Test
     void refusesBlockerForANonSecurityRule() {
         assertThatThrownBy(() -> RuleSelection.of(RuleRegistry.fromServiceLoader(),
-                new BrekquaterApiProperties.Rules(Set.of(), Map.of("BQ-DOC-001", com.brekquater.api.rules.Severity.BLOCKER))))
+                new BrekquaterApiProperties.Rules(Set.of(), Map.of("BQ-DOC-001", Severity.BLOCKER))))
                 .isInstanceOf(InvalidBrekquaterConfigurationException.class)
                 .hasMessageContaining("BLOCKER is reserved for security rules");
     }

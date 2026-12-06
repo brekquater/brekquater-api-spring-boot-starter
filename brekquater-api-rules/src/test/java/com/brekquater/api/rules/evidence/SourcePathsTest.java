@@ -4,10 +4,12 @@
 package com.brekquater.api.rules.evidence;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -81,16 +83,18 @@ class SourcePathsTest {
         assertThat(paths.relative(json("{\"uri\": \"bad%zz.java\"}"), json("{}"))).isEqualTo("bad%zz.java");
     }
 
+    // Only Unix has a root that is a bare slash; on Windows the root is a drive, which the other tests cover.
     @Test
+    @DisabledOnOs(OS.WINDOWS)
     void treatsTheRootOfTheFileSystemAsEverythingBelowIt() {
-        // Only Unix has a root that is a bare slash; on Windows the root is a drive, which the other tests cover.
-        assumeTrue(!System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).startsWith("windows"));
         SourcePaths root = SourcePaths.under(Path.of("/").toAbsolutePath().getRoot());
 
         assertThat(root.relative(json("{\"uri\": \"file:///a/b/C.java\"}"), json("{}"))).isEqualTo("a/b/C.java");
     }
 
+    // A drive letter is only part of a path on Windows; elsewhere "C:/project" is a relative path.
     @Test
+    @EnabledOnOs(OS.WINDOWS)
     void matchesDriveLettersWhateverTheirCase() {
         SourcePaths paths = SourcePaths.under(Path.of("C:/project"));
 

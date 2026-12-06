@@ -6,15 +6,13 @@ package com.brekquater.api.boot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.concurrent.atomic.AtomicInteger;
-import org.junit.jupiter.api.io.TempDir;
-import org.springframework.core.io.FileSystemResource;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.core.properties.SwaggerUiConfigProperties;
 import org.springdoc.core.properties.SwaggerUiOAuthProperties;
@@ -22,6 +20,7 @@ import org.springdoc.core.providers.ObjectMapperProvider;
 import org.springdoc.core.providers.SpringWebProvider;
 import org.springdoc.webmvc.ui.SwaggerWelcomeWebMvc;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.mock.web.MockHttpServletRequest;
 
@@ -31,8 +30,6 @@ class PanelInjectingIndexTransformerTest {
 
     @TempDir
     Path folder;
-
-    private static final AtomicInteger COUNTER = new AtomicInteger();
 
     private final SwaggerUiConfigProperties config = new SwaggerUiConfigProperties();
     private final SpringDocConfigProperties springDoc = new SpringDocConfigProperties();
@@ -75,8 +72,7 @@ class PanelInjectingIndexTransformerTest {
     }
 
     private Resource initializerNamed(String name) throws IOException {
-        Path file = Files.createDirectories(folder.resolve(name + "-" + COUNTER.incrementAndGet()))
-                .resolve(name);
+        Path file = folder.resolve(name);
         Files.writeString(file, INITIALIZER_SOURCE, StandardCharsets.UTF_8);
         return new FileSystemResource(file);
     }
@@ -106,7 +102,8 @@ class PanelInjectingIndexTransformerTest {
                 return Set.of();
             }
         });
-        SwaggerWelcomeWebMvc welcome = new SwaggerWelcomeWebMvc(config, springDoc, beans.getBeanProvider(SpringWebProvider.class));
+        SwaggerWelcomeWebMvc welcome =
+                new SwaggerWelcomeWebMvc(config, springDoc, beans.getBeanProvider(SpringWebProvider.class));
         return new PanelInjectingIndexTransformer(
                 new PanelInjectingIndexTransformer.SwaggerUiCollaborators(
                         config, new SwaggerUiOAuthProperties(), welcome, mappers),
