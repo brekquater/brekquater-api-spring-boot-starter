@@ -1,7 +1,17 @@
 # Brekquater API Spring Boot Starter
 
 [![CI](https://github.com/brekquater/brekquater-api-spring-boot-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/brekquater/brekquater-api-spring-boot-starter/actions/workflows/ci.yml)
-[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=coverage)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Duplicated lines (%)](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Lines of code](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Reliability rating](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Security rating](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Maintainability issues](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=software_quality_maintainability_issues)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Reliability issues](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=software_quality_reliability_issues)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Security issues](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=software_quality_security_issues)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![Technical debt](https://sonarcloud.io/api/project_badges/measure?project=brekquater_brekquater-api-spring-boot-starter&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
+[![SonarQube Cloud](https://sonarcloud.io/images/project_badges/sonarcloud-light.svg)](https://sonarcloud.io/summary/new_code?id=brekquater_brekquater-api-spring-boot-starter)
 [![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
 
 Add one dependency, run your app, open Swagger UI, and see what can be improved in your API design, plus a maturity score.
