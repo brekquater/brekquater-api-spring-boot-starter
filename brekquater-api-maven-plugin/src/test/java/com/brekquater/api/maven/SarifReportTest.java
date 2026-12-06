@@ -123,4 +123,44 @@ class SarifReportTest {
                 .extracting(Rule::id)
                 .allSatisfy(id -> assertThat(RulePage.of(id)).isPresent());
     }
+
+    private static Finding findingOf(String ruleId, Severity severity) {
+        return new Finding(ruleId, severity, Category.SECURITY, "Wrong.",
+                new Evidence(RuleInput.OPENAPI, "/paths"), "Fix it.", "https://x");
+    }
+
+    private JsonNode writtenRules(Finding... findings) throws IOException {
+        Path file = repository.resolve("target").resolve("many.sarif");
+        new SarifReport(SarifPlaces.of(document, pom, warning -> {}), any -> "abc", any -> false)
+                .write(List.of(findings), "1.0", file);
+        return JsonMapper.shared().readTree(Files.readString(file)).path("runs").path(0);
+    }
+
+    @Test
+    void describesARuleThatHasNoPageFromItsCategory() throws IOException {
+        JsonNode rule = writtenRules(findingOf("BQ-XYZ-999", Severity.MAJOR))
+                .path("tool").path("driver").path("rules").path(0);
+
+        assertThat(rule.path("shortDescription").path("text").asString()).isEqualTo("BQ-XYZ-999: security rule");
+        assertThat(rule.path("fullDescription").path("text").asString()).isEqualTo("BQ-XYZ-999: security rule.");
+    }
+
+    @Test
+    void listsARuleOnceHoweverManyFindingsItHas() throws IOException {
+        JsonNode run = writtenRules(findingOf("BQ-DOC-001", Severity.MAJOR), findingOf("BQ-DOC-001", Severity.MAJOR));
+
+        assertThat(run.path("results")).hasSize(2);
+        assertThat(run.path("tool").path("driver").path("rules")).hasSize(1);
+    }
+
+    @Test
+    void scoresEverySeverityOfASecurityRule() throws IOException {
+        JsonNode rules = writtenRules(
+                findingOf("BQ-SEC-001", Severity.BLOCKER),
+                findingOf("BQ-SEC-002", Severity.MINOR),
+                findingOf("BQ-SEC-003", Severity.INFO)).path("tool").path("driver").path("rules");
+
+        assertThat(rules).extracting(rule -> rule.path("properties").path("security-severity").asString())
+                .containsExactly("9.5", "5.0", "2.0");
+    }
 }
