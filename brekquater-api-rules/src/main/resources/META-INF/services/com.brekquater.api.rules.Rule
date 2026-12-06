@@ -90,3 +90,11 @@ com.brekquater.api.rules.catalogue.ProjectHasArchitectureTest
 com.brekquater.api.rules.catalogue.EveryOperationIsVersioned
 com.brekquater.api.rules.catalogue.InfoVersionMatchesPathVersion
 com.brekquater.api.rules.catalogue.VersionDidNotGoBackwards
+com.brekquater.api.rules.catalogue.PathParametersMatchTemplate
+com.brekquater.api.rules.catalogue.OperationDocumentsSuccessResponse
+com.brekquater.api.rules.catalogue.SuccessStatusFitsMethod
+com.brekquater.api.rules.catalogue.NoMethodTunnelling
+com.brekquater.api.rules.catalogue.PathHasNoFormatExtension
+com.brekquater.api.rules.catalogue.PathParametersAreSeparated
+com.brekquater.api.rules.catalogue.ResponseCodeIsRegistered
+com.brekquater.api.rules.catalogue.TooManyRequestsHasRetryHint

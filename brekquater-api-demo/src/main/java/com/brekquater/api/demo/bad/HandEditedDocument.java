@@ -29,6 +29,9 @@ class HandEditedDocument implements OpenApiCustomizer {
         Operation orderItem = openApi.getPaths().get("/orderItems/{id}").getGet();
         Operation search = openApi.getPaths().get("/orders/search").getGet();
 
+        // BQ-API-007: springdoc adds a 200 to every operation, so the only way to document errors alone is to
+        // take it out.
+        openApi.getPaths().get("/stores/closed").getGet().getResponses().remove("200");
         // BQ-API-001: an operation without an operationId.
         orderItem.setOperationId(null);
         // BQ-DOC-011: a version that is neither MAJOR.MINOR.PATCH nor a date. BQ-EVO-010: and lower than the

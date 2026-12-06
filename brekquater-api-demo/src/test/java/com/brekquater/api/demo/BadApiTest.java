@@ -32,6 +32,10 @@ class BadApiTest {
     // The sample API has two major versions in its paths, and BQ-DOC-014 is checked only when they all agree.
     private static final String UNREACHABLE_WITH_SEVERAL_PATH_VERSIONS = "BQ-DOC-014";
 
+    // BQ-SEC-009 reports an API that documents no 429, and BQ-ERR-007 one that documents a 429 without a retry hint,
+    // so one document cannot break both. The sample breaks BQ-SEC-009; the rule's own tests cover BQ-ERR-007.
+    private static final String UNREACHABLE_WITH_ANOTHER_BROKEN_RULE = "BQ-ERR-007";
+
     @Test
     void breaksEveryRuleThatASpringdocApplicationCanBreak() {
         JsonNode findings = new DemoHttpClient(port).assessment().get("findings");
@@ -44,6 +48,7 @@ class BadApiTest {
                 .filter(ruleId -> !ruleId.equals(UNREACHABLE_WITH_SPRINGDOC))
                 .filter(ruleId -> !ruleId.equals(UNREACHABLE_WITH_A_BROKEN_ARCHITECTURE_TEST))
                 .filter(ruleId -> !ruleId.equals(UNREACHABLE_WITH_SEVERAL_PATH_VERSIONS))
+                .filter(ruleId -> !ruleId.equals(UNREACHABLE_WITH_ANOTHER_BROKEN_RULE))
                 .toList();
         assertThat(brokenRules).containsExactlyInAnyOrderElementsOf(breakableRules);
     }

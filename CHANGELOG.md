@@ -10,6 +10,9 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - For rule authors: `FailedTest.architectureViolation()` and `brokenRule()`, and `TestResults.architectureTests()`. The old constructors remain; record patterns on the two records must change.
 - 3 versioning rules: every operation follows the versioning when some paths have a version segment (`BQ-DES-018`, listed only), `info.version` has the major version of the paths (`BQ-DOC-014`, listed only), and the version did not go backwards since the baseline (`BQ-EVO-010`, minor). A new page, [API versioning](https://starter.brekquater.com/api/versioning), shows what each Spring strategy writes into the document. Scores can change.
 
+- 8 HTTP semantics rules: path parameters match the path template (`BQ-API-006`), an operation documents a success response (`BQ-API-007`), the success status fits the method (`BQ-DES-019`), no method tunnelling (`BQ-DES-020`), no format extension in a path (`BQ-NAM-008`), no path parameters next to each other (`BQ-NAM-009`), a `429` says when to retry (`BQ-ERR-007`) and every response code is registered (`BQ-ERR-008`), all minor. Scores can change.
+- For rule authors: `ApiResponse.headers()`, the names of the headers a response declares in lower case. The old constructor remains; record patterns on `ApiResponse` must change.
+
 ### Changed
 
 - `BQ-TST-003` no longer reports a broken architecture rule; `BQ-ARC-001` does. A finding you accepted under `BQ-TST-003` for one shows as new.
