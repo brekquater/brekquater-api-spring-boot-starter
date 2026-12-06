@@ -71,6 +71,27 @@ jobs:
           cache: maven
       - run: ./mvnw --batch-mode --no-transfer-progress verify
 
+  sonar:
+    name: SonarQube analysis
+    # Forks and Dependabot get no secrets, so a scan there could only fail.
+    if: github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A shallow clone hides the history Sonar uses to find new code and blame.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Build, test and scan
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: ./mvnw --batch-mode --no-transfer-progress verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+
   dco:
     name: Commits are signed off (DCO)
     # Dependabot cannot sign off its commits, and its version bumps are not contributions the DCO is about.

@@ -23,6 +23,8 @@
     <!-- The demo is a sample, not a library, so it is never published. -->
     <maven.deploy.skip>true</maven.deploy.skip>
     <central.skipPublishing>true</central.skipPublishing>
+    <!-- Its bad package breaks rules on purpose, so Sonar would report that as the project's own code smells. -->
+    <sonar.skip>true</sonar.skip>
   </properties>
 
   <dependencies>
