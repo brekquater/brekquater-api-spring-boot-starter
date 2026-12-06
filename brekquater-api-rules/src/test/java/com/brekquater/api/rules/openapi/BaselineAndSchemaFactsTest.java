@@ -73,7 +73,7 @@ class BaselineAndSchemaFactsTest {
     void readsAnEmptyInputAsNotValid() {
         assertThatThrownBy(() -> BaselineDocumentReader.read(stream(new byte[0])))
                 .isInstanceOf(UnreadableReportException.class)
-                .hasMessage("It is not valid JSON.");
+                .hasMessage("It has no openapi field, so it is not an OpenAPI document.");
     }
 
     @Test
