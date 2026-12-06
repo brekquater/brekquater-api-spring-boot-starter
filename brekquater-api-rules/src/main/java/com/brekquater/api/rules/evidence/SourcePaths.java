@@ -85,7 +85,9 @@ final class SourcePaths {
     }
 
     private static String fileName(String path) {
-        return path.substring(path.lastIndexOf('/') + 1);
+        String name = path.substring(path.lastIndexOf('/') + 1);
+        // ".." is a step up, not a file, and showing it would point out of the project.
+        return name.equals("..") ? "" : name;
     }
 
     private static boolean isAbsolute(String address) {

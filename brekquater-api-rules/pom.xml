@@ -61,6 +61,12 @@
       <artifactId>archunit</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Property-based tests: feeds the readers generated input, which finds what hand-written fixtures miss. -->
+    <dependency>
+      <groupId>net.jqwik</groupId>
+      <artifactId>jqwik</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
