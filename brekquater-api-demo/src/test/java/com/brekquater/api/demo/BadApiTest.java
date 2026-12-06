@@ -29,6 +29,9 @@ class BadApiTest {
     // The sample report breaks an architecture rule (BQ-ARC-001), so it cannot also lack an architecture test.
     private static final String UNREACHABLE_WITH_A_BROKEN_ARCHITECTURE_TEST = "BQ-ARC-002";
 
+    // The sample API has two major versions in its paths, and BQ-DOC-014 is checked only when they all agree.
+    private static final String UNREACHABLE_WITH_SEVERAL_PATH_VERSIONS = "BQ-DOC-014";
+
     @Test
     void breaksEveryRuleThatASpringdocApplicationCanBreak() {
         JsonNode findings = new DemoHttpClient(port).assessment().get("findings");
@@ -40,6 +43,7 @@ class BadApiTest {
         List<String> breakableRules = RuleRegistry.fromServiceLoader().ids().stream()
                 .filter(ruleId -> !ruleId.equals(UNREACHABLE_WITH_SPRINGDOC))
                 .filter(ruleId -> !ruleId.equals(UNREACHABLE_WITH_A_BROKEN_ARCHITECTURE_TEST))
+                .filter(ruleId -> !ruleId.equals(UNREACHABLE_WITH_SEVERAL_PATH_VERSIONS))
                 .toList();
         assertThat(brokenRules).containsExactlyInAnyOrderElementsOf(breakableRules);
     }
