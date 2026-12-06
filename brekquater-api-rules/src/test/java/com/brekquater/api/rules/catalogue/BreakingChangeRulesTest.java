@@ -494,6 +494,53 @@ class BreakingChangeRulesTest {
     }
 
     @Nested
+    class VersionDidNotGoBackwardsTest {
+
+        private final VersionDidNotGoBackwards rule = new VersionDidNotGoBackwards();
+
+        private static final String PATHS = """
+                /orders:
+                  get: {responses: {'200': {description: OK}}}
+                """;
+
+        @Test
+        void passesALaterOrEqualVersion() {
+            assertThat(compare(rule, "1.4.0", PATHS, "1.4.1", PATHS).failingLocations()).isEmpty();
+            assertThat(compare(rule, "1.4.0", PATHS, "1.4.0", PATHS).failingLocations()).isEmpty();
+            assertThat(compare(rule, "1.9.0", PATHS, "2.0.0", PATHS).failingLocations()).isEmpty();
+            assertThat(compare(rule, "1.4.0", PATHS, "1.5.0-SNAPSHOT", PATHS).applicableTargets()).isEqualTo(1);
+        }
+
+        @Test
+        void reportsALowerVersion() {
+            RuleFixture result = compare(rule, "1.4.0", PATHS, "1.3.9", PATHS);
+
+            assertThat(result.failingLocations()).containsExactly("/info/version");
+            assertThat(result.messages()).containsExactly("The API version 1.3.9 is lower than 1.4.0, the one of the baseline.");
+        }
+
+        @Test
+        void comparesNumbersNotText() {
+            assertThat(compare(rule, "1.9.0", PATHS, "1.10.0", PATHS).failingLocations()).isEmpty();
+            assertThat(compare(rule, "1.10.0", PATHS, "1.9.0", PATHS).failingLocations()).hasSize(1);
+        }
+
+        @Test
+        void comparesDatesAndIgnoresAPreReleaseLabel() {
+            assertThat(compare(rule, "2026-12-01", PATHS, "2026-11-27", PATHS).failingLocations()).hasSize(1);
+            assertThat(compare(rule, "2026-11-27", PATHS, "2026-12-01", PATHS).failingLocations()).isEmpty();
+            assertThat(compare(rule, "1.4.0", PATHS, "1.4.0-rc.1", PATHS).failingLocations()).isEmpty();
+        }
+
+        @Test
+        void doesNotApplyWhenAVersionCannotBeComparedOrThereIsNoBaseline() {
+            assertThat(compare(rule, "2026-11-27", PATHS, "2.0.0", PATHS).applicableTargets()).isZero();
+            assertThat(compare(rule, "latest", PATHS, "1.5.0", PATHS).applicableTargets()).isZero();
+            assertThat(rule.evaluate(com.brekquater.api.rules.AssessmentContext.empty()).applicableTargets()).isZero();
+        }
+    }
+
+    @Nested
     class SunsetDidNotMoveEarlierTest {
 
         private final SunsetDidNotMoveEarlier rule = new SunsetDidNotMoveEarlier();

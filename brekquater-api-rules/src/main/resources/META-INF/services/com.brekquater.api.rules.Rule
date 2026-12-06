@@ -87,3 +87,6 @@ com.brekquater.api.rules.catalogue.NoMinorSecurityResult
 com.brekquater.api.rules.catalogue.NoInformationalSecurityResult
 com.brekquater.api.rules.catalogue.ArchitectureTestsPass
 com.brekquater.api.rules.catalogue.ProjectHasArchitectureTest
+com.brekquater.api.rules.catalogue.EveryOperationIsVersioned
+com.brekquater.api.rules.catalogue.InfoVersionMatchesPathVersion
+com.brekquater.api.rules.catalogue.VersionDidNotGoBackwards

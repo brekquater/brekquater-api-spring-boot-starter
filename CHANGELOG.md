@@ -8,6 +8,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - 2 architecture rules over the Surefire and Failsafe reports, the first of the `ARCHITECTURE` category: no ArchUnit or Spring Modulith rule is broken (`BQ-ARC-001`, major) and the project has an architecture test (`BQ-ARC-002`, listed only). A passing architecture test is recognised by the name of its class, such as `ArchitectureTest` or `ModularityTests`. Scores can change.
 - For rule authors: `FailedTest.architectureViolation()` and `brokenRule()`, and `TestResults.architectureTests()`. The old constructors remain; record patterns on the two records must change.
+- 3 versioning rules: every operation follows the versioning when some paths have a version segment (`BQ-DES-018`, listed only), `info.version` has the major version of the paths (`BQ-DOC-014`, listed only), and the version did not go backwards since the baseline (`BQ-EVO-010`, minor). A new page, [API versioning](https://starter.brekquater.com/api/versioning), shows what each Spring strategy writes into the document. Scores can change.
 
 ### Changed
 

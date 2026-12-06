@@ -217,6 +217,119 @@ class VersioningRulesTest {
     }
 
     @Nested
+    class EveryOperationIsVersionedTest {
+
+        private final EveryOperationIsVersioned rule = new EveryOperationIsVersioned();
+
+        @Test
+        void passesWhenEveryOperationHasAVersionSegment() {
+            RuleFixture result = paths(rule, """
+                    /v1/orders:
+                      get: {responses: {'200': {description: OK}}}
+                    /v2/customers:
+                      get: {responses: {'200': {description: OK}}}
+                    """);
+
+            assertThat(result.failingLocations()).isEmpty();
+            assertThat(result.applicableTargets()).isEqualTo(2);
+        }
+
+        @Test
+        void reportsAnOperationWithoutAVersionWhenOthersHaveOne() {
+            RuleFixture result = paths(rule, """
+                    /v1/orders:
+                      get: {responses: {'200': {description: OK}}}
+                    /customers:
+                      get: {responses: {'200': {description: OK}}}
+                    """);
+
+            assertThat(result.failingLocations()).containsExactly("/paths/~1customers/get");
+            assertThat(result.messages()).containsExactly(
+                    "GET /customers has no version segment, while 1 other operation has one.");
+        }
+
+        @Test
+        void leavesOperationsThatAreNotPartOfTheBusinessApiAlone() {
+            RuleFixture result = paths(rule, """
+                    /v1/orders:
+                      get: {responses: {'200': {description: OK}}}
+                    /actuator/health:
+                      get: {responses: {'200': {description: OK}}}
+                    /error:
+                      get: {responses: {'200': {description: OK}}}
+                    /version:
+                      get: {responses: {'200': {description: OK}}}
+                    /health:
+                      get: {responses: {'200': {description: OK}}}
+                    /info:
+                      get: {responses: {'200': {description: OK}}}
+                    """);
+
+            assertThat(result.failingLocations()).isEmpty();
+            assertThat(result.applicableTargets()).isEqualTo(1);
+        }
+
+        @Test
+        void doesNotApplyToAnApiWithoutPathVersions() {
+            RuleFixture result = paths(rule, """
+                    /orders:
+                      get: {responses: {'200': {description: OK}}}
+                    """);
+
+            assertThat(result.applicableTargets()).isZero();
+        }
+    }
+
+    @Nested
+    class InfoVersionMatchesPathVersionTest {
+
+        private final InfoVersionMatchesPathVersion rule = new InfoVersionMatchesPathVersion();
+
+        private RuleFixture check(String infoVersion, String paths) {
+            return RuleFixture.evaluate(rule, """
+                    openapi: 3.1.0
+                    info: {title: Orders API, version: '%s'}
+                    paths:
+                    """.formatted(infoVersion) + paths.indent(2));
+        }
+
+        private static final String V1 = """
+                /v1/orders:
+                  get: {responses: {'200': {description: OK}}}
+                /v1/customers:
+                  get: {responses: {'200': {description: OK}}}
+                """;
+
+        @Test
+        void passesWhenTheMajorVersionsAgree() {
+            RuleFixture result = check("1.4.0", V1);
+
+            assertThat(result.failingLocations()).isEmpty();
+            assertThat(result.applicableTargets()).isEqualTo(1);
+        }
+
+        @Test
+        void reportsAReleaseNumberWhoseMajorDiffersFromThePaths() {
+            RuleFixture result = check("3.4.0", V1);
+
+            assertThat(result.failingLocations()).containsExactly("/info");
+            assertThat(result.messages()).containsExactly(
+                    "info.version 3.4.0 has major version 3, while every path is version 1.");
+        }
+
+        @Test
+        void doesNotApplyWhenSeveralMajorsCoexistOrTheVersionIsADateOrUnreadable() {
+            String twoMajors = V1 + "/v2/orders:\n  get: {responses: {'200': {description: OK}}}\n";
+
+            assertThat(check("1.4.0", twoMajors).applicableTargets()).isZero();
+            assertThat(check("2026-11-27", V1).applicableTargets()).isZero();
+            assertThat(check("latest", V1).applicableTargets()).isZero();
+            assertThat(check("1.4.0", "/orders:\n  get: {responses: {'200': {description: OK}}}\n").applicableTargets())
+                    .isZero();
+        }
+    }
+
+    @Nested
     class DeprecatedOperationIsExplainedTest {
 
         private final DeprecatedOperationIsExplained rule = new DeprecatedOperationIsExplained();
