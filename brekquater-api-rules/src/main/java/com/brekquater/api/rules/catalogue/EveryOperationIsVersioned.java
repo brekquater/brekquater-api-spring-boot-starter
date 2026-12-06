@@ -62,9 +62,9 @@ public final class EveryOperationIsVersioned extends OpenApiRule<ApiOperation> {
         return Optional.of(new Explanation(
                 target.method() + " " + target.path() + " has no version segment, while " + versioned + " other "
                         + (versioned == 1 ? "operation has one." : "operations have one."),
-                "Move the handler under the same prefix, for example @RequestMapping(\"/api/{version}/...\") with "
-                        + "spring.mvc.apiversion.use.path-segment, or accept this when the endpoint is meant to "
-                        + "stay unversioned."));
+                "Move the handler under the same version prefix, for example @GetMapping(path = \"/api/{version}/...\", "
+                        + "version = \"1\") with spring.mvc.apiversion.use.path-segment, or accept this when the "
+                        + "endpoint is meant to stay unversioned."));
     }
 
     private static boolean isVersioned(ApiOperation operation) {

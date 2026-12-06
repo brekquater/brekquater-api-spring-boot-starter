@@ -60,7 +60,7 @@ brekquater:
 
 ## Based on
 
-- Zalando RESTful API Guidelines, rule [116](https://opensource.zalando.com/restful-api-guidelines/#116) (CC-BY 4.0): the major version of the description follows the API.
+- Zalando RESTful API Guidelines, rule [116](https://opensource.zalando.com/restful-api-guidelines/#116) (CC-BY 4.0): use semantic versioning for `info.version`, whose major number this rule compares with the paths.
 - [Semantic Versioning 2.0](https://semver.org/spec/v2.0.0.html), rule 8.
 
 The wording and the implementation of this rule are original.

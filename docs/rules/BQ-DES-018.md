@@ -36,15 +36,14 @@ Passes:
 
 ## How to fix it in Spring
 
-Put every controller under the same prefix. With Spring's path-segment versioning, the mapping carries the version segment:
+Put every controller under the same version prefix. With Spring's path-segment versioning, the mapping has a `{version}` segment and says which version it serves; springdoc writes one path per version, here `/api/1/customers`:
 
 ```java
-@RestController
-@RequestMapping("/api/{version}/customers")
-class CustomersController { ... }
+@GetMapping(path = "/api/{version}/customers", version = "1")
+List<Customer> list() { ... }
 ```
 
-and `spring.mvc.apiversion.use.path-segment=1` (the position of the segment) turns it on. See [API versioning](../versioning.md) for what each strategy shows in the document.
+`spring.mvc.apiversion.use.path-segment=1` (the position of the segment) turns it on. A literal prefix such as `/api/v1/customers` works too. See [API versioning](../versioning.md) for what each strategy shows in the document.
 
 ## How to suppress it
 
@@ -61,7 +60,7 @@ brekquater:
 
 ## Based on
 
-- Zalando RESTful API Guidelines, rule [113](https://opensource.zalando.com/restful-api-guidelines/#113) (CC-BY 4.0): a consistent way of versioning across the API.
+- Spring Framework reference, [API Versioning](https://docs.spring.io/spring-framework/reference/web/webmvc-versioning.html): an application may version only some of its handlers.
 - Serbout and Pautasso, "How Are Web APIs Versioned in Practice? A Large-Scale Empirical Study", Journal of Web Engineering 23(4), 2024, [doi:10.13052/jwe1540-9589.2341](https://doi.org/10.13052/jwe1540-9589.2341).
 
 The wording and the implementation of this rule are original.

@@ -8,7 +8,8 @@ Spring Framework 7 can version an API itself (`spring.mvc.apiversion.*`, or `Api
 
 | Strategy | What the document shows | Version rules can check it |
 |---|---|---|
-| Path segment, version in the mapping (`/api/{version}/orders` with `use.path-segment`) | one path per mapped version, such as `/api/v1/orders` | yes |
+| Path segment, with `{version}` in the mapping and `version = "1"` on each handler (`use.path-segment`) | one path per version, with the number in place of the template: `/1/orders`, `/2/orders` | yes |
+| Path segment, literal in the mapping (`/v1/orders`) | the path as written | yes |
 | Path segment, version only in the configuration, not in the mapping | no version at all | no |
 | Request header (`use.header`) or query parameter (`use.query-parameter`) | one operation, with a parameter whose `enum` lists the versions, for example `["2", "1"]`; `deprecated` is copied | partly: BQ-DES-015 sees the parameter, not the versions as separate operations |
 | Media type (`use.media-type-parameter`) | no version | no |
