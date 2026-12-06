@@ -5,8 +5,10 @@ package com.brekquater.api.demo.good;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -26,6 +28,7 @@ class ApiDocumentation {
     private static final String BEARER = "bearer";
     private static final String UNAUTHORIZED = "401";
     private static final String TOO_MANY_REQUESTS = "429";
+    private static final String RETRY_AFTER = "Retry-After";
 
     @Bean
     OpenAPI ordersApi() {
@@ -48,8 +51,12 @@ class ApiDocumentation {
                 .flatMap(path -> path.readOperations().stream())
                 .forEach(operation -> {
                     operation.getResponses().computeIfAbsent(UNAUTHORIZED, code -> refusal("No valid credential was sent"));
-                    operation.getResponses().computeIfAbsent(TOO_MANY_REQUESTS, code -> refusal("Too many requests"));
+                    operation.getResponses().computeIfAbsent(TOO_MANY_REQUESTS, code -> tooManyRequests());
                 });
+    }
+
+    private static ApiResponse tooManyRequests() {
+        return refusal("Too many requests").addHeaderObject(RETRY_AFTER, new Header().schema(new IntegerSchema()));
     }
 
     private static ApiResponse refusal(String description) {
