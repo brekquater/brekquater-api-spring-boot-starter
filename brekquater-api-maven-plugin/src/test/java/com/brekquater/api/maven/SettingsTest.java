@@ -89,4 +89,21 @@ class SettingsTest {
                 .isThrownBy(() -> Settings.failOn("SEVERE"))
                 .withMessageStartingWith("failOn: 'SEVERE' is not one of");
     }
+
+    @Test
+    void treatsABlankEntryAsEmpty() {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Settings.rules(discovered, Set.of(" "), Map.of()))
+                .withMessage("disabledRules has an empty entry.");
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Settings.rules(discovered, Set.of(), Map.of("BQ-ERR-001", " ")))
+                .withMessage("severityOverrides.BQ-ERR-001 is empty.");
+    }
+
+    @Test
+    void rejectsAGradeMinimumBelowZero() {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> Settings.scoring(Map.of(), Map.of("D", "-1")))
+                .withMessageContaining("between 0 and 100");
+    }
 }

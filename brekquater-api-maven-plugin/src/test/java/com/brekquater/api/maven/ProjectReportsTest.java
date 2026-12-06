@@ -75,4 +75,14 @@ class ProjectReportsTest {
         assertThat(reports.locations().baseline()).contains(absent);
         assertThat(reports.missing()).containsExactly(absent);
     }
+
+    @Test
+    void prefersTheConfiguredVulnerabilityReportToTheUsualOnes() {
+        Path named = project.resolve("scan.json");
+        ReportLocations configured = new ReportLocations(
+                Optional.empty(), List.of(), List.of(named), Optional.empty(), StaticAnalysisLocations.NONE);
+
+        assertThat(reports(configured).locations().vulnerabilities()).containsExactly(named);
+        assertThat(reports(ReportLocations.NONE).locations().vulnerabilities()).hasSize(2);
+    }
 }
