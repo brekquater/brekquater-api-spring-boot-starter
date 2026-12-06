@@ -87,6 +87,16 @@ jobs:
           key: maven4-${{ runner.os }}-java21-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
           restore-keys: |
             maven4-${{ runner.os }}-java21-
+      - name: Download Maven, retrying
+        env:
+          MVNW_VERBOSE: "true"
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./mvnw --batch-mode --version && exit 0
+            echo "::warning::Downloading Maven failed (attempt ${attempt} of 5)."
+            sleep $((attempt * 20))
+          done
+          exit 1
       - run: ./mvnw --batch-mode --no-transfer-progress verify
 
   sonar:
@@ -114,6 +124,16 @@ jobs:
           key: maven-sonar-${{ runner.os }}-java17-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
           restore-keys: |
             maven-sonar-${{ runner.os }}-java17-
+      - name: Download Maven, retrying
+        env:
+          MVNW_VERBOSE: "true"
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./mvnw --batch-mode --version && exit 0
+            echo "::warning::Downloading Maven failed (attempt ${attempt} of 5)."
+            sleep $((attempt * 20))
+          done
+          exit 1
       - name: Build, test and scan
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
