@@ -98,3 +98,8 @@ com.brekquater.api.rules.catalogue.PathHasNoFormatExtension
 com.brekquater.api.rules.catalogue.PathParametersAreSeparated
 com.brekquater.api.rules.catalogue.ResponseCodeIsRegistered
 com.brekquater.api.rules.catalogue.TooManyRequestsHasRetryHint
+com.brekquater.api.rules.catalogue.NumbersDeclareFormat
+com.brekquater.api.rules.catalogue.InlineEnumsAreShared
+com.brekquater.api.rules.catalogue.JsonSuccessIsObject
+com.brekquater.api.rules.catalogue.EnumValuesShareCasing
+com.brekquater.api.rules.catalogue.SchemaNamesAreIdentifiers

@@ -4,8 +4,11 @@
 package com.brekquater.api.demo.bad;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import java.math.BigDecimal;
+import java.util.List;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -53,6 +56,35 @@ class LegacyStoresController {
     String export() {
         return NOTHING;
     }
+
+    // BQ-DES-023: a list at the top level.
+    @GetMapping("/stores/names")
+    List<String> names() {
+        return List.of();
+    }
+
+    @GetMapping("/stores/summary")
+    StoreSummary summary() {
+        return new StoreSummary(BigDecimal.ONE, Tier.GOLD_TIER, Tier.SILVER_TIER, Mood.veryHappy);
+    }
+
+    /** The enum values of the first two are in one style, the third in another (BQ-NAM-010). */
+    enum Tier {
+        GOLD_TIER,
+        SILVER_TIER
+    }
+
+    enum Mood {
+        veryHappy,
+        veryAngry
+    }
+
+    /**
+     * BQ-NAM-011: the schema name has a dot. BQ-DES-021: the revenue is a number without a format. BQ-DES-022: both
+     * tiers write the same enum inline.
+     */
+    @Schema(name = "legacy.StoreSummary")
+    record StoreSummary(BigDecimal revenue, Tier first, Tier second, Mood mood) {}
 
     // BQ-NAM-009: two path parameters with nothing between them.
     @GetMapping("/stores/{region}/{city}")
