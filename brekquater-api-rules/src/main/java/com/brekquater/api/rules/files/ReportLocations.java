@@ -33,7 +33,7 @@ public record ReportLocations(
             List.of(Path.of("target", "surefire-reports"), Path.of("target", "failsafe-reports"));
     private static final List<Path> MAVEN_VULNERABILITIES =
             List.of(Path.of("target", "osv-scanner.json"), Path.of("target", "dependency-check-report.json"));
-    private static final Path BASELINE = Path.of("openapi-baseline.json");
+    private static final Path BASELINE_FILE = Path.of("openapi-baseline.json");
     private static final List<Path> MAVEN_STATIC_ANALYSIS = List.of(
             Path.of("target", "pmd.sarif.json"),
             Path.of("target", "spotbugsSarif.json"),
@@ -50,7 +50,7 @@ public record ReportLocations(
                 Optional.of(MAVEN_COVERAGE),
                 MAVEN_TEST_RESULTS,
                 MAVEN_VULNERABILITIES,
-                Optional.of(BASELINE),
+                Optional.of(BASELINE_FILE),
                 new StaticAnalysisLocations(MAVEN_STATIC_ANALYSIS, Path.of("")));
     }
 }

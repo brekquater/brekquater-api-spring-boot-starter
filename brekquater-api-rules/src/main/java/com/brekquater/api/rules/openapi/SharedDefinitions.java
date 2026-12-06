@@ -23,7 +23,7 @@ import java.util.stream.Stream;
  */
 final class SharedDefinitions {
 
-    private static final JsonPointer COMPONENTS = JsonPointer.root().append("components");
+    private static final JsonPointer COMPONENTS_ROOT = JsonPointer.root().append("components");
     private static final String CONTENT = "content";
 
     private final OpenAPI openApi;
@@ -80,6 +80,6 @@ final class SharedDefinitions {
     }
 
     private static JsonPointer at(String kind, String name) {
-        return COMPONENTS.append(kind).append(name);
+        return COMPONENTS_ROOT.append(kind).append(name);
     }
 }

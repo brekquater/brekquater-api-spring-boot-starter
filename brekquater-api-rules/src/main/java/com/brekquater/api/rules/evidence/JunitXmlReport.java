@@ -32,8 +32,8 @@ public final class JunitXmlReport {
         private static final Set<String> ROOTS = Set.of("testsuite", "testsuites");
         private static final String SUITE = "testsuite";
         private static final String TEST_CASE = "testcase";
-        private static final String SKIPPED = "skipped";
-        private static final Set<String> FAILED = Set.of("failure", "error");
+        private static final String SKIPPED_ELEMENT = "skipped";
+        private static final Set<String> FAILURE_ELEMENTS = Set.of("failure", "error");
 
         private final List<FailedTest> failed = new ArrayList<>();
         private boolean rootSeen;
@@ -58,8 +58,8 @@ public final class JunitXmlReport {
                 currentFailed = false;
                 currentSkipped = false;
             } else if (insideTestCase) {
-                currentSkipped |= name.equals(SKIPPED);
-                if (FAILED.contains(name)) {
+                currentSkipped |= name.equals(SKIPPED_ELEMENT);
+                if (FAILURE_ELEMENTS.contains(name)) {
                     fail(element);
                 }
             }

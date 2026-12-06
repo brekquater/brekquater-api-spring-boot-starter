@@ -684,7 +684,6 @@ html[data-theme="dark"] .bq-page .bq-panel {
   color: var(--bq-text);
   font: inherit;
   font-weight: 400;
-  -webkit-appearance: auto;
   appearance: auto;
 }
 

@@ -4,16 +4,12 @@
 package com.brekquater.api.boot;
 
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 /**
  * The few lines of JavaScript appended to Swagger UI's initializer. They add the panel's stylesheet and script to
  * the page; everything else happens in {@code panel.js}.
  */
 final class PanelLoaderScript {
-
-    // The address is written into JavaScript, so only characters that need no escaping there are accepted.
-    private static final Pattern SAFE_PATH = Pattern.compile("(/[A-Za-z0-9._~-]+)+");
 
     private static final String TEMPLATE = """
 
@@ -36,6 +32,6 @@ final class PanelLoaderScript {
      * that are not safe to write into a script.
      */
     static Optional<String> forPanelAt(String panelPath) {
-        return SAFE_PATH.matcher(panelPath).matches() ? Optional.of(TEMPLATE.formatted(panelPath)) : Optional.empty();
+        return SafePanelPath.accepts(panelPath) ? Optional.of(TEMPLATE.formatted(panelPath)) : Optional.empty();
     }
 }

@@ -27,7 +27,7 @@ final class ExampleIndex {
     private static final String JSON = "json";
     private static final String CONTENT = "content";
     private static final String EXAMPLE = "example";
-    private static final String EXAMPLES = "examples";
+    private static final String EXAMPLES_TOKEN = "examples";
 
     private final ExampleValidator validator;
     private final WrittenValues written;
@@ -56,7 +56,7 @@ final class ExampleIndex {
         writtenValue(schema.getExample(), schema, visit.pointer().append(EXAMPLE));
         List<?> several = schema.getExamples() == null ? List.of() : schema.getExamples();
         for (int index = 0; index < several.size(); index++) {
-            schemaValue(several.get(index), schema, visit.pointer().append(EXAMPLES).append(String.valueOf(index)));
+            schemaValue(several.get(index), schema, visit.pointer().append(EXAMPLES_TOKEN).append(String.valueOf(index)));
         }
     }
 
@@ -102,7 +102,7 @@ final class ExampleIndex {
         }
         parameterValue(parameter.getExample(), schema, pointer.append(EXAMPLE));
         named(parameter.getExamples()).forEach((name, example) ->
-                parameterValue(example.getValue(), schema, pointer.append(EXAMPLES).append(name)));
+                parameterValue(example.getValue(), schema, pointer.append(EXAMPLES_TOKEN).append(name)));
     }
 
     // A list or an object is written into a parameter in its own style, such as "a,b", which is not JSON.
@@ -126,7 +126,7 @@ final class ExampleIndex {
         Schema<?> schema = mediaType.getSchema();
         bodyValue(mediaType.getExample(), schema, pointer.append(EXAMPLE));
         named(mediaType.getExamples()).forEach((name, example) ->
-                bodyValue(example.getValue(), schema, pointer.append(EXAMPLES).append(name)));
+                bodyValue(example.getValue(), schema, pointer.append(EXAMPLES_TOKEN).append(name)));
     }
 
     private void bodyValue(Object value, Schema<?> schema, JsonPointer pointer) {
