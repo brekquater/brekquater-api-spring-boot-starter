@@ -31,7 +31,16 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-          cache: maven
+      # Keyed on the POMs, but falling back to the newest cache of the same job, so a changed POM downloads only
+      # what changed. An exact key alone starts every such pull request cold, and Maven Central then refuses it (429).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-java${{ matrix.java }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-${{ runner.os }}-java${{ matrix.java }}-
       # The wrapper downloads Maven quietly and only once, so a refused download fails the job without saying why.
       - name: Download Maven, retrying
         env:
@@ -68,7 +77,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: maven
+      # Keyed on the POMs, but falling back to the newest cache of the same job, so a changed POM downloads only
+      # what changed. An exact key alone starts every such pull request cold, and Maven Central then refuses it (429).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven4-${{ runner.os }}-java21-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven4-${{ runner.os }}-java21-
       - run: ./mvnw --batch-mode --no-transfer-progress verify
 
   sonar:
@@ -86,7 +104,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: maven
+      # Keyed on the POMs, but falling back to the newest cache of the same job, so a changed POM downloads only
+      # what changed. An exact key alone starts every such pull request cold, and Maven Central then refuses it (429).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-sonar-${{ runner.os }}-java17-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            maven-sonar-${{ runner.os }}-java17-
       - name: Build, test and scan
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
