@@ -179,6 +179,31 @@ class SchemaDesignRulesTest {
         }
 
         @Test
+        void letsUpperSnakeCaseWinATie() {
+            RuleFixture result = schemas(rule, """
+                    Order:
+                      type: object
+                      properties:
+                        status: {type: string, enum: [IN_PROGRESS, DONE_LATER]}
+                        mode: {type: string, enum: [fastLane, slowLane]}
+                    """);
+
+            assertThat(result.failingLocations()).containsExactly("/components/schemas/Order/properties/mode");
+        }
+
+        @Test
+        void doesNotApplyWithoutEnums() {
+            RuleFixture result = schemas(rule, """
+                    Order:
+                      type: object
+                      properties:
+                        id: {type: string}
+                    """);
+
+            assertThat(result.applicableTargets()).isZero();
+        }
+
+        @Test
         void ignoresSingleWordValues() {
             RuleFixture result = schemas(rule, """
                     Order:
@@ -187,6 +212,7 @@ class SchemaDesignRulesTest {
                         status: {type: string, enum: [open, closed]}
                         kind: {type: string, enum: [FAST_LANE, SLOW_LANE]}
                         other: {type: string, enum: [FAST_LANE, RED]}
+                        title: {type: string, enum: [Open, Closed]}
                     """);
 
             assertThat(result.failingLocations()).isEmpty();

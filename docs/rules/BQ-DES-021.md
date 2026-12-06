@@ -8,7 +8,7 @@ category: DESIGN
 reads: OPENAPI
 ---
 
-**Checks:** Every schema of type `integer` or `number` declares a `format`. A finding names one schema, parameter or operation and lists all its numbers that have none, so a class with ten `BigDecimal` fields is one finding. springdoc 3.2.1 writes `int32` for `Integer`, `int64` for `long` and `double` for `double`, but no format for `BigDecimal` and `BigInteger`.
+**Checks:** Every schema of type `integer` or `number` declares a `format`. A finding names one schema, parameter or operation and lists all its numbers that have none, so a class with ten `BigDecimal` fields is one finding. springdoc 3.2.1 writes `int32` for `Integer`, `int64` for `long` and `double` for `double`, but no format for `BigDecimal` and `BigInteger`. This is for an OpenAPI 3.1 document, springdoc's default; with `springdoc.api-docs.version=openapi_3_0` an `Integer` has no format either, and every `int` field is reported.
 
 ## Why it matters when you scale
 

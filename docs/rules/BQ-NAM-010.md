@@ -8,7 +8,7 @@ category: NAMING
 reads: OPENAPI
 ---
 
-**Checks:** The string values of all enums are in one style: `UPPER_SNAKE_CASE`, `snake_case`, `camelCase`, `kebab-case` or `PascalCase`. The most common style decides, and a tie goes to the style first in that list. A value that is one word, such as `open` or `RED`, fits every style and is not read, and neither is a value that is not an identifier.
+**Checks:** The string values of all enums are in one style: `UPPER_SNAKE_CASE`, `snake_case`, `camelCase`, `kebab-case` or `PascalCase`. The most common style decides, and a tie goes to the style first in that list (`UPPER_SNAKE_CASE` first, as Zalando asks). A value that is one word, such as `open`, `Open` or `RED`, fits every style and is not read, and neither is a value that is not an identifier.
 
 ## Why it matters when you scale
 

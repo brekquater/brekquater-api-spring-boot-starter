@@ -13,6 +13,7 @@ import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,15 +21,21 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * BQ-NAM-010: the string values of enums are written in one style, which the most common one decides. Values that
- * are one lowercase or one uppercase word, such as {@code open} or {@code RED}, fit every style and are not read.
+ * BQ-NAM-010: the string values of enums are written in one style, which the most common one decides; on a tie the
+ * first of UPPER_SNAKE_CASE, snake_case, camelCase, kebab-case and PascalCase wins. A value that is one word, such
+ * as {@code open}, {@code Open} or {@code RED}, fits every style and is not read.
  */
-public final class EnumValuesShareCasing extends OpenApiRule<ApiSchemaNode> {
+public final class EnumValuesShareCasing extends OpenApiRule<EnumValuesShareCasing.StyledEnum> {
 
     private static final String UPPER_SNAKE = "UPPER_SNAKE_CASE";
+    private static final List<String> TIE_ORDER =
+            List.of(UPPER_SNAKE, "snake_case", "camelCase", "kebab-case", "PascalCase");
     private static final Pattern UPPER_SNAKE_SHAPE = Pattern.compile("[A-Z][A-Z0-9]*(_[A-Z0-9]+)+");
-    private static final Pattern UPPER_WORD = Pattern.compile("[A-Z][A-Z0-9]*");
+    private static final Pattern ONE_WORD = Pattern.compile("[A-Z][A-Z0-9]*|[A-Z][a-z0-9]*");
     private static final String STRING = "string";
+
+    /** One enum, the values of it that have a style, and the style most enums use. */
+    record StyledEnum(JsonPointer pointer, List<String> values, String common) {}
 
     @Override
     public String id() {
@@ -46,32 +53,39 @@ public final class EnumValuesShareCasing extends OpenApiRule<ApiSchemaNode> {
     }
 
     @Override
-    protected List<ApiSchemaNode> targets(OpenApiContext document) {
-        return document.schemas().stream().filter(schema -> !styledValues(schema).isEmpty()).toList();
+    protected List<StyledEnum> targets(OpenApiContext document) {
+        Map<ApiSchemaNode, List<String>> styled = new LinkedHashMap<>();
+        document.schemas().forEach(schema -> styled.put(schema, styledValues(schema)));
+        List<String> all = styled.values().stream().flatMap(List::stream).toList();
+        if (all.isEmpty()) {
+            return List.of();
+        }
+        String common = mostCommon(all);
+        return styled.entrySet().stream()
+                .filter(entry -> !entry.getValue().isEmpty())
+                .map(entry -> new StyledEnum(entry.getKey().pointer(), entry.getValue(), common))
+                .toList();
     }
 
     @Override
-    protected JsonPointer locate(ApiSchemaNode target) {
+    protected JsonPointer locate(StyledEnum target) {
         return target.pointer();
     }
 
     @Override
-    protected Optional<Explanation> check(ApiSchemaNode target, OpenApiContext document) {
-        String common = mostCommon(document);
-        List<String> others = styledValues(target).stream()
-                .filter(value -> !styleOf(value).orElseThrow().equals(common))
+    protected Optional<Explanation> check(StyledEnum target, OpenApiContext document) {
+        List<String> others = target.values().stream()
+                .filter(value -> !styleOf(value).orElseThrow().equals(target.common()))
                 .toList();
-        return others.isEmpty() ? Optional.empty() : Optional.of(explain(others, common));
+        return others.isEmpty() ? Optional.empty() : Optional.of(explain(others, target.common()));
     }
 
-    private static String mostCommon(OpenApiContext document) {
+    private static String mostCommon(List<String> values) {
         Map<String, Integer> counts = new HashMap<>();
-        document.schemas().stream()
-                .flatMap(schema -> styledValues(schema).stream())
-                .forEach(value -> counts.merge(styleOf(value).orElseThrow(), 1, Integer::sum));
+        values.forEach(value -> counts.merge(styleOf(value).orElseThrow(), 1, Integer::sum));
         return counts.entrySet().stream()
                 .max(Comparator.comparing(Map.Entry<String, Integer>::getValue)
-                        .thenComparing(Map.Entry::getKey, Comparator.reverseOrder()))
+                        .thenComparing(entry -> -TIE_ORDER.indexOf(entry.getKey())))
                 .orElseThrow()
                 .getKey();
     }
@@ -90,7 +104,7 @@ public final class EnumValuesShareCasing extends OpenApiRule<ApiSchemaNode> {
     }
 
     private static Optional<String> styleOf(String value) {
-        if (UPPER_WORD.matcher(value).matches()) {
+        if (ONE_WORD.matcher(value).matches()) {
             return Optional.empty();
         }
         if (UPPER_SNAKE_SHAPE.matcher(value).matches()) {
