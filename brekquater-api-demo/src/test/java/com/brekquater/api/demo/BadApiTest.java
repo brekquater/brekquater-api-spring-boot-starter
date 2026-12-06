@@ -26,6 +26,9 @@ class BadApiTest {
     // produce this finding; the duplicate shows up as BQ-API-002 instead. The rule's own tests cover it.
     private static final String UNREACHABLE_WITH_SPRINGDOC = "BQ-API-004";
 
+    // The sample report breaks an architecture rule (BQ-ARC-001), so it cannot also lack an architecture test.
+    private static final String UNREACHABLE_WITH_A_BROKEN_ARCHITECTURE_TEST = "BQ-ARC-002";
+
     @Test
     void breaksEveryRuleThatASpringdocApplicationCanBreak() {
         JsonNode findings = new DemoHttpClient(port).assessment().get("findings");
@@ -36,6 +39,7 @@ class BadApiTest {
                 .toList();
         List<String> breakableRules = RuleRegistry.fromServiceLoader().ids().stream()
                 .filter(ruleId -> !ruleId.equals(UNREACHABLE_WITH_SPRINGDOC))
+                .filter(ruleId -> !ruleId.equals(UNREACHABLE_WITH_A_BROKEN_ARCHITECTURE_TEST))
                 .toList();
         assertThat(brokenRules).containsExactlyInAnyOrderElementsOf(breakableRules);
     }

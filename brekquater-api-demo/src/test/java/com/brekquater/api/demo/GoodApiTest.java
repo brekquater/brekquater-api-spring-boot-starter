@@ -68,7 +68,7 @@ class GoodApiTest {
         assertThat(assessment.get("inputs"))
                 .extracting(input -> input.get("status").asString())
                 .containsOnly("READ");
-        assertThat(assessment.get("score").get("assessedCategories").asInt()).isEqualTo(7);
+        assertThat(assessment.get("score").get("assessedCategories").asInt()).isEqualTo(8);
     }
 
     @Test

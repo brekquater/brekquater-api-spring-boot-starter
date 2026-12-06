@@ -10,6 +10,7 @@ Besides the OpenAPI document, the starter reads four kinds of report that your b
 |---|---|---|
 | JaCoCo XML coverage | [BQ-TST-001](rules/BQ-TST-001.md) line coverage, [BQ-TST-002](rules/BQ-TST-002.md) branch coverage | TESTING |
 | Surefire or Failsafe XML test results | [BQ-TST-003](rules/BQ-TST-003.md) no failing tests | TESTING |
+| Architecture tests in those results | [BQ-ARC-001](rules/BQ-ARC-001.md) no broken rule, [BQ-ARC-002](rules/BQ-ARC-002.md) a test exists (listed only) | ARCHITECTURE |
 | OSV-Scanner or OWASP Dependency-Check JSON | [BQ-VUL-001](rules/BQ-VUL-001.md) to [BQ-VUL-004](rules/BQ-VUL-004.md), one per CVSS band | SECURITY |
 | SARIF from static analysis tools | [BQ-QUA-001](rules/BQ-QUA-001.md) errors, [BQ-QUA-002](rules/BQ-QUA-002.md) warnings, [BQ-QUA-003](rules/BQ-QUA-003.md) notes | CODE_QUALITY |
 | Security results in those SARIF files | [BQ-SEC-018](rules/BQ-SEC-018.md) major, [BQ-SEC-019](rules/BQ-SEC-019.md) minor, [BQ-SEC-020](rules/BQ-SEC-020.md) listed only | SECURITY |
@@ -63,6 +64,22 @@ The project totals of the report are checked against `brekquater.api.thresholds.
 ## Test results: Surefire and Failsafe
 
 Nothing to add: Surefire writes `target/surefire-reports` on every `./mvnw test`, and Failsafe writes `target/failsafe-reports` when you use it.
+
+## Architecture tests: ArchUnit and Spring Modulith
+
+[ArchUnit](https://www.archunit.org/) and [Spring Modulith](https://docs.spring.io/spring-modulith/reference/verification.html) check architecture from ordinary tests, so their results are in the same reports. The starter runs neither and does not analyse your classes.
+
+Put the tests in a class whose name ends with `ArchitectureTest` or `ModularityTests` (the [full list](rules/BQ-ARC-001.md#what-is-recognised)):
+
+```java
+@AnalyzeClasses(packages = "com.example")
+class ArchitectureTest {
+    @ArchTest
+    static final ArchRule noCycles = slices().matching("com.example.(*)..").should().beFreeOfCycles();
+}
+```
+
+A broken rule is recognised in a test of any name; a passing test only in such a class. The `testsFailed` metric of `TESTING` counts every failed test, including the broken rules that are listed under `ARCHITECTURE`.
 
 ## Vulnerabilities: OSV-Scanner (recommended)
 

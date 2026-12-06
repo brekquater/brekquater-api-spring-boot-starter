@@ -4,6 +4,15 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- 2 architecture rules over the Surefire and Failsafe reports, the first of the `ARCHITECTURE` category: no ArchUnit or Spring Modulith rule is broken (`BQ-ARC-001`, major) and the project has an architecture test (`BQ-ARC-002`, listed only). A passing architecture test is recognised by the name of its class, such as `ArchitectureTest` or `ModularityTests`. Scores can change.
+- For rule authors: `FailedTest.architectureViolation()` and `brokenRule()`, and `TestResults.architectureTests()`. The old constructors remain; record patterns on the two records must change.
+
+### Changed
+
+- `BQ-TST-003` no longer reports a broken architecture rule; `BQ-ARC-001` does. A finding you accepted under `BQ-TST-003` for one shows as new.
+
 ## [0.2.0] - 2026-12-06
 
 The catalogue grows from 25 to 87 rules, the starter reads static analysis reports and a baseline of your last release, and a Maven plugin runs the same rules in your build.

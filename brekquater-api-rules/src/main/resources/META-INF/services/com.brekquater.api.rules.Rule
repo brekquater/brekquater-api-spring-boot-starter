@@ -85,3 +85,5 @@ com.brekquater.api.rules.catalogue.ApiDocumentsRateLimit
 com.brekquater.api.rules.catalogue.NoMajorSecurityResult
 com.brekquater.api.rules.catalogue.NoMinorSecurityResult
 com.brekquater.api.rules.catalogue.NoInformationalSecurityResult
+com.brekquater.api.rules.catalogue.ArchitectureTestsPass
+com.brekquater.api.rules.catalogue.ProjectHasArchitectureTest

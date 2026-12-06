@@ -28,6 +28,7 @@ export const CATEGORY_NAMES: Record<string, string> = {
   NAMING: 'Naming',
   TESTING: 'Testing',
   CODE_QUALITY: 'Code quality',
+  ARCHITECTURE: 'Architecture',
 };
 
 export const READS_NAMES: Record<string, string> = {

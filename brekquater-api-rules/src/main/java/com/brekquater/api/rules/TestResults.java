@@ -12,8 +12,9 @@ import java.util.stream.Stream;
  * @param tests every test case in the reports, including skipped and failed ones
  * @param skipped test cases that did not run
  * @param failed test cases that failed or ended with an error
+ * @param architectureTests architecture test cases that passed or broke a rule
  */
-public record TestResults(int tests, int skipped, List<FailedTest> failed) {
+public record TestResults(int tests, int skipped, List<FailedTest> failed, int architectureTests) {
 
     private static final TestResults NONE = new TestResults(0, 0, List.of());
 
@@ -23,6 +24,16 @@ public record TestResults(int tests, int skipped, List<FailedTest> failed) {
             throw new IllegalArgumentException(
                     "Inconsistent counts: tests=" + tests + ", skipped=" + skipped + ", failed=" + failed.size());
         }
+        int violations = violationsIn(failed);
+        if (architectureTests < violations || architectureTests > tests - skipped - (failed.size() - violations)) {
+            throw new IllegalArgumentException("Inconsistent counts: architectureTests=" + architectureTests
+                    + ", violations=" + violations + ", tests=" + tests);
+        }
+    }
+
+    /** Returns results in which the only architecture tests are the violations among {@code failed}. */
+    public TestResults(int tests, int skipped, List<FailedTest> failed) {
+        this(tests, skipped, failed, violationsIn(failed));
     }
 
     public static TestResults none() {
@@ -41,6 +52,11 @@ public record TestResults(int tests, int skipped, List<FailedTest> failed) {
     /** Returns these results and {@code other} as one, for example the unit and the integration tests. */
     public TestResults plus(TestResults other) {
         List<FailedTest> allFailed = Stream.concat(failed.stream(), other.failed.stream()).toList();
-        return new TestResults(tests + other.tests, skipped + other.skipped, allFailed);
+        return new TestResults(tests + other.tests, skipped + other.skipped, allFailed,
+                architectureTests + other.architectureTests);
+    }
+
+    private static int violationsIn(List<FailedTest> failed) {
+        return (int) failed.stream().filter(FailedTest::architectureViolation).count();
     }
 }

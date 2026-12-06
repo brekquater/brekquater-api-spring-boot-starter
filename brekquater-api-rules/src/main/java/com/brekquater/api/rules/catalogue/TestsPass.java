@@ -16,7 +16,10 @@ import com.brekquater.api.rules.Severity;
 import com.brekquater.api.rules.TestResults;
 import java.util.List;
 
-/** BQ-TST-003: no test failed or ended with an error. Each test that ran is a target; skipped tests are not. */
+/**
+ * BQ-TST-003: no test failed or ended with an error. Each test that ran is a target; skipped tests are not, and broken
+ * architecture rules are left to BQ-ARC-001, so that each failure counts once.
+ */
 public final class TestsPass implements Rule {
 
     @Override
@@ -45,8 +48,11 @@ public final class TestsPass implements Rule {
     }
 
     private RuleResult evaluate(TestResults results) {
-        List<Finding> findings = results.failed().stream().map(this::finding).toList();
-        return RuleResult.of(results.executed(), findings);
+        List<Finding> findings = results.failed().stream()
+                .filter(test -> !test.architectureViolation())
+                .map(this::finding)
+                .toList();
+        return RuleResult.of(results.passed() + findings.size(), findings);
     }
 
     private Finding finding(FailedTest test) {

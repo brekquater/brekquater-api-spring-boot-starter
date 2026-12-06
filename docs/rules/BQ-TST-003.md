@@ -16,6 +16,8 @@ reads: TEST_RESULTS
 
 A failing test is a known defect, or a test nobody trusts any more. Either way, the suite stops protecting the API, and the next real regression hides among the failures everyone has learned to ignore.
 
+A broken ArchUnit or Spring Modulith rule is reported by [BQ-ARC-001](BQ-ARC-001.md) instead, so it counts once.
+
 A test that failed and then passed when Surefire reran it (`flakyFailure`) counts as passed, as Surefire itself counts it.
 
 ## Example
