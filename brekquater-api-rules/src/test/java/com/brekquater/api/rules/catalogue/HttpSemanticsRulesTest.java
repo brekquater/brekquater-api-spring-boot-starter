@@ -220,6 +220,8 @@ class HttpSemanticsRulesTest {
             RuleFixture result = paths(rule, """
                     /.well-known/openid-configuration:
                       get: {responses: {'200': {description: OK}}}
+                    /.well-known/jwks.json:
+                      get: {responses: {'200': {description: OK}}}
                     /files/v1.2:
                       get: {responses: {'200': {description: OK}}}
                     /jsonfeed:

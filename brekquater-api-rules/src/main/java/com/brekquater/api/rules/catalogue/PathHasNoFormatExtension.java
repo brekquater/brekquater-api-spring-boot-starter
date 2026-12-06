@@ -16,6 +16,8 @@ import java.util.Set;
  */
 public final class PathHasNoFormatExtension extends PathRule {
 
+    // Files such as /.well-known/jwks.json have names that standards fix.
+    private static final String WELL_KNOWN = "/.well-known/";
     private static final Set<String> EXTENSIONS = Set.of(".json", ".xml", ".csv", ".yaml", ".yml", ".html", ".txt", ".pdf");
 
     @Override
@@ -25,6 +27,9 @@ public final class PathHasNoFormatExtension extends PathRule {
 
     @Override
     protected Optional<Explanation> check(ApiPath path) {
+        if (path.path().startsWith(WELL_KNOWN)) {
+            return Optional.empty();
+        }
         return Arrays.stream(path.path().split("/"))
                 .filter(PathHasNoFormatExtension::hasExtension)
                 .findFirst()

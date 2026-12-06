@@ -30,7 +30,7 @@ class LegacyStoresController {
         return NOTHING;
     }
 
-    // BQ-API-007: only errors are documented (HandEditedDocument removes the 200 springdoc adds).
+    // BQ-API-007: only errors are documented (@ApiResponses replaced the default 200).
     // BQ-ERR-008: 499 is not a registered status code.
     @ApiResponses({
         @ApiResponse(responseCode = "404", description = "No such store"),

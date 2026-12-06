@@ -8,7 +8,7 @@ category: NAMING
 reads: OPENAPI
 ---
 
-**Checks:** No segment of a path ends in `.json`, `.xml`, `.csv`, `.yaml`, `.yml`, `.html`, `.txt` or `.pdf`, in any case. A segment such as `v1.2` or the `/.well-known` prefix is not an extension.
+**Checks:** No segment of a path ends in `.json`, `.xml`, `.csv`, `.yaml`, `.yml`, `.html`, `.txt` or `.pdf`, in any case. A segment such as `v1.2` is not an extension, and paths under `/.well-known/` are not read, because standards fix the names of files like `jwks.json` there.
 
 ## Why it matters when you scale
 
