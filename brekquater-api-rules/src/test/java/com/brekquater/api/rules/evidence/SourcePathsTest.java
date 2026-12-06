@@ -52,6 +52,14 @@ class SourcePathsTest {
     }
 
     @Test
+    void showsNoFileNameForAnAddressThatEndsInAStepUp() {
+        SourcePaths paths = SourcePaths.under(Path.of("project").toAbsolutePath());
+
+        assertThat(paths.relative(json("{\"uri\": \"..\"}"), json("{}"))).isEmpty();
+        assertThat(paths.relative(json("{\"uri\": \"/a/b/..\"}"), json("{}"))).isEmpty();
+    }
+
+    @Test
     void resolvesAddressesThroughAChainOfBases() {
         SourcePaths paths = SourcePaths.under(Path.of("project").toAbsolutePath());
         JsonNode bases = json("{\"ROOT\": {\"uri\": \"src/\", \"uriBaseId\": \"\"}, "

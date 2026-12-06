@@ -82,6 +82,7 @@
     <!-- Newer than the Jackson version Spring Boot ${spring-boot.version} manages; see the BOM import below. -->
     <jackson.version>3.3.0</jackson.version>
     <archunit.version>1.5.1</archunit.version>
+    <jqwik.version>1.10.2</jqwik.version>
     <json-schema-validator.version>3.0.9</json-schema-validator.version>
     <jacoco.version>0.8.16</jacoco.version>
     <pitest.version>1.30.2</pitest.version>
@@ -174,6 +175,11 @@
         <groupId>com.tngtech.archunit</groupId>
         <artifactId>archunit</artifactId>
         <version>${archunit.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>net.jqwik</groupId>
+        <artifactId>jqwik</artifactId>
+        <version>${jqwik.version}</version>
       </dependency>
       <dependency>
         <groupId>com.brekquater</groupId>
