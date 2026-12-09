@@ -45,6 +45,10 @@ public final class CheckMojo extends AssessingMojo {
     @Parameter(defaultValue = "${project.build.directory}/brekquater-api-report.json")
     private File reportFile;
 
+    /** Where the findings are written as the compact text an AI agent reads to fix them, a fraction of the JSON's size. */
+    @Parameter(defaultValue = "${project.build.directory}/brekquater-api-agent.txt")
+    private File agentFile;
+
     /** Where the findings are written as SARIF 2.1.0, for GitHub code scanning and other tools that read it. */
     @Parameter(defaultValue = "${project.build.directory}/brekquater-api.sarif")
     private File sarifFile;
@@ -63,7 +67,8 @@ public final class CheckMojo extends AssessingMojo {
         AcceptedFindings accepted = accepted(settings);
         ProjectReports reports = projectReports();
         Assessed assessed = assess(settings, reports);
-        write(assessed.assessment());
+        write(assessed.assessment(), reportFile, ReportWriter.json());
+        write(assessed.assessment(), agentFile, ReportWriter.agent());
         Gate gate = new Gate(threshold, finding -> accepted.covers(assessed.keyOf(finding)));
         writeSarif(assessed, gate);
         AssessmentResult result = assessed.assessment().result();
@@ -71,7 +76,7 @@ public final class CheckMojo extends AssessingMojo {
         print(assessed.assessment(), gate);
         ConsoleSummary.accepted(accepted, assessed.keys(), result.skippedRules()).ifPresent(getLog()::info);
         gaps.forEach(getLog()::warn);
-        getLog().info("Reports written to " + reportFile + " and " + sarifFile);
+        getLog().info("Reports written to " + reportFile + ", " + sarifFile + " and " + agentFile);
         gate.enforce(result.findings(), gaps);
     }
 
@@ -91,12 +96,12 @@ public final class CheckMojo extends AssessingMojo {
         return Stream.concat(gaps.stream(), reports.unscanned(result.reports()).stream()).toList();
     }
 
-    private void write(Assessment assessment) throws MojoExecutionException {
-        Path report = reportFile.toPath().toAbsolutePath();
+    private void write(Assessment assessment, File file, ReportWriter format) throws MojoExecutionException {
+        Path report = file.toPath().toAbsolutePath();
         try {
             Files.createDirectories(report.getParent());
             try (Writer output = Files.newBufferedWriter(report, StandardCharsets.UTF_8)) {
-                ReportWriter.json().write(assessment, output);
+                format.write(assessment, output);
             }
         } catch (IOException exception) {
             throw new MojoExecutionException("Writing " + report + " failed.", exception);

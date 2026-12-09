@@ -62,6 +62,7 @@ class MojoRunsTest {
         MojoConfiguration.set(mojo, "skip", false);
         MojoConfiguration.set(mojo, "reportFile", project.resolve("target/report.json").toFile());
         MojoConfiguration.set(mojo, "sarifFile", project.resolve("target/report.sarif").toFile());
+        MojoConfiguration.set(mojo, "agentFile", project.resolve("target/agent.txt").toFile());
         MojoConfiguration.set(mojo, "pomFile", project.resolve("pom.xml").toFile());
         return mojo;
     }
@@ -97,6 +98,7 @@ class MojoRunsTest {
 
         assertThat(project.resolve("target/report.json")).isNotEmptyFile();
         assertThat(project.resolve("target/report.sarif")).isNotEmptyFile();
+        assertThat(project.resolve("target/agent.txt")).content().contains("BQ-DOC-001 MINOR x1:");
         assertThat(log.infos()).anyMatch(line -> line.startsWith("API assessment: "))
                 .anyMatch(line -> line.contains("BQ-DOC-001"))
                 .anyMatch(line -> line.startsWith("Reports written to "));

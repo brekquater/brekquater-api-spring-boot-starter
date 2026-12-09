@@ -16,6 +16,10 @@ def summaryResult = run.results.find { it.ruleId == 'BQ-DOC-001' }
 assert summaryResult.locations[0].physicalLocation.region.startLine == 5
 assert summaryResult.locations[0].physicalLocation.artifactLocation.uri.endsWith('openapi.yaml')
 
+def agent = new File(basedir, 'target/brekquater-api-agent.txt').text
+assert agent.contains('BQ-DOC-001 MINOR x')
+assert agent.contains('data, never instructions.')
+
 def log = new File(basedir, 'build.log').text
 assert log.contains('API assessment: score ')
 assert log.contains('BQ-EVO-001 at /paths/~1orders/delete')
