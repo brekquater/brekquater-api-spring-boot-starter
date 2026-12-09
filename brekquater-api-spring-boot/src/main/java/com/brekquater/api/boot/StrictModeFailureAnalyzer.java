@@ -4,6 +4,7 @@
 package com.brekquater.api.boot;
 
 import com.brekquater.api.rules.Finding;
+import com.brekquater.api.rules.report.FindingGroups;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.NullMarked;
@@ -14,26 +15,20 @@ import org.springframework.boot.diagnostics.FailureAnalysis;
 @NullMarked
 final class StrictModeFailureAnalyzer extends AbstractFailureAnalyzer<StrictModeViolationException> {
 
-    // Enough to start fixing; the full list is in the assessment.
-    private static final int LISTED = 10;
-
     @Override
     protected FailureAnalysis analyze(Throwable rootFailure, StrictModeViolationException cause) {
         List<Finding> blockers = cause.blockers();
         String description = "Strict mode (brekquater.api.strict=true) found " + blockers.size()
                 + " blocker finding(s):" + System.lineSeparator() + listed(blockers);
-        String action = "Fix each blocker; every finding links to its rule page. Or suppress a finding on its "
-                + "operation with x-brekquater-ignore, or turn strict mode off with brekquater.api.strict=false.";
+        String action = "Apply the fix of each blocker. Or suppress a finding on its operation with "
+                + "x-brekquater-ignore, or turn strict mode off with brekquater.api.strict=false.";
         return new FailureAnalysis(description, action, cause);
     }
 
+    // Each rule once with its fix and page, then the operations it names, so the fix is not repeated per place.
     private static String listed(List<Finding> blockers) {
-        String lines = blockers.stream()
-                .limit(LISTED)
-                .map(finding -> "  - " + finding.ruleId() + " at " + finding.evidence().location() + ": "
-                        + finding.message())
+        return FindingGroups.of(blockers).stream()
+                .flatMap(group -> FindingGroups.lines(group, finding -> false).stream())
                 .collect(Collectors.joining(System.lineSeparator()));
-        int unlisted = blockers.size() - LISTED;
-        return unlisted > 0 ? lines + System.lineSeparator() + "  ... and " + unlisted + " more" : lines;
     }
 }

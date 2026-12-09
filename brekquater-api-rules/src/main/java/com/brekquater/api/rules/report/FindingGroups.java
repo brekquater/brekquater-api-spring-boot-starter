@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.maven;
+package com.brekquater.api.rules.report;
 
 import com.brekquater.api.rules.Evidence;
 import com.brekquater.api.rules.Finding;
@@ -16,13 +16,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Findings grouped by the fix they share, written as the lines the goal prints. A developer, or an agent the developer
+ * Findings grouped by the fix they share, written as the lines a build or a failed startup prints. A developer, or an agent the developer
  * asks to fix them, needs each fix once and then only where to apply it, so the page of a rule is not repeated for
  * every operation, and a place is written as {@code GET /orders} rather than as a JSON Pointer.
  *
  * <p>Locations and messages can quote the project's own files, so each is cut to one line of bounded length.
  */
-final class FindingGroups {
+public final class FindingGroups {
 
     private static final int MOST_PLACES = 25;
     private static final int MOST_QUOTED_CHARACTERS = 160;
@@ -34,13 +34,13 @@ final class FindingGroups {
     private static final Pattern PATH = Pattern.compile("/paths/([^/]+)");
 
     /** The findings that have one fix; the first stands for the rest. */
-    record Group(Finding first, List<Finding> findings) {}
+    public record Group(Finding first, List<Finding> findings) {}
 
     private record SharedFix(String ruleId, Severity severity, String remediation) {}
 
     private FindingGroups() {}
 
-    static List<Group> of(List<Finding> findings) {
+    public static List<Group> of(List<Finding> findings) {
         Map<SharedFix, List<Finding>> grouped = new LinkedHashMap<>();
         for (Finding finding : findings) {
             SharedFix fix = new SharedFix(finding.ruleId(), finding.severity(), finding.remediation());
@@ -54,7 +54,7 @@ final class FindingGroups {
      *
      * @param accepted tells whether a finding was accepted, which the place of that finding says
      */
-    static List<String> lines(Group group, Predicate<Finding> accepted) {
+    public static List<String> lines(Group group, Predicate<Finding> accepted) {
         Finding first = group.first();
         List<String> lines = new ArrayList<>();
         lines.add(first.severity() + " " + first.ruleId() + count(group) + ": " + oneLine(first.message(), MOST_QUOTED_CHARACTERS));
@@ -81,7 +81,7 @@ final class FindingGroups {
     }
 
     /** Returns where a finding is: {@code GET /orders} for an operation, and the evidence as written for the rest. */
-    static String place(Evidence evidence) {
+    public static String place(Evidence evidence) {
         String location = oneLine(evidence.location(), MOST_QUOTED_CHARACTERS);
         Matcher operation = OPERATION.matcher(location);
         if (operation.matches()) {

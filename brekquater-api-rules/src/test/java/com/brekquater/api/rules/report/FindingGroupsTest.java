@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.maven;
+package com.brekquater.api.rules.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
