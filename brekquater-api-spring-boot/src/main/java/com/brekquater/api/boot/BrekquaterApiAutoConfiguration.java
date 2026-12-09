@@ -101,9 +101,18 @@ public final class BrekquaterApiAutoConfiguration {
     // Reads the environment rather than the bound properties, so the server's context path is the one springdoc sees.
     @Bean
     @ConditionalOnBooleanProperty(name = "brekquater.api.strict")
+    StrictModeCheck.RunningApplication brekquaterRunningApplication(
+            Environment environment, ObjectProvider<RequestMappingHandlerMapping> mappings) {
+        return new StrictModeCheck.RunningApplication(
+                environment.getProperty("server.servlet.context-path", ""),
+                ControllerMethods.of(mappings.orderedStream()));
+    }
+
+    @Bean
+    @ConditionalOnBooleanProperty(name = "brekquater.api.strict")
     StrictModeCheck brekquaterStrictModeCheck(
-            OpenApiDocumentSource source, AssessmentService service, Environment environment) {
-        return new StrictModeCheck(source, service, environment.getProperty("server.servlet.context-path", ""));
+            OpenApiDocumentSource source, AssessmentService service, StrictModeCheck.RunningApplication application) {
+        return new StrictModeCheck(source, service, application);
     }
 
     @Bean
