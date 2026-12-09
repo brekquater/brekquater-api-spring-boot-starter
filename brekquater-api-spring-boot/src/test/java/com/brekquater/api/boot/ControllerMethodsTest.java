@@ -13,54 +13,59 @@ import org.junit.jupiter.api.Test;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-import org.springframework.web.util.pattern.PathPatternParser;
 
 class ControllerMethodsTest {
 
     private static final String DOCUMENT = """
             {"openapi":"3.1.0","info":{"title":"A","version":"1"},"paths":{
+              "/orders":{"get":{"operationId":"list_2","responses":{"200":{"description":"OK"}}}},
               "/orders/{id}":{"get":{"responses":{"200":{"description":"OK"}}}},
-              "/orders":{"post":{"responses":{"201":{"description":"Created"}}}}}}
-            """;
+              "/customers":{"get":{"responses":{"200":{"description":"OK"}}}}}}""";
 
-    private final RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
+    static final class OrdersController {
+        void listOrders() {}
 
-    @Test
-    void namesTheControllerAndMethodThatServeAnOperation() throws Exception {
-        register("/orders/{id:\\d+}", RequestMethod.GET, "show");
-
-        assertThat(ControllerMethods.of(Stream.of(mapping)).serving(operation("GET", "/orders/{id}")))
-                .contains("OrdersController#show");
+        void show() {}
     }
 
-    @Test
-    void namesNothingForAnOperationNoMappingServes() throws Exception {
-        register("/orders/{id}", RequestMethod.GET, "show");
-
-        assertThat(ControllerMethods.of(Stream.of(mapping)).serving(operation("POST", "/orders"))).isEmpty();
+    private static ControllerMethods mapped() throws NoSuchMethodException {
+        RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
+        OrdersController controller = new OrdersController();
+        register(mapping, RequestMappingInfo.paths("/orders").methods(RequestMethod.GET).build(),
+                controller, OrdersController.class.getDeclaredMethod("listOrders"));
+        register(mapping, RequestMappingInfo.paths("/orders/{id:\\d+}").methods(RequestMethod.GET).build(),
+                controller, OrdersController.class.getDeclaredMethod("show"));
+        return ControllerMethods.of(Stream.of(mapping));
     }
 
-    @Test
-    void namesNothingWhenThereAreNoMappings() {
-        assertThat(ControllerMethods.NONE.serving(operation("GET", "/orders/{id}"))).isEmpty();
-    }
-
-    private void register(String path, RequestMethod method, String handler) throws Exception {
-        RequestMappingInfo.BuilderConfiguration options = new RequestMappingInfo.BuilderConfiguration();
-        options.setPatternParser(PathPatternParser.defaultInstance);
-        RequestMappingInfo info = RequestMappingInfo.paths(path).methods(method).options(options).build();
-        Method target = OrdersController.class.getDeclaredMethod(handler);
-        mapping.registerMapping(info, new OrdersController(), target);
+    private static void register(
+            RequestMappingHandlerMapping mapping, RequestMappingInfo info, Object controller, Method method) {
+        mapping.registerMapping(info, controller, method);
     }
 
     private static ApiOperation operation(String method, String path) {
         return ApiDocument.fromJson(DOCUMENT, warning -> {}).orElseThrow().context().operations().stream()
                 .filter(candidate -> candidate.method().name().equals(method) && candidate.path().equals(path))
-                .findFirst()
-                .orElseThrow();
+                .findFirst().orElseThrow();
     }
 
-    static final class OrdersController {
-        void show() {}
+    @Test
+    void namesTheControllerAndMethodThatServeAnOperation() throws Exception {
+        assertThat(mapped().serving(operation("GET", "/orders"))).contains("OrdersController#listOrders");
+    }
+
+    @Test
+    void matchesAPathVariableThatTheMappingConstrains() throws Exception {
+        assertThat(mapped().serving(operation("GET", "/orders/{id}"))).contains("OrdersController#show");
+    }
+
+    @Test
+    void saysNothingAboutAnOperationNoMappingServes() throws Exception {
+        assertThat(mapped().serving(operation("GET", "/customers"))).isEmpty();
+    }
+
+    @Test
+    void knowsNoOperationWhenThereAreNoMappings() {
+        assertThat(ControllerMethods.NONE.serving(operation("GET", "/orders"))).isEmpty();
     }
 }

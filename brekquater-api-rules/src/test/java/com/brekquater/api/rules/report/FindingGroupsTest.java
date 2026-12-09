@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 class FindingGroupsTest {
 
-    private static final OpenApiContext ORDER_DOCUMENT = OpenApiFixture.context("""
+    private static final OpenApiContext ORDERS_DOCUMENT = OpenApiFixture.context("""
             openapi: 3.1.0
             info: {title: A, version: "1"}
             paths:
@@ -35,7 +35,7 @@ class FindingGroupsTest {
                   responses: {'200': {description: OK}}
             """).openApi().orElseThrow();
 
-    private static final OperationNames ORDERS = OperationNames.of(ORDER_DOCUMENT);
+    private static final OperationNames ORDERS = OperationNames.of(ORDERS_DOCUMENT);
 
     private static Finding finding(String message, String location) {
         return new Finding("BQ-DOC-001", Severity.MAJOR, Category.DOCUMENTATION, message,
@@ -103,7 +103,7 @@ class FindingGroupsTest {
 
     @Test
     void prefersTheControllerMethodTheCallerKnowsToTheOperationId() {
-        OperationNames known = OperationNames.of(ORDER_DOCUMENT, operation ->
+        OperationNames known = OperationNames.of(ORDERS_DOCUMENT, operation ->
                 operation.path().equals("/orders") ? Optional.of("OrdersController#list") : Optional.empty());
 
         assertThat(FindingGroups.place(new Evidence(RuleInput.OPENAPI, "/paths/~1orders/get"), known))

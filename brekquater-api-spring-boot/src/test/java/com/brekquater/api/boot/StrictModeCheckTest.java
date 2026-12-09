@@ -4,6 +4,7 @@
 package com.brekquater.api.boot;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
@@ -26,8 +27,12 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.diagnostics.FailureAnalysis;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 class StrictModeCheckTest {
 
@@ -39,8 +44,8 @@ class StrictModeCheckTest {
 
     @Test
     void stopsStartupWhenABlockerIsFound() {
-        StrictModeCheck check = new StrictModeCheck(
-                source, document -> assessmentWith(finding(Severity.BLOCKER)), new RunningApplication("", ControllerMethods.NONE));
+        StrictModeCheck check =
+                new StrictModeCheck(source, document -> assessmentWith(finding(Severity.BLOCKER)), application(""));
 
         assertThatExceptionOfType(StrictModeViolationException.class)
                 .isThrownBy(check::afterSingletonsInstantiated)
@@ -49,16 +54,15 @@ class StrictModeCheckTest {
 
     @Test
     void letsStartupContinueWhenNoFindingIsABlocker() {
-        StrictModeCheck check = new StrictModeCheck(
-                source, document -> assessmentWith(finding(Severity.MAJOR)), new RunningApplication("", ControllerMethods.NONE));
+        StrictModeCheck check =
+                new StrictModeCheck(source, document -> assessmentWith(finding(Severity.MAJOR)), application(""));
 
         assertThatNoException().isThrownBy(check::afterSingletonsInstantiated);
     }
 
     @Test
     void readsTheDocumentAsIfRequestedUnderTheContextPath() {
-        new StrictModeCheck(source, document -> assessmentWith(), new RunningApplication("/shop", ControllerMethods.NONE))
-                .afterSingletonsInstantiated();
+        new StrictModeCheck(source, document -> assessmentWith(), application("/shop")).afterSingletonsInstantiated();
 
         assertThat(requestSeen.get().getContextPath()).isEqualTo("/shop");
     }
@@ -109,6 +113,33 @@ class StrictModeCheckTest {
 
         assertThat(analysis.getDescription()).contains("BQ-SEC-001 x12")
                 .containsOnlyOnce("  fix: Protect it.");
+    }
+
+    private static RunningApplication application(String contextPath) {
+        return new RunningApplication(contextPath, ControllerMethods.NONE);
+    }
+
+    @Test
+    void namesTheControllerMethodThatServesABlockedOperation() throws Exception {
+        RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
+        mapping.registerMapping(RequestMappingInfo.paths("/orders").methods(RequestMethod.GET).build(),
+                new OrdersController(), OrdersController.class.getDeclaredMethod("listOrders"));
+        OpenApiDocumentSource served = request -> Optional.of(new OpenApiDocument("""
+                {"openapi":"3.1.0","info":{"title":"A","version":"1"},
+                 "paths":{"/orders":{"get":{"operationId":"listOrders_1","responses":{"200":{"description":"OK"}}}}}}
+                """, "fingerprint"));
+        StrictModeCheck check = new StrictModeCheck(served, document -> assessmentWith(finding(Severity.BLOCKER)),
+                new RunningApplication("", ControllerMethods.of(Stream.of(mapping))));
+
+        StrictModeViolationException violation = catchThrowableOfType(
+                StrictModeViolationException.class, check::afterSingletonsInstantiated);
+
+        assertThat(new StrictModeFailureAnalyzer().analyze(violation).getDescription())
+                .contains("  - GET /orders (OrdersController#listOrders)");
+    }
+
+    static final class OrdersController {
+        void listOrders() {}
     }
 
     private static Finding finding(Severity severity) {

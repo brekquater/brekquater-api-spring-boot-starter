@@ -77,7 +77,8 @@ brekquater:
     - POST /orders (OrdersController#createOrder)
   ```
 
-  The running application knows which class and method serve each operation, so a place names them. An operation that no handler mapping serves, such as an Actuator endpoint, shows its `operationId` instead.
+  Each place names the controller class and method that serve the operation, read from Spring MVC's handler mappings, so no search is needed. An operation that no controller serves, such as an Actuator endpoint, shows the `operationId` of the document instead.
+
 - It does not depend on the panel mode or the profile: it also runs where the panel is disabled.
 - Without it, nothing is assessed at startup; the assessment runs on the first request.
 
