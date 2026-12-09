@@ -14,7 +14,9 @@ import com.brekquater.api.rules.Evidence;
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.RuleInput;
 import com.brekquater.api.rules.Severity;
+import com.brekquater.api.rules.openapi.ApiDocument;
 import com.brekquater.api.rules.report.Assessment;
+import com.brekquater.api.rules.report.OperationNames;
 import com.brekquater.api.rules.scoring.Score;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
@@ -60,7 +62,8 @@ class StrictModeCheckTest {
 
     @Test
     void explainsWhichBlockersStoppedStartupAndHowToProceed() {
-        StrictModeViolationException violation = new StrictModeViolationException(List.of(finding(Severity.BLOCKER)));
+        StrictModeViolationException violation =
+                new StrictModeViolationException(List.of(finding(Severity.BLOCKER)), OperationNames.NONE);
 
         FailureAnalysis analysis = Objects.requireNonNull(new StrictModeFailureAnalyzer().analyze(violation));
 
@@ -70,7 +73,8 @@ class StrictModeCheckTest {
 
     @Test
     void writesTheFixAndThePageOfEachBlockerSoNoOtherFileIsNeeded() {
-        StrictModeViolationException violation = new StrictModeViolationException(List.of(finding(Severity.BLOCKER)));
+        StrictModeViolationException violation =
+                new StrictModeViolationException(List.of(finding(Severity.BLOCKER)), OperationNames.NONE);
 
         FailureAnalysis analysis = Objects.requireNonNull(new StrictModeFailureAnalyzer().analyze(violation));
 
@@ -79,11 +83,26 @@ class StrictModeCheckTest {
     }
 
     @Test
+    void namesTheControllerMethodOfEachBlockedOperation() {
+        OperationNames names = OperationNames.of(ApiDocument.fromJson("""
+                {"openapi":"3.1.0","info":{"title":"A","version":"1"},
+                 "paths":{"/orders":{"get":{"operationId":"listOrders","responses":{"200":{"description":"OK"}}}}}}
+                """, warning -> {}).orElseThrow().context());
+        StrictModeViolationException violation =
+                new StrictModeViolationException(List.of(finding(Severity.BLOCKER)), names);
+
+        FailureAnalysis analysis = Objects.requireNonNull(new StrictModeFailureAnalyzer().analyze(violation));
+
+        assertThat(analysis.getDescription()).contains("  - GET /orders (listOrders)");
+    }
+
+    @Test
     void writesTheFixOnceForBlockersOfTheSameRule() {
         List<Finding> twelve = IntStream.range(0, 12).mapToObj(index -> finding(Severity.BLOCKER)).toList();
 
         FailureAnalysis analysis =
-                Objects.requireNonNull(new StrictModeFailureAnalyzer().analyze(new StrictModeViolationException(twelve)));
+                Objects.requireNonNull(new StrictModeFailureAnalyzer().analyze(
+                        new StrictModeViolationException(twelve, OperationNames.NONE)));
 
         assertThat(analysis.getDescription()).contains("BQ-SEC-001 x12")
                 .containsOnlyOnce("  fix: Protect it.");
