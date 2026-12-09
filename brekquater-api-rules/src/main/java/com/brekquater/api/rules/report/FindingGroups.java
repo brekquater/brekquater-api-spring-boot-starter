@@ -63,7 +63,7 @@ public final class FindingGroups {
         lines.add(INDENT + "doc: " + first.docUrl());
         group.findings().stream().limit(MOST_PLACES).forEach(finding -> lines.add(placeLine(finding, group, accepted, names)));
         if (group.findings().size() > MOST_PLACES) {
-            lines.add(INDENT + "- and " + (group.findings().size() - MOST_PLACES) + " more, listed in the JSON report");
+            lines.add(INDENT + "- and " + (group.findings().size() - MOST_PLACES) + " more, in the full assessment");
         }
         return lines;
     }
