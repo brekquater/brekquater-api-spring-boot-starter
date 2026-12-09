@@ -34,11 +34,11 @@ The findings are printed once for each rule, with the fix, so the output is enou
 MINOR BQ-DOC-001 x2: Operation has no summary or description.
   fix: Add @Operation(summary = "...") to the controller method.
   doc: https://starter.brekquater.com/api/rules/BQ-DOC-001
-  - GET /orders
-  - POST /orders
+  - GET /orders (listOrders)
+  - POST /orders (createOrder)
 ```
 
-A place in your OpenAPI document is written as the method and path. A place in your code is a file and line. Text that your own files supply is cut to one line of at most 160 characters, and a rule that fails in more than 25 places lists the first 25. The JSON report has every one. When the build fails, its message names each failing rule with its count, for example `Findings of severity MAJOR or worse: 3 (BQ-ERR-001 x2, BQ-EVO-002 x1)`.
+A place in your OpenAPI document is written as the method and path, followed by its `operationId` in brackets. springdoc takes that from the name of the controller method, so it tells you which method to open. An operation with no `operationId` has none shown. A place in your code is a file and line. Text that your own files supply is cut to one line of at most 160 characters, and a rule that fails in more than 25 places lists the first 25. The JSON report has every one. When the build fails, its message names each failing rule with its count, for example `Findings of severity MAJOR or worse: 3 (BQ-ERR-001 x2, BQ-EVO-002 x1)`.
 
 If you use the JaCoCo plugin, declare it before this one. Both run in `verify`, in the order they are declared, and the coverage report must be written first.
 
