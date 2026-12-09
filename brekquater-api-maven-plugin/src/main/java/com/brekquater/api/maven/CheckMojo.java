@@ -7,6 +7,7 @@ import com.brekquater.api.rules.AssessmentResult;
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.Rule;
 import com.brekquater.api.rules.report.Assessment;
+import com.brekquater.api.rules.report.FindingGroups;
 import com.brekquater.api.rules.report.ReportWriter;
 import java.io.File;
 import java.io.IOException;

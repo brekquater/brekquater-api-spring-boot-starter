@@ -64,19 +64,29 @@ class StrictModeCheckTest {
 
         FailureAnalysis analysis = Objects.requireNonNull(new StrictModeFailureAnalyzer().analyze(violation));
 
-        assertThat(analysis.getDescription())
-                .contains("found 1 blocker finding(s)", "BQ-SEC-001 at /paths/~1orders/get: Unprotected.");
+        assertThat(analysis.getDescription()).contains("found 1 blocker finding(s)", "BLOCKER BQ-SEC-001: Unprotected.");
         assertThat(analysis.getAction()).contains("x-brekquater-ignore", "brekquater.api.strict=false");
     }
 
     @Test
-    void listsAtMostTenBlockers() {
+    void writesTheFixAndThePageOfEachBlockerSoNoOtherFileIsNeeded() {
+        StrictModeViolationException violation = new StrictModeViolationException(List.of(finding(Severity.BLOCKER)));
+
+        FailureAnalysis analysis = Objects.requireNonNull(new StrictModeFailureAnalyzer().analyze(violation));
+
+        assertThat(analysis.getDescription())
+                .contains("  fix: Protect it.", "  doc: https://x", "  - GET /orders");
+    }
+
+    @Test
+    void writesTheFixOnceForBlockersOfTheSameRule() {
         List<Finding> twelve = IntStream.range(0, 12).mapToObj(index -> finding(Severity.BLOCKER)).toList();
 
         FailureAnalysis analysis =
                 Objects.requireNonNull(new StrictModeFailureAnalyzer().analyze(new StrictModeViolationException(twelve)));
 
-        assertThat(analysis.getDescription()).contains("... and 2 more");
+        assertThat(analysis.getDescription()).contains("BQ-SEC-001 x12")
+                .containsOnlyOnce("  fix: Protect it.");
     }
 
     private static Finding finding(Severity severity) {

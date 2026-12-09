@@ -67,7 +67,15 @@ brekquater:
 
 - It runs once, after every bean is ready and before the web server accepts connections, so a failing application never serves a request.
 - Blockers are the findings of severity BLOCKER: operations without security (`BQ-SEC-001`) and dependencies with a Critical known vulnerability (`BQ-VUL-001`), plus any security rule you raise to BLOCKER.
-- The startup report lists up to ten blockers with their location, and how to fix or suppress them.
+- The startup report lists the blockers once for each rule, with the fix, the rule's page and the operations to change, and how to suppress them or turn strict mode off. It is enough to act on without opening another file, for a person or for an AI agent you ask to fix it:
+
+  ```text
+  BLOCKER BQ-SEC-001 x2: Operation declares no security and is not marked public.
+    fix: Add @SecurityRequirement(name = "...") to the operation or declare security for the whole API on the OpenAPI bean. ...
+    doc: https://starter.brekquater.com/api/rules/BQ-SEC-001
+    - GET /orders
+    - POST /orders
+  ```
 - It does not depend on the panel mode or the profile: it also runs where the panel is disabled.
 - Without it, nothing is assessed at startup; the assessment runs on the first request.
 
