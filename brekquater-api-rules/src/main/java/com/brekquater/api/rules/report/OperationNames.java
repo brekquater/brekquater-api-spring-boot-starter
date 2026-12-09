@@ -8,15 +8,21 @@ import com.brekquater.api.rules.OpenApiContext;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * The {@code operationId} of each operation of a document. springdoc derives it from the name of the controller
- * method, so a finding that says {@code GET /orders (listOrders)} tells a reader which method to open.
+ * The controller method behind each operation of a document. springdoc derives the {@code operationId} from the
+ * method name, so a finding that says {@code GET /orders (listOrders)} tells a reader which method to open. When two
+ * methods share a name springdoc numbers the second ({@code list_2}); the number is left out, because no method is
+ * called that, and the path tells the two apart.
  */
 public final class OperationNames {
 
     /** The names of no document, for a place that cannot be looked up. */
     public static final OperationNames NONE = new OperationNames(Map.of());
+
+    private static final Pattern NUMBERED = Pattern.compile("(.+)_\\d+");
 
     private final Map<String, String> operationIds;
 
@@ -28,13 +34,18 @@ public final class OperationNames {
     public static OperationNames of(OpenApiContext document) {
         Map<String, String> operationIds = new HashMap<>();
         for (ApiOperation operation : document.operations()) {
-            operation.operationId().ifPresent(id -> operationIds.put(key(operation.method().name(), operation.path()), id));
+            operation.operationId().ifPresent(id -> operationIds.put(key(operation.method().name(), operation.path()), methodName(id)));
         }
         return new OperationNames(Map.copyOf(operationIds));
     }
 
     Optional<String> of(String method, String path) {
         return Optional.ofNullable(operationIds.get(key(method, path)));
+    }
+
+    private static String methodName(String operationId) {
+        Matcher numbered = NUMBERED.matcher(operationId);
+        return numbered.matches() ? numbered.group(1) : operationId;
     }
 
     private static String key(String method, String path) {
