@@ -28,17 +28,17 @@ final class StrictModeCheck implements SmartInitializingSingleton {
 
     private final OpenApiDocumentSource source;
     private final AssessmentService service;
-    private final String contextPath;
+    private final RunningApplication application;
 
-    StrictModeCheck(OpenApiDocumentSource source, AssessmentService service, String contextPath) {
+    StrictModeCheck(OpenApiDocumentSource source, AssessmentService service, RunningApplication application) {
         this.source = source;
         this.service = service;
-        this.contextPath = contextPath;
+        this.application = application;
     }
 
     @Override
     public void afterSingletonsInstantiated() {
-        Optional<OpenApiDocument> document = source.fetch(StartupDocumentRequest.create(contextPath));
+        Optional<OpenApiDocument> document = source.fetch(StartupDocumentRequest.create(application.contextPath()));
         Assessment assessment = service.assess(document);
         if (assessment.result().document().isEmpty()) {
             LOGGER.warn("Strict mode found no OpenAPI document, so only the build reports were checked.");
@@ -53,9 +53,9 @@ final class StrictModeCheck implements SmartInitializingSingleton {
     }
 
     // The assessment already warned when the document cannot be read, so a second warning would only repeat it.
-    private static OperationNames namesOf(Optional<OpenApiDocument> document) {
+    private OperationNames namesOf(Optional<OpenApiDocument> document) {
         return document.flatMap(found -> ApiDocument.fromJson(found.json(), warning -> {}))
-                .map(read -> OperationNames.of(read.context()))
+                .map(read -> OperationNames.of(read.context(), application.controllers()::serving))
                 .orElse(OperationNames.NONE);
     }
 }

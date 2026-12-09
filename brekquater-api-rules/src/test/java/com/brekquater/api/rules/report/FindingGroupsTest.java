@@ -8,16 +8,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Evidence;
 import com.brekquater.api.rules.Finding;
+import com.brekquater.api.rules.OpenApiContext;
 import com.brekquater.api.rules.RuleInput;
 import com.brekquater.api.rules.Severity;
 import com.brekquater.api.rules.openapi.OpenApiFixture;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class FindingGroupsTest {
 
-    private static final OperationNames ORDERS = OperationNames.of(OpenApiFixture.context("""
+    private static final OpenApiContext ORDER_DOCUMENT = OpenApiFixture.context("""
             openapi: 3.1.0
             info: {title: A, version: "1"}
             paths:
@@ -31,7 +33,9 @@ class FindingGroupsTest {
                 get:
                   operationId: list_2
                   responses: {'200': {description: OK}}
-            """).openApi().orElseThrow());
+            """).openApi().orElseThrow();
+
+    private static final OperationNames ORDERS = OperationNames.of(ORDER_DOCUMENT);
 
     private static Finding finding(String message, String location) {
         return new Finding("BQ-DOC-001", Severity.MAJOR, Category.DOCUMENTATION, message,
@@ -94,6 +98,17 @@ class FindingGroupsTest {
     @Test
     void leavesOutTheNumberSpringdocAddsToAMethodNameThatIsUsedTwice() {
         assertThat(FindingGroups.place(new Evidence(RuleInput.OPENAPI, "/paths/~1customers/get"), ORDERS))
+                .isEqualTo("GET /customers (list)");
+    }
+
+    @Test
+    void prefersTheControllerMethodTheCallerKnowsToTheOperationId() {
+        OperationNames known = OperationNames.of(ORDER_DOCUMENT, operation ->
+                operation.path().equals("/orders") ? Optional.of("OrdersController#list") : Optional.empty());
+
+        assertThat(FindingGroups.place(new Evidence(RuleInput.OPENAPI, "/paths/~1orders/get"), known))
+                .isEqualTo("GET /orders (OrdersController#list)");
+        assertThat(FindingGroups.place(new Evidence(RuleInput.OPENAPI, "/paths/~1customers/get"), known))
                 .isEqualTo("GET /customers (list)");
     }
 

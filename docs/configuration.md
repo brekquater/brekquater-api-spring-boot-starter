@@ -73,9 +73,11 @@ brekquater:
   BLOCKER BQ-SEC-001 x2: Operation declares no security and is not marked public.
     fix: Add @SecurityRequirement(name = "...") to the operation or declare security for the whole API on the OpenAPI bean. ...
     doc: https://starter.brekquater.com/api/rules/BQ-SEC-001
-    - GET /orders (listOrders)
-    - POST /orders (createOrder)
+    - GET /orders (OrdersController#listOrders)
+    - POST /orders (OrdersController#createOrder)
   ```
+
+  The running application knows which class and method serve each operation, so a place names them. An operation that no handler mapping serves, such as an Actuator endpoint, shows its `operationId` instead.
 - It does not depend on the panel mode or the profile: it also runs where the panel is disabled.
 - Without it, nothing is assessed at startup; the assessment runs on the first request.
 

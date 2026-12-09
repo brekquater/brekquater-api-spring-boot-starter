@@ -39,7 +39,8 @@ class StrictModeCheckTest {
 
     @Test
     void stopsStartupWhenABlockerIsFound() {
-        StrictModeCheck check = new StrictModeCheck(source, document -> assessmentWith(finding(Severity.BLOCKER)), "");
+        StrictModeCheck check = new StrictModeCheck(
+                source, document -> assessmentWith(finding(Severity.BLOCKER)), new RunningApplication("", ControllerMethods.NONE));
 
         assertThatExceptionOfType(StrictModeViolationException.class)
                 .isThrownBy(check::afterSingletonsInstantiated)
@@ -48,14 +49,16 @@ class StrictModeCheckTest {
 
     @Test
     void letsStartupContinueWhenNoFindingIsABlocker() {
-        StrictModeCheck check = new StrictModeCheck(source, document -> assessmentWith(finding(Severity.MAJOR)), "");
+        StrictModeCheck check = new StrictModeCheck(
+                source, document -> assessmentWith(finding(Severity.MAJOR)), new RunningApplication("", ControllerMethods.NONE));
 
         assertThatNoException().isThrownBy(check::afterSingletonsInstantiated);
     }
 
     @Test
     void readsTheDocumentAsIfRequestedUnderTheContextPath() {
-        new StrictModeCheck(source, document -> assessmentWith(), "/shop").afterSingletonsInstantiated();
+        new StrictModeCheck(source, document -> assessmentWith(), new RunningApplication("/shop", ControllerMethods.NONE))
+                .afterSingletonsInstantiated();
 
         assertThat(requestSeen.get().getContextPath()).isEqualTo("/shop");
     }
