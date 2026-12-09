@@ -27,6 +27,10 @@ class FindingGroupsTest {
                   responses: {'200': {description: OK}}
                 post:
                   responses: {'201': {description: Created}}
+              /customers:
+                get:
+                  operationId: list_2
+                  responses: {'200': {description: OK}}
             """).openApi().orElseThrow());
 
     private static Finding finding(String message, String location) {
@@ -88,6 +92,12 @@ class FindingGroupsTest {
     }
 
     @Test
+    void leavesOutTheNumberSpringdocAddsToAMethodNameThatIsUsedTwice() {
+        assertThat(FindingGroups.place(new Evidence(RuleInput.OPENAPI, "/paths/~1customers/get"), ORDERS))
+                .isEqualTo("GET /customers (list)");
+    }
+
+    @Test
     void leavesOutTheNameOfAnOperationThatHasNone() {
         assertThat(FindingGroups.place(new Evidence(RuleInput.OPENAPI, "/paths/~1orders/post"), ORDERS))
                 .isEqualTo("POST /orders");
@@ -133,7 +143,7 @@ class FindingGroupsTest {
         List<String> lines = linesOf(findings);
 
         assertThat(lines.stream().filter(line -> line.startsWith("  - GET "))).hasSize(25);
-        assertThat(lines).last().isEqualTo("  - and 5 more, listed in the JSON report");
+        assertThat(lines).last().isEqualTo("  - and 5 more, in the full assessment");
     }
 
     @Test
