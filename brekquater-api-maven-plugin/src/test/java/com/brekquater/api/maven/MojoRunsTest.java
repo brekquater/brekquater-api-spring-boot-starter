@@ -103,6 +103,23 @@ class MojoRunsTest {
     }
 
     @Test
+    void namesTheControllerMethodOfEachOperationItPrints() throws Exception {
+        Files.writeString(project.resolve("openapi.yaml"), """
+                openapi: 3.1.0
+                info: {title: Orders, version: "1.0.0"}
+                paths:
+                  /orders:
+                    get:
+                      operationId: listOrders
+                      responses: {'200': {description: OK}}
+                """);
+
+        check("NONE").execute();
+
+        assertThat(log.infos()).anyMatch(line -> line.contains("  - GET /orders (listOrders)"));
+    }
+
+    @Test
     void failsTheBuildForFindingsOfTheChosenSeverityOrWorse() {
         assertThatThrownBy(check("MINOR")::execute)
                 .isInstanceOf(MojoFailureException.class)

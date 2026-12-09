@@ -53,14 +53,15 @@ public final class FindingGroups {
      * Returns the lines of one group: what is wrong, the fix, the rule's page, then each place.
      *
      * @param accepted tells whether a finding was accepted, which the place of that finding says
+     * @param names the controller method behind each operation, written after its place
      */
-    public static List<String> lines(Group group, Predicate<Finding> accepted) {
+    public static List<String> lines(Group group, Predicate<Finding> accepted, OperationNames names) {
         Finding first = group.first();
         List<String> lines = new ArrayList<>();
         lines.add(first.severity() + " " + first.ruleId() + count(group) + ": " + oneLine(first.message(), MOST_QUOTED_CHARACTERS));
         lines.add(INDENT + "fix: " + oneLine(first.remediation(), MOST_FIX_CHARACTERS));
         lines.add(INDENT + "doc: " + first.docUrl());
-        group.findings().stream().limit(MOST_PLACES).forEach(finding -> lines.add(placeLine(finding, group, accepted)));
+        group.findings().stream().limit(MOST_PLACES).forEach(finding -> lines.add(placeLine(finding, group, accepted, names)));
         if (group.findings().size() > MOST_PLACES) {
             lines.add(INDENT + "- and " + (group.findings().size() - MOST_PLACES) + " more, listed in the JSON report");
         }
@@ -72,27 +73,37 @@ public final class FindingGroups {
     }
 
     // A finding whose message differs from the group's keeps it, so that grouping loses nothing.
-    private static String placeLine(Finding finding, Group group, Predicate<Finding> accepted) {
+    private static String placeLine(Finding finding, Group group, Predicate<Finding> accepted, OperationNames names) {
         String own = finding.message().equals(group.first().message())
                 ? ""
                 : ": " + oneLine(finding.message(), MOST_QUOTED_CHARACTERS);
         String mark = accepted.test(finding) ? " (accepted)" : "";
-        return INDENT + "- " + place(finding.evidence()) + own + mark;
+        return INDENT + "- " + place(finding.evidence(), names) + own + mark;
     }
 
-    /** Returns where a finding is: {@code GET /orders} for an operation, and the evidence as written for the rest. */
-    public static String place(Evidence evidence) {
+    /**
+     * Returns where a finding is: {@code GET /orders (listOrders)} for an operation, with the name of its controller
+     * method when the document gives one, and the evidence as written for the rest.
+     */
+    public static String place(Evidence evidence, OperationNames names) {
         String location = oneLine(evidence.location(), MOST_QUOTED_CHARACTERS);
         Matcher operation = OPERATION.matcher(location);
         if (operation.matches()) {
-            return operation.group(2).toUpperCase(Locale.ROOT) + " " + path(operation.group(1)) + inside(operation.group(3));
+            return operation(operation, names) + inside(operation.group(3));
         }
         Matcher path = PATH.matcher(location);
         return path.matches() ? "path " + path(path.group(1)) : location;
     }
 
+    private static String operation(Matcher operation, OperationNames names) {
+        String method = operation.group(2).toUpperCase(Locale.ROOT);
+        String path = path(operation.group(1));
+        String name = names.of(method, path).map(id -> " (" + oneLine(id, MOST_QUOTED_CHARACTERS) + ")").orElse("");
+        return method + " " + path + name;
+    }
+
     private static String inside(String rest) {
-        return rest == null ? "" : " (" + rest.substring(1) + ")";
+        return rest == null ? "" : " at " + rest.substring(1);
     }
 
     // JSON Pointer escapes a slash as ~1 and a tilde as ~0.

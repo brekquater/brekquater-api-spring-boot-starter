@@ -8,6 +8,7 @@ import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.Rule;
 import com.brekquater.api.rules.report.Assessment;
 import com.brekquater.api.rules.report.FindingGroups;
+import com.brekquater.api.rules.report.OperationNames;
 import com.brekquater.api.rules.report.ReportWriter;
 import java.io.File;
 import java.io.IOException;
@@ -69,7 +70,7 @@ public final class CheckMojo extends AssessingMojo {
         writeSarif(assessed, gate);
         AssessmentResult result = assessed.assessment().result();
         List<String> gaps = gaps(result, gate.gatedRules(settings), reports);
-        print(assessed.assessment(), gate);
+        print(assessed, gate);
         ConsoleSummary.accepted(accepted, assessed.keys(), result.skippedRules()).ifPresent(getLog()::info);
         gaps.forEach(getLog()::warn);
         getLog().info("Reports written to " + reportFile + " and " + sarifFile);
@@ -116,18 +117,20 @@ public final class CheckMojo extends AssessingMojo {
         }
     }
 
-    private void print(Assessment assessment, Gate gate) {
+    private void print(Assessed assessed, Gate gate) {
+        Assessment assessment = assessed.assessment();
         AssessmentResult result = assessment.result();
+        OperationNames names = OperationNames.of(assessed.document().context());
         getLog().info(ConsoleSummary.headline(assessment));
-        FindingGroups.of(result.findings()).forEach(group -> print(group, gate));
+        FindingGroups.of(result.findings()).forEach(group -> print(group, gate, names));
         ConsoleSummary.notRun(result.skippedRules()).ifPresent(getLog()::info);
         result.failedRules().forEach(
                 failed -> getLog().warn(failed.ruleId() + " failed with " + failed.error() + " and was left out."));
     }
 
     // One message per group, so a fix is printed once however many places need it.
-    private void print(FindingGroups.Group group, Gate gate) {
-        String text = String.join("\n", FindingGroups.lines(group, gate.accepted()));
+    private void print(FindingGroups.Group group, Gate gate, OperationNames names) {
+        String text = String.join("\n", FindingGroups.lines(group, gate.accepted(), names));
         if (group.findings().stream().anyMatch(gate::fails)) {
             getLog().warn(text);
         } else {
