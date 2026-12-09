@@ -7,6 +7,7 @@ import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.Rule;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.apache.maven.plugin.MojoFailureException;
@@ -31,6 +32,14 @@ record Gate(FailOn failOn, Predicate<Finding> accepted) {
                 .collect(Collectors.toSet());
     }
 
+    private String failingRules(List<Finding> findings) {
+        return findings.stream().filter(this::fails)
+                .collect(Collectors.groupingBy(Finding::ruleId, TreeMap::new, Collectors.counting()))
+                .entrySet().stream()
+                .map(entry -> entry.getKey() + " x" + entry.getValue())
+                .collect(Collectors.joining(", "));
+    }
+
     void enforce(List<Finding> findings, List<String> gaps) throws MojoFailureException {
         if (failOn == FailOn.NONE) {
             return;
@@ -41,8 +50,9 @@ record Gate(FailOn failOn, Predicate<Finding> accepted) {
                     + String.join(" ", gaps) + " Findings of that severity or worse: " + failing + ".");
         }
         if (failing > 0) {
-            throw new MojoFailureException("Findings of severity " + failOn + " or worse: " + failing
-                    + ". Fix or suppress them, accept them with the accept goal, or change failOn.");
+            throw new MojoFailureException("Findings of severity " + failOn + " or worse: " + failing + " ("
+                    + failingRules(findings) + "). Each rule's fix is printed above. Fix them, accept them with the "
+                    + "accept goal, or change failOn.");
         }
     }
 }

@@ -14,9 +14,4 @@ public interface ReportWriter {
     static ReportWriter json() {
         return new JsonReportWriter();
     }
-
-    /** Returns the writer of the compact text an AI agent reads to fix the findings. */
-    static ReportWriter agent() {
-        return new AgentReportWriter();
-    }
 }
