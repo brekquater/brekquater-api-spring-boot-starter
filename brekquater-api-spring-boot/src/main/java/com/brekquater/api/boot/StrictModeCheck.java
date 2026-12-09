@@ -47,23 +47,15 @@ final class StrictModeCheck implements SmartInitializingSingleton {
                 .filter(finding -> finding.severity() == Severity.BLOCKER)
                 .toList();
         if (!blockers.isEmpty()) {
-            throw new StrictModeViolationException(blockers, namesOf(document, application.controllers()));
+            throw new StrictModeViolationException(blockers, namesOf(document));
         }
         LOGGER.info("Strict mode found no blocker findings.");
     }
 
-    /**
-     * What strict mode knows of the application it checks.
-     *
-     * @param contextPath the servlet context path, which the document is requested under
-     * @param controllers the controller method behind each operation
-     */
-    record RunningApplication(String contextPath, ControllerMethods controllers) {}
-
     // The assessment already warned when the document cannot be read, so a second warning would only repeat it.
-    private static OperationNames namesOf(Optional<OpenApiDocument> document, ControllerMethods controllers) {
+    private OperationNames namesOf(Optional<OpenApiDocument> document) {
         return document.flatMap(found -> ApiDocument.fromJson(found.json(), warning -> {}))
-                .map(read -> OperationNames.of(read.context(), controllers::serving))
+                .map(read -> OperationNames.of(read.context(), application.controllers()::serving))
                 .orElse(OperationNames.NONE);
     }
 }

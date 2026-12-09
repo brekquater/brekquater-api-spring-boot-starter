@@ -25,38 +25,36 @@ public final class OperationNames {
 
     private static final Pattern NUMBERED = Pattern.compile("(.+)_\\d+");
 
-    private final Map<String, String> operationIds;
+    private final Map<String, String> names;
 
-    private OperationNames(Map<String, String> operationIds) {
-        this.operationIds = operationIds;
+    private OperationNames(Map<String, String> names) {
+        this.names = names;
     }
 
     /** Returns the names of the operations of a document, leaving out those that declare no {@code operationId}. */
     public static OperationNames of(OpenApiContext document) {
-        Map<String, String> operationIds = new HashMap<>();
-        for (ApiOperation operation : document.operations()) {
-            operation.operationId().ifPresent(id -> operationIds.put(key(operation.method().name(), operation.path()), methodName(id)));
-        }
-        return new OperationNames(Map.copyOf(operationIds));
+        return of(document, operation -> Optional.empty());
     }
 
     /**
-     * Returns the names of the operations of a document, preferring the controller method that a running application
-     * says serves an operation over the {@code operationId} the document gives it.
+     * Returns the names of the operations of a document, preferring what the caller knows of the code.
      *
-     * @param document the assessed document
-     * @param served tells which controller method serves an operation, when the application knows
+     * @param document the document
+     * @param handlers names the controller method behind an operation when the caller can tell, as
+     *     {@code OrdersController#listOrders}; the {@code operationId} names the operations it cannot
      */
-    public static OperationNames of(OpenApiContext document, Function<ApiOperation, Optional<String>> served) {
-        Map<String, String> names = new HashMap<>(of(document).operationIds);
+    public static OperationNames of(OpenApiContext document, Function<ApiOperation, Optional<String>> handlers) {
+        Map<String, String> names = new HashMap<>();
         for (ApiOperation operation : document.operations()) {
-            served.apply(operation).ifPresent(name -> names.put(key(operation.method().name(), operation.path()), name));
+            handlers.apply(operation)
+                    .or(() -> operation.operationId().map(OperationNames::methodName))
+                    .ifPresent(name -> names.put(key(operation.method().name(), operation.path()), name));
         }
         return new OperationNames(Map.copyOf(names));
     }
 
     Optional<String> of(String method, String path) {
-        return Optional.ofNullable(operationIds.get(key(method, path)));
+        return Optional.ofNullable(names.get(key(method, path)));
     }
 
     private static String methodName(String operationId) {

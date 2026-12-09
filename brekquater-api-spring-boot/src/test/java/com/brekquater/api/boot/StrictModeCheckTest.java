@@ -115,8 +115,8 @@ class StrictModeCheckTest {
                 .containsOnlyOnce("  fix: Protect it.");
     }
 
-    private static StrictModeCheck.RunningApplication application(String contextPath) {
-        return new StrictModeCheck.RunningApplication(contextPath, ControllerMethods.NONE);
+    private static RunningApplication application(String contextPath) {
+        return new RunningApplication(contextPath, ControllerMethods.NONE);
     }
 
     @Test
@@ -129,7 +129,7 @@ class StrictModeCheckTest {
                  "paths":{"/orders":{"get":{"operationId":"listOrders_1","responses":{"200":{"description":"OK"}}}}}}
                 """, "fingerprint"));
         StrictModeCheck check = new StrictModeCheck(served, document -> assessmentWith(finding(Severity.BLOCKER)),
-                new StrictModeCheck.RunningApplication("", ControllerMethods.of(Stream.of(mapping))));
+                new RunningApplication("", ControllerMethods.of(Stream.of(mapping))));
 
         StrictModeViolationException violation = catchThrowableOfType(
                 StrictModeViolationException.class, check::afterSingletonsInstantiated);
