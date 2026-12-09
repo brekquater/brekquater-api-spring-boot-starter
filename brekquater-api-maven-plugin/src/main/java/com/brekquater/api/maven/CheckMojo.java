@@ -118,18 +118,19 @@ public final class CheckMojo extends AssessingMojo {
     private void print(Assessment assessment, Gate gate) {
         AssessmentResult result = assessment.result();
         getLog().info(ConsoleSummary.headline(assessment));
-        result.findings().forEach(finding -> print(finding, gate));
+        FindingGroups.of(result.findings()).forEach(group -> print(group, gate));
         ConsoleSummary.notRun(result.skippedRules()).ifPresent(getLog()::info);
         result.failedRules().forEach(
                 failed -> getLog().warn(failed.ruleId() + " failed with " + failed.error() + " and was left out."));
     }
 
-    private void print(Finding finding, Gate gate) {
-        if (gate.fails(finding)) {
-            getLog().warn(ConsoleSummary.line(finding));
+    // One message per group, so a fix is printed once however many places need it.
+    private void print(FindingGroups.Group group, Gate gate) {
+        String text = String.join("\n", FindingGroups.lines(group, gate.accepted()));
+        if (group.findings().stream().anyMatch(gate::fails)) {
+            getLog().warn(text);
         } else {
-            String mark = gate.accepted().test(finding) ? "(accepted) " : "";
-            getLog().info(mark + ConsoleSummary.line(finding));
+            getLog().info(text);
         }
     }
 }

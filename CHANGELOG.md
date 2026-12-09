@@ -17,6 +17,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- The `check` goal prints findings once for each rule with the fix and the rule's page, then one line for each place (`GET /orders` instead of a JSON Pointer), and its failure message names the failing rules with their counts. An AI agent asked to fix the findings can act on the build output alone, in a fraction of the tokens
 - `BQ-TST-003` no longer reports a broken architecture rule; `BQ-ARC-001` does. A finding you accepted under `BQ-TST-003` for one shows as new.
 
 ## [0.2.0] - 2026-12-06

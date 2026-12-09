@@ -23,13 +23,6 @@ final class ConsoleSummary {
                 + counts(assessment.result().findings()) + ".";
     }
 
-    static String line(Finding finding) {
-        String location = finding.evidence().location();
-        String place = location.isEmpty() ? "" : " at " + location;
-        return finding.severity() + " " + finding.ruleId() + place + ": " + finding.message() + " "
-                + finding.docUrl();
-    }
-
     /**
      * Says how many findings are accepted, and how many accepted entries matched nothing, or nothing when the project
      * has accepted none.

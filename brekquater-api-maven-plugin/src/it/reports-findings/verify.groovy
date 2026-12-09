@@ -18,5 +18,7 @@ assert summaryResult.locations[0].physicalLocation.artifactLocation.uri.endsWith
 
 def log = new File(basedir, 'build.log').text
 assert log.contains('API assessment: score ')
-assert log.contains('BQ-EVO-001 at /paths/~1orders/delete')
+assert log.contains('BQ-EVO-001')
+assert log.contains('  - DELETE /orders')
+assert log.contains('  fix: ')
 assert !log.contains('SLF4J')

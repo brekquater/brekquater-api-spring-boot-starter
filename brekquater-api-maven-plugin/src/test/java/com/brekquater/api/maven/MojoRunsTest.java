@@ -180,7 +180,7 @@ class MojoRunsTest {
         log.infos().clear();
         check("MINOR").execute();
 
-        assertThat(log.infos()).anyMatch(line -> line.startsWith("(accepted) "))
+        assertThat(log.infos()).anyMatch(line -> line.contains(" (accepted)"))
                 .anyMatch(line -> line.startsWith("Accepted findings, which do not fail the build: "));
     }
 
@@ -270,6 +270,6 @@ class MojoRunsTest {
 
         check("MINOR").execute();
 
-        assertThat(log.infos()).anyMatch(line -> line.startsWith("(accepted) "));
+        assertThat(log.infos()).anyMatch(line -> line.contains(" (accepted)"));
     }
 }
