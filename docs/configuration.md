@@ -73,8 +73,8 @@ brekquater:
   BLOCKER BQ-SEC-001 x2: Operation declares no security and is not marked public.
     fix: Add @SecurityRequirement(name = "...") to the operation or declare security for the whole API on the OpenAPI bean. ...
     doc: https://starter.brekquater.com/api/rules/BQ-SEC-001
-    - GET /orders
-    - POST /orders
+    - GET /orders (listOrders)
+    - POST /orders (createOrder)
   ```
 - It does not depend on the panel mode or the profile: it also runs where the panel is disabled.
 - Without it, nothing is assessed at startup; the assessment runs on the first request.

@@ -5,8 +5,11 @@ package com.brekquater.api.boot;
 
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.Severity;
+import com.brekquater.api.rules.openapi.ApiDocument;
 import com.brekquater.api.rules.report.Assessment;
+import com.brekquater.api.rules.report.OperationNames;
 import java.util.List;
+import java.util.Optional;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.SmartInitializingSingleton;
@@ -35,7 +38,8 @@ final class StrictModeCheck implements SmartInitializingSingleton {
 
     @Override
     public void afterSingletonsInstantiated() {
-        Assessment assessment = service.assess(source.fetch(StartupDocumentRequest.create(contextPath)));
+        Optional<OpenApiDocument> document = source.fetch(StartupDocumentRequest.create(contextPath));
+        Assessment assessment = service.assess(document);
         if (assessment.result().document().isEmpty()) {
             LOGGER.warn("Strict mode found no OpenAPI document, so only the build reports were checked.");
         }
@@ -43,8 +47,15 @@ final class StrictModeCheck implements SmartInitializingSingleton {
                 .filter(finding -> finding.severity() == Severity.BLOCKER)
                 .toList();
         if (!blockers.isEmpty()) {
-            throw new StrictModeViolationException(blockers);
+            throw new StrictModeViolationException(blockers, namesOf(document));
         }
         LOGGER.info("Strict mode found no blocker findings.");
+    }
+
+    // The assessment already warned when the document cannot be read, so a second warning would only repeat it.
+    private static OperationNames namesOf(Optional<OpenApiDocument> document) {
+        return document.flatMap(found -> ApiDocument.fromJson(found.json(), warning -> {}))
+                .map(read -> OperationNames.of(read.context()))
+                .orElse(OperationNames.NONE);
     }
 }
