@@ -44,10 +44,15 @@ A place names the controller method from the operation's `operationId`. Findings
 Write the document with the [springdoc Gradle plugin](https://github.com/springdoc/springdoc-openapi-gradle-plugin), then run the jar after it:
 
 ```kotlin
+repositories {
+    mavenCentral()
+}
+
 val apiCheck by configurations.creating
 
 dependencies {
-    apiCheck("com.brekquater:brekquater-api-cli:<version>:all")
+    // The -all jar holds everything it needs, so nothing else goes on the class path.
+    apiCheck("com.brekquater:brekquater-api-cli:<version>:all") { isTransitive = false }
 }
 
 tasks.register<JavaExec>("checkApi") {
