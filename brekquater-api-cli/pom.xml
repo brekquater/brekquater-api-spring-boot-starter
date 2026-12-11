@@ -18,6 +18,11 @@
   <name>Brekquater API CLI</name>
   <description>Checks an OpenAPI file against the Brekquater API design rules from the command line.</description>
 
+  <properties>
+    <!-- main ends the JVM, so JaCoCo can never count its lines; BrekquaterApiCliTest runs it in a child JVM. -->
+    <sonar.coverage.exclusions>**/BrekquaterApiCli.java</sonar.coverage.exclusions>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>com.brekquater</groupId>

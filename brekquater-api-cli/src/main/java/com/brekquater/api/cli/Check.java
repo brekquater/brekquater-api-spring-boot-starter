@@ -27,6 +27,15 @@ import java.util.stream.Collectors;
 /** One run of the rules over one document, printed for a reader who has to fix what it finds. */
 final class Check {
 
+    /** The check passed, or found nothing serious enough to fail it. */
+    static final int PASSED = 0;
+
+    /** Findings of the {@code --fail-on} severity or worse were found, or the check was incomplete. */
+    static final int FAILED = 1;
+
+    /** The arguments were wrong or the document could not be read, so nothing was checked. */
+    static final int NOT_CHECKED = 2;
+
     private final Arguments arguments;
     private final PrintStream out;
     private final PrintStream err;
@@ -37,12 +46,26 @@ final class Check {
         this.err = err;
     }
 
-    int run() {
+    /** Checks the document the arguments name with every rule on the class path, and returns the exit status. */
+    static int run(List<String> arguments, PrintStream out, PrintStream err) {
+        Arguments parsed;
+        try {
+            parsed = Arguments.parse(arguments);
+        } catch (IllegalArgumentException mistake) {
+            err.println(mistake.getMessage());
+            err.println(Arguments.USAGE);
+            return NOT_CHECKED;
+        }
+        return new Check(parsed, out, err).run(RuleRegistry.fromServiceLoader());
+    }
+
+    /** Runs these rules and returns the exit status. */
+    int run(RuleRegistry rules) {
         Optional<ApiDocument> document = read();
         if (document.isEmpty()) {
-            return BrekquaterApiCli.NOT_CHECKED;
+            return NOT_CHECKED;
         }
-        AssessmentResult result = new RuleEngine(RuleRegistry.fromServiceLoader())
+        AssessmentResult result = new RuleEngine(rules)
                 .assess(AssessmentContext.of(document.get().context()));
         print(result, OperationNames.of(document.get().context()));
         return verdict(result);
@@ -72,7 +95,7 @@ final class Check {
 
     private int verdict(AssessmentResult result) {
         if (arguments.failOn().isEmpty()) {
-            return BrekquaterApiCli.PASSED;
+            return PASSED;
         }
         Optional<String> gap = gap(result);
         gap.ifPresent(reason -> err.println("The check is incomplete, so it cannot pass: " + reason));
@@ -81,7 +104,7 @@ final class Check {
             err.println("Findings of severity " + arguments.failOn().get() + " or worse: " + failing.size() + " ("
                     + byRule(failing) + "). Each rule's fix is printed above.");
         }
-        return gap.isEmpty() && failing.isEmpty() ? BrekquaterApiCli.PASSED : BrekquaterApiCli.FAILED;
+        return gap.isEmpty() && failing.isEmpty() ? PASSED : FAILED;
     }
 
     // A document with no operations, or a rule that crashed, would otherwise look like an API with nothing wrong.
