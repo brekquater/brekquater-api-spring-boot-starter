@@ -117,6 +117,7 @@ Spring MVC only. WebFlux and Spring Boot 3.x are not supported.
 | `brekquater-api-spring-boot-starter` | The one dependency you add. It contains no code. |
 | `brekquater-api-spring-boot` | Auto-configuration, endpoint, panel and report reading. |
 | `brekquater-api-maven-plugin` | The same rules in a Maven build. |
+| `brekquater-api-cli` | The same rules from the command line, for Gradle, commit hooks and coding agents. |
 | `brekquater-api-rules` | Rules, rule engine and scoring. Pure Java, no Spring. |
 | `brekquater-api-demo` | Sample application and integration test. Not published. |
 
