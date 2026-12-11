@@ -44,6 +44,7 @@
   <modules>
     <module>brekquater-api-rules</module>
     <module>brekquater-api-maven-plugin</module>
+    <module>brekquater-api-cli</module>
     <module>brekquater-api-spring-boot</module>
     <module>brekquater-api-spring-boot-starter</module>
     <module>brekquater-api-demo</module>
@@ -92,6 +93,7 @@
     <!-- The Maven APIs the plugin is compiled against. The plugin itself runs on Maven 3.9.0 or later. -->
     <maven-api.version>3.10.2</maven-api.version>
     <maven-plugin-tools.version>3.16.0</maven-plugin-tools.version>
+    <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
     <maven-invoker-plugin.version>3.10.1</maven-invoker-plugin.version>
 
     <!--

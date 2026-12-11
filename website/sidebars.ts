@@ -25,6 +25,7 @@ const sidebars: SidebarsConfig = {
     'reports',
     'versioning',
     'maven-plugin',
+    'cli',
     {
       type: 'category',
       label: 'Rules',
