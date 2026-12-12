@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /** {@link ApiOperation} backed by a swagger-models {@link Operation} (Adapter pattern). */
@@ -28,6 +29,7 @@ final class SwaggerOperation implements ApiOperation {
 
     private static final String PATHS = "paths";
     private static final String SECURITY = "security";
+    private static final String PARAMETERS = "parameters";
     private static final String REQUEST_BODY = "requestBody";
     private static final String CONTENT = "content";
     private static final String IGNORE_EXTENSION = "x-brekquater-ignore";
@@ -92,16 +94,26 @@ final class SwaggerOperation implements ApiOperation {
 
     @Override
     public List<ApiParameter> parameters() {
-        List<Parameter> own = resolved(Optional.ofNullable(operation.getParameters()).orElse(List.of()));
-        Stream<Parameter> inherited = resolved(pathItemParameters).stream()
+        List<Located> own = resolved(
+                Optional.ofNullable(operation.getParameters()).orElse(List.of()), pointer().append(PARAMETERS));
+        Stream<Located> inherited = resolved(pathItemParameters, JsonPointer.root().append(PATHS).append(path)
+                        .append(PARAMETERS))
+                .stream()
                 .filter(shared -> own.stream().noneMatch(redefined -> isSameParameter(shared, redefined)));
-        return Stream.concat(inherited, own.stream())
-                .map(parameter -> new ApiParameter(
-                        parameter.getName(),
-                        parameter.getIn(),
-                        Optional.ofNullable(parameter.getDescription()),
-                        boundedAbove(parameter)))
-                .toList();
+        return Stream.concat(inherited, own.stream()).map(SwaggerOperation::view).toList();
+    }
+
+    /** A parameter, and where it is written. */
+    private record Located(Parameter parameter, JsonPointer pointer) {}
+
+    private static ApiParameter view(Located located) {
+        Parameter parameter = located.parameter();
+        return new ApiParameter(
+                parameter.getName(),
+                parameter.getIn(),
+                Optional.ofNullable(parameter.getDescription()),
+                boundedAbove(parameter),
+                located.pointer());
     }
 
     // A schema behind a $ref is not followed, so it counts as bounded rather than report what may be fine.
@@ -110,17 +122,20 @@ final class SwaggerOperation implements ApiOperation {
                 && (parameter.getSchema().get$ref() != null || SchemaShapes.boundedAbove(parameter.getSchema()));
     }
 
-    private List<Parameter> resolved(List<Parameter> declared) {
-        return declared.stream()
-                .filter(Objects::nonNull)
-                .map(components::resolve)
-                .filter(parameter -> parameter.getName() != null && parameter.getIn() != null)
+    // The position is counted before anything is left out, so that the pointer names the entry as written.
+    private List<Located> resolved(List<Parameter> declared, JsonPointer list) {
+        return IntStream.range(0, declared.size())
+                .filter(index -> declared.get(index) != null)
+                .mapToObj(index -> new Located(
+                        components.resolve(declared.get(index)), list.append(String.valueOf(index))))
+                .filter(located -> located.parameter().getName() != null && located.parameter().getIn() != null)
                 .toList();
     }
 
     // OpenAPI identifies a parameter by its name and location; the operation's own one replaces the path's.
-    private static boolean isSameParameter(Parameter first, Parameter second) {
-        return first.getName().equals(second.getName()) && first.getIn().equals(second.getIn());
+    private static boolean isSameParameter(Located first, Located second) {
+        return first.parameter().getName().equals(second.parameter().getName())
+                && first.parameter().getIn().equals(second.parameter().getIn());
     }
 
     @Override

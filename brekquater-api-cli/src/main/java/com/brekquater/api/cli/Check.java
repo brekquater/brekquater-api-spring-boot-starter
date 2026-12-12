@@ -39,6 +39,12 @@ final class Check {
     /** The arguments were wrong or a file could not be read or written, so nothing was checked. */
     static final int NOT_CHECKED = 2;
 
+    private static final String HELP = "--help";
+    private static final String SHORT_HELP = "-h";
+    private static final String VERSION = "--version";
+    // The version is in the jar's manifest, which classes run from a directory, as in tests, do not have.
+    private static final String UNPACKAGED = "unpackaged";
+
     private final Arguments arguments;
     private final PrintStream out;
     private final PrintStream err;
@@ -69,6 +75,15 @@ final class Check {
 
     /** Checks the document the arguments name with the rules on the class path, and returns the exit status. */
     static int run(List<String> arguments, PrintStream out, PrintStream err) {
+        if (arguments.equals(List.of(HELP)) || arguments.equals(List.of(SHORT_HELP))) {
+            out.println(Arguments.USAGE);
+            out.println("Options are explained at https://starter.brekquater.com/api/cli");
+            return PASSED;
+        }
+        if (arguments.equals(List.of(VERSION))) {
+            out.println("brekquater-api-cli " + version());
+            return PASSED;
+        }
         Arguments parsed;
         try {
             parsed = Arguments.parse(arguments);
@@ -92,7 +107,15 @@ final class Check {
                 .orElse(NOT_CHECKED);
     }
 
+    private static String version() {
+        return Optional.ofNullable(Check.class.getPackage().getImplementationVersion()).orElse(UNPACKAGED);
+    }
+
     private Optional<ApiDocument> read() {
+        if (Files.isDirectory(arguments.document())) {
+            err.println(arguments.document() + " is a directory; give the OpenAPI file in it.");
+            return Optional.empty();
+        }
         if (!Files.isRegularFile(arguments.document())) {
             err.println("There is no OpenAPI document at " + arguments.document() + ".");
             return Optional.empty();

@@ -52,6 +52,9 @@ public final class AcceptedFindings {
         if (!Files.exists(file)) {
             return new AcceptedFindings(List.of());
         }
+        if (Files.isDirectory(file)) {
+            throw new IOException("It is a directory, not a file.");
+        }
         JsonNode root = tree(withoutByteOrderMark(Files.readString(file)));
         if (root.path("schemaVersion").asInt(0) != SCHEMA_VERSION || !root.path("findings").isArray()) {
             throw new IOException("It needs \"schemaVersion\": " + SCHEMA_VERSION + " and a \"findings\" list.");
@@ -108,6 +111,11 @@ public final class AcceptedFindings {
     public AcceptedFindings replacedBy(Collection<FindingKey> found, Predicate<String> ran) {
         return new AcceptedFindings(Stream.concat(found.stream(), keys.stream().filter(key -> !ran.test(key.ruleId())))
                 .toList());
+    }
+
+    /** Returns how many entries belong to rules that did not run, which can be neither matched nor called gone. */
+    public long ofRulesThatDidNotRun(Predicate<String> ran) {
+        return keys.stream().filter(key -> !ran.test(key.ruleId())).count();
     }
 
     /** Returns how many findings are accepted. */

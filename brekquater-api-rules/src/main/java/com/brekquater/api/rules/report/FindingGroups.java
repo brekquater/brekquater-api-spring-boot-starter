@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -32,6 +33,8 @@ public final class FindingGroups {
     private static final Pattern OPERATION =
             Pattern.compile("/paths/([^/]+)/(get|put|post|delete|patch|head|options|trace)(/.*)?");
     private static final Pattern PATH = Pattern.compile("/paths/([^/]+)");
+    private static final Pattern PARAMETER = Pattern.compile("(/parameters/\\d+)(/.*)?");
+    private static final String PARAMETER_SCHEMA = "/schema";
 
     /** The findings that have one fix; the first stands for the rest. */
     public record Group(Finding first, List<Finding> findings) {}
@@ -89,7 +92,8 @@ public final class FindingGroups {
         String location = oneLine(evidence.location(), MOST_QUOTED_CHARACTERS);
         Matcher operation = OPERATION.matcher(location);
         if (operation.matches()) {
-            return operation(operation, names) + inside(operation.group(3));
+            String within = location.substring(0, operation.start(3) < 0 ? location.length() : operation.start(3));
+            return operation(operation, names) + inside(operation.group(3), within, names);
         }
         Matcher path = PATH.matcher(location);
         return path.matches() ? "path " + path(path.group(1)) : location;
@@ -102,8 +106,21 @@ public final class FindingGroups {
         return method + " " + path + name;
     }
 
-    private static String inside(String rest) {
-        return rest == null ? "" : " at " + rest.substring(1);
+    private static String inside(String rest, String operation, OperationNames names) {
+        if (rest == null) {
+            return "";
+        }
+        Matcher parameter = PARAMETER.matcher(rest);
+        Optional<String> name = parameter.matches()
+                ? names.parameterAt(operation + parameter.group(1))
+                : Optional.empty();
+        return name.map(found -> " at parameter " + oneLine(found, MOST_QUOTED_CHARACTERS) + within(parameter.group(2)))
+                .orElse(" at " + rest.substring(1));
+    }
+
+    // The schema of a parameter is what a reader means by the parameter, so it needs no words of its own.
+    private static String within(String rest) {
+        return rest == null || rest.equals(PARAMETER_SCHEMA) ? "" : ", " + rest.substring(1);
     }
 
     // JSON Pointer escapes a slash as ~1 and a tilde as ~0.

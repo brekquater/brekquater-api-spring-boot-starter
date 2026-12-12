@@ -12,20 +12,26 @@ import java.util.Optional;
  * @param name the parameter name
  * @param location where the parameter is sent: {@code query}, {@code path}, {@code header} or {@code cookie}
  * @param description what the parameter means, if the document says
+ * @param boundedAbove whether its schema declares a largest value
+ * @param pointer where the parameter is written: under the operation, or under its path when inherited; the root
+ *     when unknown
  */
-public record ApiParameter(String name, String location, Optional<String> description, boolean boundedAbove) {
+public record ApiParameter(
+        String name, String location, Optional<String> description, boolean boundedAbove, JsonPointer pointer) {
 
     private static final String QUERY = "query";
+    private static final String PATH = "path";
 
     public ApiParameter {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(location, "location");
         Objects.requireNonNull(description, "description");
+        Objects.requireNonNull(pointer, "pointer");
     }
 
-    /** Creates a parameter whose schema declares no largest value. */
+    /** Creates a parameter whose schema declares no largest value, at an unknown place. */
     public ApiParameter(String name, String location, Optional<String> description) {
-        this(name, location, description, false);
+        this(name, location, description, false, JsonPointer.root());
     }
 
     /** Creates a parameter without a description. */
@@ -35,5 +41,9 @@ public record ApiParameter(String name, String location, Optional<String> descri
 
     public boolean inQuery() {
         return QUERY.equals(location);
+    }
+
+    public boolean inPath() {
+        return PATH.equals(location);
     }
 }

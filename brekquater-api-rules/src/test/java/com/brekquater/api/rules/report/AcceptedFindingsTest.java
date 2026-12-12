@@ -24,6 +24,22 @@ import org.junit.jupiter.api.io.TempDir;
 
 class AcceptedFindingsTest {
 
+    @Test
+    void refusesADirectoryAndSaysSo(@TempDir Path directory) {
+        assertThatThrownBy(() -> AcceptedFindings.read(directory, ruleId -> false))
+                .isInstanceOf(IOException.class)
+                .hasMessage("It is a directory, not a file.");
+    }
+
+    @Test
+    void countsTheEntriesOfRulesThatDidNotRun() {
+        AcceptedFindings accepted = AcceptedFindings.of(List.of(
+                new FindingKey("BQ-ARC-002", "surefire-reports", "No test.", "", 0),
+                new FindingKey("BQ-DOC-001", "/paths/~1a/get", "No summary.", "", 0)));
+
+        assertThat(accepted.ofRulesThatDidNotRun("BQ-DOC-001"::equals)).isEqualTo(1);
+    }
+
     @TempDir
     Path project;
 

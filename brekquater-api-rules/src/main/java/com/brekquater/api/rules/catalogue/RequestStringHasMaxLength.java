@@ -6,6 +6,7 @@ package com.brekquater.api.rules.catalogue;
 import com.brekquater.api.rules.ApiSchemaNode;
 import com.brekquater.api.rules.ApiSchemaShape;
 import com.brekquater.api.rules.Explanation;
+import com.brekquater.api.rules.OpenApiContext;
 
 /**
  * BQ-SEC-008: a string a client sends has a longest length. A string with a list of allowed values, a constant or a
@@ -31,7 +32,7 @@ public final class RequestStringHasMaxLength extends RequestLimitRule {
     }
 
     @Override
-    boolean needsLimit(ApiSchemaNode schema) {
+    boolean needsLimit(ApiSchemaNode schema, OpenApiContext document) {
         ApiSchemaShape shape = schema.shape();
         return shape.types().contains(STRING) && shape.enumValues().isEmpty() && shape.format().isEmpty();
     }

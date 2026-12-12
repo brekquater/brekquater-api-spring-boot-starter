@@ -29,6 +29,13 @@ class PanelPageControllerTest {
     }
 
     @Test
+    void redirectsTheBasePathWithASlashToTheSamePage() throws Exception {
+        mvc.perform(get("/brekquater/api/"))
+                .andExpect(status().is(302))
+                .andExpect(header().string("Location", "http://localhost/brekquater/api/index.html"));
+    }
+
+    @Test
     void servesTheStandalonePageAsHtmlThatMayNotBeCached() throws Exception {
         mvc.perform(get("/brekquater/api/index.html"))
                 .andExpect(status().isOk())

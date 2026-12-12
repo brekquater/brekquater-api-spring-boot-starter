@@ -56,6 +56,19 @@ class LimitAndCreationRulesTest {
     }
 
     @Test
+    void leavesOutAPathParameterBecauseItNamesAResource() {
+        RuleFixture result = RuleFixture.evaluate(new RequestNumberHasBounds(), SPEC + """
+                /orders/{id}:
+                  parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+                  get:
+                    parameters: [{name: version, in: path, required: true, schema: {type: integer}}, {name: page, in: query, schema: {type: integer, minimum: 0}}]
+                """.indent(2));
+
+        assertThat(result.failingLocations()).containsExactly("/paths/~1orders~1{id}/get/parameters/1/schema");
+        assertThat(result.applicableTargets()).isEqualTo(1);
+    }
+
+    @Test
     void namesTheServerOwnedFieldsACreationBodyLetsTheClientSet() {
         RuleFixture result = RuleFixture.evaluate(new CreationBodyHasNoServerFields(), SPEC + """
                   /orders:

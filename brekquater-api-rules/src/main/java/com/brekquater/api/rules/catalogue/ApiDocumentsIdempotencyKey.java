@@ -25,8 +25,8 @@ public final class ApiDocumentsIdempotencyKey extends DeclaredRule<List<ApiOpera
 
     private static final Explanation NOT_REPEATABLE = new Explanation(
             "No POST that creates a resource accepts an Idempotency-Key header.",
-            "Accept @RequestHeader(name = \"Idempotency-Key\", required = false) on the POST, and answer a repeated "
-                    + "key with the first result.");
+            "Accept @Parameter(description = \"...\") @RequestHeader(name = \"Idempotency-Key\", required = false) "
+                    + "@Size(max = 64) String key on the POST, and answer a repeated key with the first result.");
 
     /** Creates the rule. */
     public ApiDocumentsIdempotencyKey() {
