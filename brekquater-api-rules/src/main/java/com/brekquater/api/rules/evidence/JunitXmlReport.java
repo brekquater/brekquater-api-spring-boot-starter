@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import javax.xml.stream.XMLStreamReader;
 
 /**
@@ -34,6 +35,9 @@ public final class JunitXmlReport {
         private static final String TEST_CASE = "testcase";
         private static final String SKIPPED_ELEMENT = "skipped";
         private static final Set<String> FAILURE_ELEMENTS = Set.of("failure", "error");
+        private static final Pattern RULE_ID = Pattern.compile("BQ-[A-Z]{3}-[0-9]{3}");
+        private final StringBuilder failureText = new StringBuilder();
+        private boolean insideFailure;
 
         private final List<FailedTest> failed = new ArrayList<>();
         private boolean rootSeen;
@@ -66,7 +70,18 @@ public final class JunitXmlReport {
         }
 
         @Override
+        public void text(String text) {
+            if (insideFailure) {
+                failureText.append(text);
+            }
+        }
+
+        @Override
         public void end(String name) {
+            if (FAILURE_ELEMENTS.contains(name) && insideFailure) {
+                insideFailure = false;
+                markQuotedFindings();
+            }
             if (name.equals(TEST_CASE) && insideTestCase) {
                 count();
                 insideTestCase = false;
@@ -84,9 +99,25 @@ public final class JunitXmlReport {
             rootSeen = true;
         }
 
+        // A test of the assessment fails by printing what was found: in its message, or in the stack trace when strict
+        // mode stops the application. Reporting that test as a finding would make it fail again on its own report.
+        private void markQuotedFindings() {
+            if (RULE_ID.matcher(failureText).find()) {
+                testCase = new FailedTest(
+                        testCase.className(),
+                        testCase.name(),
+                        testCase.architectureViolation(),
+                        testCase.brokenRule(),
+                        true);
+            }
+        }
+
         private void fail(XMLStreamReader element) {
             currentFailed = true;
             String message = attribute(element, "message");
+            insideFailure = true;
+            failureText.setLength(0);
+            failureText.append(message);
             if (ArchitectureMarks.isViolation(attribute(element, "type"), message)) {
                 testCase = new FailedTest(
                         testCase.className(), testCase.name(), true, ArchitectureMarks.brokenRule(message));

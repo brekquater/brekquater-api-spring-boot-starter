@@ -18,7 +18,9 @@ import java.util.List;
 
 /**
  * BQ-TST-003: no test failed or ended with an error. Each test that ran is a target; skipped tests are not, and broken
- * architecture rules are left to BQ-ARC-001, so that each failure counts once.
+ * architecture rules are left to BQ-ARC-001, so that each failure counts once. A test that failed by reporting this
+ * catalogue's findings is left out: those findings are in the assessment already, and reporting the test as well
+ * would keep it failing on its own report.
  */
 public final class TestsPass implements Rule {
 
@@ -49,7 +51,7 @@ public final class TestsPass implements Rule {
 
     private RuleResult evaluate(TestResults results) {
         List<Finding> findings = results.failed().stream()
-                .filter(test -> !test.architectureViolation())
+                .filter(test -> !test.architectureViolation() && !test.quotesFindings())
                 .map(this::finding)
                 .toList();
         return RuleResult.of(results.passed() + findings.size(), findings);

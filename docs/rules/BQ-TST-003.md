@@ -18,6 +18,8 @@ A failing test is a known defect, or a test nobody trusts any more. Either way, 
 
 A broken ArchUnit or Spring Modulith rule is reported by [BQ-ARC-001](BQ-ARC-001.md) instead, so it counts once.
 
+A test that failed by reporting the starter's own findings is left out: one whose failure message or stack trace names a rule, such as `BQ-DOC-001`. That covers a test that asserts there are no findings, and a context that strict mode stopped. The findings are in the assessment already, and without this the test would keep failing on its own report from the previous run. A test that fails on a count alone (`expected 0 but was 3`) names no rule and is still reported; assert on the findings themselves.
+
 A test that failed and then passed when Surefire reran it (`flakyFailure`) counts as passed, as Surefire itself counts it.
 
 ## Example
