@@ -41,7 +41,7 @@ The second command also says how many accepted findings are still there and how 
 | Exit status | Meaning |
 |---|---|
 | `0` | Passed, or `--fail-on` is `NONE`. |
-| `1` | Findings of the `--fail-on` severity or worse, or the check was incomplete: the document has no operations, or a rule failed to run. |
+| `1` | Findings of the `--fail-on` severity or worse, or the check was incomplete: the document has no operations, a rule failed to run, or it has operations that are not checked. |
 | `2` | Nothing was checked: the arguments are wrong, or a file is missing, unreadable or cannot be written. |
 
 ## What it prints
@@ -83,5 +83,7 @@ tasks.register<JavaExec>("checkApi") {
 ```
 
 ## What it does not do yet
+
+The `query` operations and `additionalOperations` of OpenAPI 3.2 are not checked. The command line names them, and with `--fail-on` the check fails as incomplete; the Maven plugin does the same with `failOn`.
 
 The command line checks the document only. Build reports (coverage, test results, vulnerabilities, static analysis), a baseline document for breaking changes, severity and score settings and the JSON and SARIF reports are in the [Maven plugin](maven-plugin.md) and the starter. Ask in an issue if you need one of them here.

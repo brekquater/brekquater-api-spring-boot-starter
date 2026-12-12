@@ -8,8 +8,10 @@ import io.swagger.v3.oas.models.media.Schema;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.MissingNode;
 
@@ -37,6 +39,23 @@ final class WrittenValues {
         return node.isMissingNode() || node.isNull()
                 ? Optional.empty()
                 : Optional.of(JsonValues.MAPPER.treeToValue(node, Object.class));
+    }
+
+    /**
+     * Returns the operations of OpenAPI 3.2 that the model cannot hold, ordered by path.
+     *
+     * <p>ponytail: a path item behind a {@code $ref} is not followed; do that when rules check such operations.
+     */
+    List<String> uncheckedOperations() {
+        return document.path("paths").properties().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .flatMap(path -> uncheckedMethods(path.getValue()).map(method -> method + " " + path.getKey()))
+                .toList();
+    }
+
+    private static Stream<String> uncheckedMethods(JsonNode pathItem) {
+        Stream<String> query = pathItem.has("query") ? Stream.of("QUERY") : Stream.empty();
+        return Stream.concat(query, pathItem.path("additionalOperations").propertyNames().stream().sorted());
     }
 
     /** Returns, by identity, the schemas whose written example the model lost. */
