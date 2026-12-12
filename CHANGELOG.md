@@ -4,6 +4,12 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+The catalogue grows from 87 to 112 rules, and the rules now run outside Maven too: a command line jar and a GitHub Action check an OpenAPI file in any build. Findings are printed once per rule with the fix, and each place names the controller method to change.
+
+- Built against Spring Boot 4.2.0 and springdoc-openapi 3.2.1, as `0.2.0` was. Spring Boot 4.1 applications are still supported.
+
 ### Upgrading from 0.2.0
 
 - New rules can report an API that passed before. A build with `failOn` set to `MINOR`, or a test that expects no findings at all, as in the Brekquater templates, will fail until you fix, accept or disable them. Run the check once and read the list before you upgrade CI.
@@ -154,6 +160,7 @@ The first release. Everything below is new.
 
 - Built against Jackson 3.3.0 and 2.23.0, which include the fix for CVE-2026-110879 (CVSS 9.8, fixed in 3.1.8 and 2.21.8). Spring Boot 4.1.2 still manages 3.1.7 and 2.21.7, and an application's own Spring Boot version decides which Jackson it runs. Until a Spring Boot release manages the fixed versions, set them in your build, for example with the properties `jackson-bom.version` and `jackson-2-bom.version` when you use `spring-boot-starter-parent`.
 
-[Unreleased]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/brekquater/brekquater-api-spring-boot-starter/releases/tag/v0.1.0
