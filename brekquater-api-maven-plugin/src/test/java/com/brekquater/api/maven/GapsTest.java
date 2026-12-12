@@ -19,6 +19,8 @@ import org.junit.jupiter.api.Test;
 
 class GapsTest {
 
+    private static final DocumentSummary UNCHECKED =
+            new DocumentSummary("3.2.0", "Orders API", "1.0.0", 1, List.of("QUERY /orders"));
     private static final DocumentSummary ONE_OPERATION = new DocumentSummary("3.1.0", "Orders API", "1.0.0", 1);
 
     private static AssessmentResult result(DocumentSummary document, BuildReports reports, List<FailedRule> failed) {
@@ -66,5 +68,12 @@ class GapsTest {
 
         assertThat(Gaps.in(result(ONE_OPERATION, BuildReports.none(), failed), List.of(), "BQ-TST-902"::equals))
                 .containsExactly("BQ-TST-902 failed to run.");
+    }
+
+    @Test
+    void namesTheOperationsThatNoRuleChecksAndNothingForAWholeDocument() {
+        assertThat(Gaps.unchecked(result(UNCHECKED, BuildReports.none(), List.of())))
+                .containsExactly("Not checked: QUERY /orders.");
+        assertThat(Gaps.unchecked(result(ONE_OPERATION, BuildReports.none(), List.of()))).isEmpty();
     }
 }

@@ -4,6 +4,7 @@
 package com.brekquater.api.cli;
 
 import com.brekquater.api.rules.AssessmentResult;
+import com.brekquater.api.rules.DocumentSummary;
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.report.FindingGroups;
 import com.brekquater.api.rules.report.OperationNames;
@@ -28,8 +29,16 @@ record Printout(PrintStream out, PrintStream err) {
         FindingGroups.of(shown)
                 .forEach(group -> FindingGroups.lines(group, found::isAccepted, names).forEach(out::println));
         accepted(found);
+        unchecked(result);
         result.failedRules().forEach(
                 failed -> err.println(failed.ruleId() + " failed with " + failed.error() + " and was left out."));
+    }
+
+    private void unchecked(AssessmentResult result) {
+        result.document()
+                .map(DocumentSummary::uncheckedOperations)
+                .filter(operations -> !operations.isEmpty())
+                .ifPresent(operations -> err.println("Not checked: " + String.join(", ", operations) + "."));
     }
 
     // Says what changed since the findings were accepted: how much is still there, and how much is gone.

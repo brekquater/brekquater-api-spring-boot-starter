@@ -241,6 +241,27 @@ class BrekquaterApiCliTest {
         return Check.run(List.of(arguments), stream(out), stream(err));
     }
 
+    @Test
+    void reportsTheOperationsOfOpenApi32ThatItDoesNotCheckAndCannotPass() throws IOException {
+        String document = write("""
+                openapi: 3.2.0
+                info: {title: Orders API, version: "1.0.0"}
+                paths:
+                  /orders:
+                    get: {responses: {'200': {description: OK}}}
+                    query: {responses: {'200': {description: OK}}}
+                    additionalOperations:
+                      PURGE: {responses: {'204': {description: Gone}}}
+                """);
+        String accepted = directory.resolve("accepted.json").toString();
+
+        assertThat(run(document, "--accepted", accepted, "--accept")).isEqualTo(Check.PASSED);
+        assertThat(run(document, "--accepted", accepted, "--fail-on", "MINOR")).isEqualTo(Check.FAILED);
+        assertThat(err.toString(StandardCharsets.UTF_8))
+                .contains("Not checked: QUERY /orders, PURGE /orders.")
+                .contains("some operations are not checked.");
+    }
+
     private int check(String document, RuleRegistry rules) {
         Arguments arguments = new Arguments(
                 Path.of(document),

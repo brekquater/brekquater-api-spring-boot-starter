@@ -71,7 +71,8 @@ public final class SwaggerOpenApiContext implements OpenApiContext {
                 Optional.ofNullable(openApi.getOpenapi()).orElse(NOT_STATED),
                 info.title().orElse(NOT_STATED),
                 info.version().orElse(NOT_STATED),
-                operations.size());
+                operations.size(),
+                written.uncheckedOperations());
     }
 
     @Override
