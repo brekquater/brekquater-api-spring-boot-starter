@@ -32,7 +32,18 @@ final class SchemaShapes {
                 describesValue(schema, types),
                 properties(schema),
                 Optional.ofNullable(schema.getMaxItems()),
-                maxLength(schema));
+                maxLength(schema),
+                boundedBelow(schema),
+                boundedAbove(schema));
+    }
+
+    // OpenAPI 3.1 writes an exclusive bound as a number of its own, 3.0 as a flag beside minimum or maximum.
+    static boolean boundedBelow(Schema<?> schema) {
+        return schema.getMinimum() != null || schema.getExclusiveMinimumValue() != null;
+    }
+
+    static boolean boundedAbove(Schema<?> schema) {
+        return schema.getMaximum() != null || schema.getExclusiveMaximumValue() != null;
     }
 
     // A string constant is as long as it is, so it needs no maxLength of its own.
@@ -70,7 +81,8 @@ final class SchemaShapes {
                 merged.defined(),
                 merged.required(),
                 merged.complete(),
-                Optional.ofNullable(schema.getDiscriminator()).map(discriminator -> discriminator.getPropertyName()));
+                Optional.ofNullable(schema.getDiscriminator()).map(discriminator -> discriminator.getPropertyName()),
+                merged.readOnly());
     }
 
     // "visited" holds the refs on the current branch, so schemas that refer to each other end the walk.
@@ -90,7 +102,9 @@ final class SchemaShapes {
         demanded.addAll(inEvery(either));
         all.addAll(either);
         all.forEach(branch -> defined.addAll(branch.defined()));
-        return new Merged(defined, demanded, all.stream().allMatch(Merged::complete));
+        Set<String> readOnly = new HashSet<>(ownReadOnlyProperties(schema));
+        all.forEach(branch -> readOnly.addAll(branch.readOnly()));
+        return new Merged(defined, demanded, all.stream().allMatch(Merged::complete), readOnly);
     }
 
     private Merged mergeReference(String reference, Set<String> visited) {
@@ -122,14 +136,23 @@ final class SchemaShapes {
         return properties.keySet().stream().map(String::valueOf).toList();
     }
 
+    private static List<String> ownReadOnlyProperties(Schema<?> schema) {
+        Map<?, ?> properties = schema.getProperties() == null ? Map.of() : schema.getProperties();
+        return properties.entrySet().stream()
+                .filter(entry -> entry.getValue() instanceof Schema<?> property
+                        && Boolean.TRUE.equals(property.getReadOnly()))
+                .map(entry -> String.valueOf(entry.getKey()))
+                .toList();
+    }
+
     private static Set<String> required(Schema<?> schema) {
         return schema.getRequired() == null ? Set.of() : new HashSet<>(schema.getRequired());
     }
 
-    private record Merged(Set<String> defined, Set<String> required, boolean complete) {
+    private record Merged(Set<String> defined, Set<String> required, boolean complete, Set<String> readOnly) {
 
         static Merged nothing(boolean complete) {
-            return new Merged(Set.of(), Set.of(), complete);
+            return new Merged(Set.of(), Set.of(), complete, Set.of());
         }
     }
 }
