@@ -97,8 +97,17 @@ final class SwaggerOperation implements ApiOperation {
                 .filter(shared -> own.stream().noneMatch(redefined -> isSameParameter(shared, redefined)));
         return Stream.concat(inherited, own.stream())
                 .map(parameter -> new ApiParameter(
-                        parameter.getName(), parameter.getIn(), Optional.ofNullable(parameter.getDescription())))
+                        parameter.getName(),
+                        parameter.getIn(),
+                        Optional.ofNullable(parameter.getDescription()),
+                        boundedAbove(parameter)))
                 .toList();
+    }
+
+    // A schema behind a $ref is not followed, so it counts as bounded rather than report what may be fine.
+    private static boolean boundedAbove(Parameter parameter) {
+        return parameter.getSchema() != null
+                && (parameter.getSchema().get$ref() != null || SchemaShapes.boundedAbove(parameter.getSchema()));
     }
 
     private List<Parameter> resolved(List<Parameter> declared) {

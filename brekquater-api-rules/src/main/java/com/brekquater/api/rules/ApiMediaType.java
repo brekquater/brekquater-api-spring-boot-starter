@@ -20,7 +20,12 @@ import java.util.Set;
  *     followed
  */
 public record ApiMediaType(
-        String name, JsonPointer pointer, Optional<ApiSchema> schema, boolean hasExample, Set<String> bodyProperties) {
+        String name,
+        JsonPointer pointer,
+        Optional<ApiSchema> schema,
+        boolean hasExample,
+        Set<String> bodyProperties,
+        Set<String> readOnlyProperties) {
 
     private static final String PROBLEM_DETAILS_PREFIX = "application/problem+";
 
@@ -29,6 +34,17 @@ public record ApiMediaType(
         Objects.requireNonNull(pointer, "pointer");
         Objects.requireNonNull(schema, "schema");
         bodyProperties = Set.copyOf(bodyProperties);
+        readOnlyProperties = Set.copyOf(readOnlyProperties);
+    }
+
+    /** Creates a media type whose body has no read-only property. */
+    public ApiMediaType(
+            String name,
+            JsonPointer pointer,
+            Optional<ApiSchema> schema,
+            boolean hasExample,
+            Set<String> bodyProperties) {
+        this(name, pointer, schema, hasExample, bodyProperties, Set.of());
     }
 
     /** Creates a media type with no example and no known properties. */

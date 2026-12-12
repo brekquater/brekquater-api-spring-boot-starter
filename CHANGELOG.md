@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- Seven rules. A page size declares a maximum (`BQ-SEC-021`), request numbers declare both bounds (`BQ-SEC-022`, listed only), a body that creates a resource does not let the client set `id` or audit fields (`BQ-SEC-023`), a `201` documents `Location` (`BQ-DES-024`), and three more are listed only: money is not a floating point number (`BQ-DES-025`), a creation accepts an `Idempotency-Key` (`BQ-DES-026`) and a deprecated operation documents the `Deprecation` header (`BQ-DOC-015`).
 - The command line can leave rules out (`--disable`), accept the findings there are (`--accept`, in the same `brekquater-accepted.json` the Maven plugin uses) and print only new ones (`--new-only`), with a count of the accepted entries that no longer match.
 - `AcceptedFindings`, `FindingKey` and `FindingKeys` are public in `brekquater-api-rules`, shared by the Maven plugin and the command line.
 - `brekquater-api-cli`: `java -jar brekquater-api-cli-<version>-all.jar openapi.yaml --fail-on MAJOR` checks an OpenAPI file from the command line and prints each rule's fix once with the places that need it. The exit status says whether the check passed. For Gradle builds, commit hooks and coding agents; see [Command line](https://starter.brekquater.com/api/cli).
