@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Brekquater
+
+name: Brekquater API check
+description: Check an OpenAPI file against the Brekquater API rules. Needs Java 17 or later on the runner.
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  document:
+    description: The OpenAPI file to check, JSON or YAML.
+    required: true
+  fail-on:
+    description: The least serious finding that fails the step - NONE, BLOCKER, MAJOR or MINOR.
+    default: NONE
+  accepted:
+    description: The accepted findings file. Without it, brekquater-accepted.json in the working directory, if there is one.
+    default: ""
+  new-only:
+    description: Set to true to print only the findings that are not accepted.
+    default: "false"
+  disable:
+    description: Comma-separated rule IDs not to run.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # A repository of its own, so that this cache and the caller's Maven cache never replace each other.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ runner.temp }}/brekquater-m2
+          ~/.m2/wrapper
+        key: brekquater-action-${{ runner.os }}-${{ github.action_ref }}
+    # ponytail: builds the command line from this checkout, about a minute without a cache; download the released
+    # jar instead once one is on Maven Central.
+    - name: Build the command line
+      shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+      run: |
+        export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+        cd "$ACTION"
+        for attempt in 1 2 3; do
+          ./mvnw --batch-mode --quiet --no-transfer-progress -Dmaven.repo.local="$RUNNER_TEMP/brekquater-m2" \
+            -DskipTests --projects brekquater-api-cli --also-make package && exit 0
+          echo "::warning::Building the command line failed (attempt ${attempt} of 3)."
+          sleep $((attempt * 20))
+        done
+        exit 1
+    # Inputs reach the script as variables, never as text inside it, so no input can run a command.
+    - name: Check the API
+      shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+        DOCUMENT: ${{ inputs.document }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        ACCEPTED: ${{ inputs.accepted }}
+        NEW_ONLY: ${{ inputs.new-only }}
+        DISABLE: ${{ inputs.disable }}
+      run: |
+        arguments=("$DOCUMENT" --fail-on "$FAIL_ON")
+        if [ -n "$ACCEPTED" ]; then arguments+=(--accepted "$ACCEPTED"); fi
+        if [ "$NEW_ONLY" = "true" ]; then arguments+=(--new-only); fi
+        if [ -n "$DISABLE" ]; then arguments+=(--disable "$DISABLE"); fi
+        "${JAVA_HOME_17_X64:-$JAVA_HOME}/bin/java" -jar "$ACTION"/brekquater-api-cli/target/*-all.jar "${arguments[@]}"

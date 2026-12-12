@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- The repository is a GitHub Action that checks an OpenAPI file with the command line.
 - The command line can leave rules out (`--disable`), accept the findings there are (`--accept`, in the same `brekquater-accepted.json` the Maven plugin uses) and print only new ones (`--new-only`), with a count of the accepted entries that no longer match.
 - `AcceptedFindings`, `FindingKey` and `FindingKeys` are public in `brekquater-api-rules`, shared by the Maven plugin and the command line.
 - `brekquater-api-cli`: `java -jar brekquater-api-cli-<version>-all.jar openapi.yaml --fail-on MAJOR` checks an OpenAPI file from the command line and prints each rule's fix once with the places that need it. The exit status says whether the check passed. For Gradle builds, commit hooks and coding agents; see [Command line](https://starter.brekquater.com/api/cli).

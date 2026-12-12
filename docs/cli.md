@@ -58,6 +58,28 @@ BLOCKER BQ-SEC-001: Operation declares no security and is not marked public.
 
 A place names the controller method from the operation's `operationId`. Findings go to standard output; the verdict and any problem go to standard error. Hand the output to a coding agent as it is: each fix is written once, however many places need it.
 
+## With GitHub Actions
+
+The repository is also an action. Generate the OpenAPI file in an earlier step, then:
+
+```yaml
+- uses: brekquater/brekquater-api-spring-boot-starter@<commit SHA>
+  with:
+    document: target/openapi.json
+    fail-on: MINOR
+    new-only: true
+```
+
+| Input | Option it sets |
+|---|---|
+| `document` | The file to check. Required. |
+| `fail-on` | `--fail-on`, `NONE` by default. |
+| `accepted` | `--accepted` |
+| `new-only` | `--new-only`, when `true`. |
+| `disable` | `--disable` |
+
+It builds the command line from its own source, which takes about a minute the first time. The runner needs Java 17 or later, which GitHub's own runners have.
+
 ## With Gradle
 
 Write the document with the [springdoc Gradle plugin](https://github.com/springdoc/springdoc-openapi-gradle-plugin), then run the jar after it:
