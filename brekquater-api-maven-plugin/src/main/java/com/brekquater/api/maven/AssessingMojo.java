@@ -3,6 +3,8 @@
 
 package com.brekquater.api.maven;
 
+import com.brekquater.api.rules.report.FindingKey;
+import com.brekquater.api.rules.report.FindingKeys;
 import com.brekquater.api.rules.CoverageTargets;
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.Rule;

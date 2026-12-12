@@ -3,6 +3,8 @@
 
 package com.brekquater.api.maven;
 
+import com.brekquater.api.rules.report.AcceptedFindings;
+import com.brekquater.api.rules.report.FindingKey;
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.Severity;
 import com.brekquater.api.rules.SkippedRule;

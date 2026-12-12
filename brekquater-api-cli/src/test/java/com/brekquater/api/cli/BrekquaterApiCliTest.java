@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -105,6 +106,96 @@ class BrekquaterApiCliTest {
     }
 
     @Test
+    void leavesOutADisabledRule() throws IOException {
+        int status = run(write(UNSECURED_ORDERS), "--disable", "BQ-SEC-001", "--fail-on", "BLOCKER");
+
+        assertThat(status).isEqualTo(Check.PASSED);
+        assertThat(printed()).doesNotContain("BQ-SEC-001");
+    }
+
+    @Test
+    void checksNothingWhenADisabledRuleDoesNotExist() throws IOException {
+        int status = run(write(UNSECURED_ORDERS), "--disable", "BQ-SEC-999");
+
+        assertThat(status).isEqualTo(Check.NOT_CHECKED);
+        assertThat(errors()).contains("No rule has the ID BQ-SEC-999.");
+    }
+
+    @Test
+    void passesOnFindingsThatWereAcceptedAndMarksThem() throws IOException {
+        String document = write(UNSECURED_ORDERS);
+        String accepted = directory.resolve("accepted.json").toString();
+        assertThat(run(document, "--accepted", accepted, "--accept")).isEqualTo(Check.PASSED);
+        assertThat(printed()).startsWith("Accepted findings: ").contains("commit it.");
+
+        int status = run(document, "--accepted", accepted, "--fail-on", "MINOR");
+
+        assertThat(status).isEqualTo(Check.PASSED);
+        assertThat(printed()).contains("  - GET /orders (listOrders) (accepted)");
+    }
+
+    @Test
+    void printsOnlyWhatIsNewAndCountsWhatIsGone() throws IOException {
+        String accepted = directory.resolve("accepted.json").toString();
+        run(write(UNSECURED_ORDERS), "--accepted", accepted, "--accept");
+        out.reset();
+        String changed = write(UNSECURED_ORDERS.replace("operationId: listOrders", "summary: List the orders"));
+
+        run(changed, "--accepted", accepted, "--new-only");
+
+        assertThat(printed()).contains("BQ-API-001").doesNotContain("BQ-SEC-001");
+        assertThat(printed()).contains("Accepted entries that match nothing any more: 1.");
+    }
+
+    @Test
+    void keepsTheAcceptedEntriesOfRulesThatDidNotRun() throws IOException {
+        Path accepted = Files.writeString(directory.resolve("accepted.json"), """
+                {"schemaVersion": 1, "findings": [{"ruleId": "BQ-TST-001", "location": "jacoco.xml"}]}
+                """);
+
+        run(write(UNSECURED_ORDERS), "--accepted", accepted.toString(), "--accept");
+
+        assertThat(Files.readString(accepted)).contains("BQ-TST-001", "BQ-SEC-001");
+    }
+
+    @Test
+    void acceptsNothingWhenTheCheckIsIncomplete() throws IOException {
+        Path accepted = directory.resolve("accepted.json");
+
+        int status = run(write(NO_OPERATIONS), "--accepted", accepted.toString(), "--accept");
+
+        assertThat(status).isEqualTo(Check.FAILED);
+        assertThat(errors()).contains("Nothing was written, because the check is incomplete: ");
+        assertThat(accepted).doesNotExist();
+    }
+
+    @Test
+    void checksNothingWhenTheAcceptedFileIsNotOne() throws IOException {
+        Path accepted = Files.writeString(directory.resolve("accepted.json"), "[]");
+
+        int status = run(write(UNSECURED_ORDERS), "--accepted", accepted.toString());
+
+        assertThat(status).isEqualTo(Check.NOT_CHECKED);
+        assertThat(errors()).contains("could not be read.");
+    }
+
+    @Test
+    void saysSoWhenTheAcceptedFileCannotBeWritten() throws IOException {
+        Path inAFile = Files.writeString(directory.resolve("notes.txt"), "x").resolve("accepted.json");
+
+        int status = run(write(UNSECURED_ORDERS), "--accepted", inAFile.toString(), "--accept");
+
+        assertThat(status).isEqualTo(Check.NOT_CHECKED);
+        assertThat(errors()).contains("could not be written.");
+    }
+
+    @Test
+    void explainsTheUsageWhenAnOptionHasNoValue() throws IOException {
+        assertThat(run(write(UNSECURED_ORDERS), "--disable")).isEqualTo(Check.NOT_CHECKED);
+        assertThat(errors()).contains("Unknown option, or an option without its value: --disable.", "Usage: ");
+    }
+
+    @Test
     void checksNothingWhenTheFileIsNotThere() {
         int status = run(directory.resolve("missing.yaml").toString());
 
@@ -151,7 +242,11 @@ class BrekquaterApiCliTest {
     }
 
     private int check(String document, RuleRegistry rules) {
-        Arguments arguments = new Arguments(Path.of(document), Optional.of(Severity.BLOCKER));
+        Arguments arguments = new Arguments(
+                Path.of(document),
+                Optional.of(Severity.BLOCKER),
+                Set.of(),
+                new Arguments.Baseline(directory.resolve("none.json"), false, false));
         return new Check(arguments, stream(out), stream(err)).run(rules);
     }
 
