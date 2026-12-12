@@ -38,6 +38,8 @@ final class HardenedXml {
                 handler.start(xml);
             } else if (event == XMLStreamConstants.END_ELEMENT) {
                 handler.end(xml.getLocalName());
+            } else if (xml.isCharacters()) {
+                handler.text(xml.getText());
             }
         }
     }
@@ -56,5 +58,8 @@ final class HardenedXml {
         void start(XMLStreamReader element);
 
         void end(String name);
+
+        /** Receives the text between tags, possibly in several pieces. */
+        default void text(String text) {}
     }
 }

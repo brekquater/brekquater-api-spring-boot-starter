@@ -5,6 +5,7 @@ package com.brekquater.api.rules.evidence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.brekquater.api.rules.FailedTest;
 import com.brekquater.api.rules.TestResults;
@@ -14,6 +15,26 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 
 class JunitXmlReportTest {
+
+    @Test
+    void marksATestThatFailedByQuotingARuleInItsMessageOrStackTrace() {
+        TestResults results = JunitXmlReport.read(new ByteArrayInputStream("""
+                <testsuite name="ApiTest">
+                  <testcase classname="ApiTest" name="noFindings"><failure message="BQ-DOC-001 found"/></testcase>
+                  <testcase classname="ApiTest" name="starts">
+                    <error message="Failed to load ApplicationContext"><![CDATA[StrictMode: BLOCKER BQ-SEC-001]]></error>
+                  </testcase>
+                  <testcase classname="ApiTest" name="findsAnOrder">
+                    <failure message="expected 200">at ApiTest.java:12</failure>
+                    <system-out>BQ-DOC-001 logged</system-out>
+                  </testcase>
+                </testsuite>
+                """.getBytes(StandardCharsets.UTF_8)));
+
+        assertThat(results.failed())
+                .extracting(FailedTest::name, FailedTest::quotesFindings)
+                .containsExactly(tuple("noFindings", true), tuple("starts", true), tuple("findsAnOrder", false));
+    }
 
     // Shaped like a Surefire 3.5 TEST-*.xml file. The suite's summary attributes are deliberately wrong, to show
     // that the test cases are what counts.

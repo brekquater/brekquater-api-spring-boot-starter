@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- A test that asserts there are no findings no longer keeps failing on its own report: `BQ-TST-003` leaves out a test whose failure names a rule. For rule authors, `FailedTest` gains `quotesFindings`; its earlier constructors remain, but record patterns on it must change.
+
 ## [0.3.0] - 2026-12-12
 
 The catalogue grows from 87 to 112 rules, and the rules now run outside Maven too: a command line jar and a GitHub Action check an OpenAPI file in any build. Findings are printed once per rule with the fix, and each place names the controller method to change.

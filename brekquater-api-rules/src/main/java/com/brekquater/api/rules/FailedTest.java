@@ -13,8 +13,14 @@ import java.util.Optional;
  * @param name the test method or display name
  * @param architectureViolation whether it failed because an ArchUnit or Spring Modulith rule is broken
  * @param brokenRule the description of that rule, when the report has it
+ * @param quotesFindings whether the failure names a rule of this catalogue, as a test of the API's own assessment does
  */
-public record FailedTest(String className, String name, boolean architectureViolation, Optional<String> brokenRule) {
+public record FailedTest(
+        String className,
+        String name,
+        boolean architectureViolation,
+        Optional<String> brokenRule,
+        boolean quotesFindings) {
 
     public FailedTest {
         Objects.requireNonNull(className, "className");
@@ -23,6 +29,11 @@ public record FailedTest(String className, String name, boolean architectureViol
         if (brokenRule.isPresent() && !architectureViolation) {
             throw new IllegalArgumentException("Only an architecture violation breaks a rule: " + className);
         }
+    }
+
+    /** Returns a failed test that names no rule of this catalogue. */
+    public FailedTest(String className, String name, boolean architectureViolation, Optional<String> brokenRule) {
+        this(className, name, architectureViolation, brokenRule, false);
     }
 
     /** Returns a failed test that is not an architecture violation. */

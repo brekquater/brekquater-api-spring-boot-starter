@@ -29,6 +29,15 @@ import org.junit.jupiter.api.Test;
 
 class EvidenceRulesTest {
 
+    @Test
+    void leavesOutATestThatFailedByReportingFindings() {
+        FailedTest quality = new FailedTest("ApiQualityTest", "noFindings", false, Optional.empty(), true);
+        RuleResult result = new TestsPass().evaluate(withTests(new TestResults(2, 0, List.of(quality))));
+
+        assertThat(result.findings()).isEmpty();
+        assertThat(result.applicableTargets()).isEqualTo(1);
+    }
+
     private static final ReportFile JACOCO = new ReportFile("jacoco.xml", Instant.EPOCH);
     private static final ReportFile SUREFIRE = new ReportFile("surefire-reports", Instant.EPOCH);
     private static final ReportFile OSV = new ReportFile("osv-scanner.json", Instant.EPOCH);
