@@ -19,7 +19,7 @@ You need a Spring Boot 4.1 or 4.2 application that uses Spring MVC, and a JDK 17
 <dependency>
   <groupId>com.brekquater</groupId>
   <artifactId>brekquater-api-spring-boot-starter</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 

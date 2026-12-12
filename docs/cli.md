@@ -63,7 +63,7 @@ A place names the controller method from the operation's `operationId`. Findings
 The repository is also an action. Generate the OpenAPI file in an earlier step, then:
 
 ```yaml
-- uses: brekquater/brekquater-api-spring-boot-starter@<commit SHA>
+- uses: brekquater/brekquater-api-spring-boot-starter@v0.3.0
   with:
     document: target/openapi.json
     fail-on: MINOR
@@ -78,7 +78,7 @@ The repository is also an action. Generate the OpenAPI file in an earlier step, 
 | `new-only` | `--new-only`, when `true`. |
 | `disable` | `--disable` |
 
-It builds the command line from its own source, which takes about a minute the first time. The runner needs Java 17 or later, which GitHub's own runners have.
+Pin it to a release tag, or to that tag's commit SHA if your organisation requires it. It builds the command line from its own source, which takes about a minute the first time. The runner needs Java 17 or later, which GitHub's own runners have.
 
 ## With Gradle
 
