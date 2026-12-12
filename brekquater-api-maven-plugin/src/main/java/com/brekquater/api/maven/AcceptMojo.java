@@ -3,6 +3,7 @@
 
 package com.brekquater.api.maven;
 
+import com.brekquater.api.rules.report.AcceptedFindings;
 import com.brekquater.api.rules.AssessmentResult;
 import com.brekquater.api.rules.Rule;
 import java.io.IOException;

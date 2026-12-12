@@ -17,13 +17,32 @@ java -jar brekquater-api-cli-<version>-all.jar target/openapi.json
 java -jar brekquater-api-cli-<version>-all.jar openapi.yaml --fail-on MAJOR
 ```
 
-It reads one file, in JSON or YAML. `--fail-on` takes `NONE` (the default), `BLOCKER`, `MAJOR` or `MINOR`, in any case.
+It reads one file, in JSON or YAML. The file comes first, then any options.
+
+| Option | What it does |
+|---|---|
+| `--fail-on NONE\|BLOCKER\|MAJOR\|MINOR` | The least serious finding that fails the check, in any case. `NONE` is the default. |
+| `--disable BQ-XXX-001,BQ-XXX-002` | Does not run these rules. An ID no rule has is a mistake, and nothing is checked. |
+| `--accepted <file>` | Where accepted findings are listed. Without it, `brekquater-accepted.json` in the working directory, if there is one. |
+| `--accept` | Writes every finding there is now to that file, instead of checking. |
+| `--new-only` | Prints only the findings that are not accepted. |
+
+## Adopting it on an existing API
+
+Accept what is there today, commit the file, and fail the build only for what is new:
+
+```bash
+java -jar brekquater-api-cli-<version>-all.jar openapi.json --accept
+java -jar brekquater-api-cli-<version>-all.jar openapi.json --fail-on MINOR --new-only
+```
+
+The second command also says how many accepted findings are still there and how many accepted entries match nothing any more, which are the problems you have fixed. Run `--accept` again to drop them. The file is the one the Maven plugin reads and writes, so a project can use both: `--accept` keeps the entries of rules the command line did not run, such as those that read build reports.
 
 | Exit status | Meaning |
 |---|---|
 | `0` | Passed, or `--fail-on` is `NONE`. |
 | `1` | Findings of the `--fail-on` severity or worse, or the check was incomplete: the document has no operations, or a rule failed to run. |
-| `2` | Nothing was checked: the arguments are wrong, or the file is missing or is not OpenAPI. |
+| `2` | Nothing was checked: the arguments are wrong, or a file is missing, unreadable or cannot be written. |
 
 ## What it prints
 
@@ -65,4 +84,4 @@ tasks.register<JavaExec>("checkApi") {
 
 ## What it does not do yet
 
-The command line checks the document only. Build reports (coverage, test results, vulnerabilities, static analysis), a baseline, accepted findings, rule settings and the JSON and SARIF reports are in the [Maven plugin](maven-plugin.md) and the starter. Ask in an issue if you need one of them here.
+The command line checks the document only. Build reports (coverage, test results, vulnerabilities, static analysis), a baseline document for breaking changes, severity and score settings and the JSON and SARIF reports are in the [Maven plugin](maven-plugin.md) and the starter. Ask in an issue if you need one of them here.
