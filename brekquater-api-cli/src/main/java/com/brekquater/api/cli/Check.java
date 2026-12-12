@@ -6,25 +6,28 @@ package com.brekquater.api.cli;
 import com.brekquater.api.rules.AssessmentContext;
 import com.brekquater.api.rules.AssessmentResult;
 import com.brekquater.api.rules.Finding;
+import com.brekquater.api.rules.Rule;
 import com.brekquater.api.rules.RuleEngine;
+import com.brekquater.api.rules.RuleInput;
+import com.brekquater.api.rules.RuleOutcome;
 import com.brekquater.api.rules.RuleRegistry;
 import com.brekquater.api.rules.evidence.UnreadableReportException;
 import com.brekquater.api.rules.openapi.ApiDocument;
-import com.brekquater.api.rules.report.FindingGroups;
-import com.brekquater.api.rules.report.OperationNames;
-import com.brekquater.api.rules.scoring.Score;
-import com.brekquater.api.rules.scoring.ScoreCalculator;
-import com.brekquater.api.rules.scoring.ScoringPolicy;
+import com.brekquater.api.rules.report.AcceptedFindings;
+import com.brekquater.api.rules.report.FindingKey;
+import com.brekquater.api.rules.report.FindingKeys;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-/** One run of the rules over one document, printed for a reader who has to fix what it finds. */
+/** One run of the rules over one document, which then either judges the findings or accepts them. */
 final class Check {
 
     /** The check passed, or found nothing serious enough to fail it. */
@@ -33,7 +36,7 @@ final class Check {
     /** Findings of the {@code --fail-on} severity or worse were found, or the check was incomplete. */
     static final int FAILED = 1;
 
-    /** The arguments were wrong or the document could not be read, so nothing was checked. */
+    /** The arguments were wrong or a file could not be read or written, so nothing was checked. */
     static final int NOT_CHECKED = 2;
 
     private final Arguments arguments;
@@ -46,7 +49,25 @@ final class Check {
         this.err = err;
     }
 
-    /** Checks the document the arguments name with every rule on the class path, and returns the exit status. */
+    /** What one assessment found, and which of it the project has accepted. */
+    record Found(ApiDocument document, AssessmentResult result, FindingKeys keys, AcceptedFindings accepted) {
+
+        boolean isAccepted(Finding finding) {
+            return accepted.covers(keys.of(finding));
+        }
+
+        List<FindingKey> allKeys() {
+            return result.findings().stream().map(keys::of).toList();
+        }
+
+        /** Tells whether a rule ran, so that its accepted entries can be judged. */
+        Predicate<String> ran() {
+            Set<String> ids = result.outcomes().stream().map(RuleOutcome::ruleId).collect(Collectors.toSet());
+            return ids::contains;
+        }
+    }
+
+    /** Checks the document the arguments name with the rules on the class path, and returns the exit status. */
     static int run(List<String> arguments, PrintStream out, PrintStream err) {
         Arguments parsed;
         try {
@@ -59,16 +80,16 @@ final class Check {
         return new Check(parsed, out, err).run(RuleRegistry.fromServiceLoader());
     }
 
-    /** Runs these rules and returns the exit status. */
+    /** Runs these rules, less the disabled ones, and returns the exit status. */
     int run(RuleRegistry rules) {
-        Optional<ApiDocument> document = read();
-        if (document.isEmpty()) {
+        Set<String> unknown = rules.unknown(arguments.disabled());
+        if (!unknown.isEmpty()) {
+            err.println("No rule has the ID " + String.join(", ", unknown) + ".");
             return NOT_CHECKED;
         }
-        AssessmentResult result = new RuleEngine(rules)
-                .assess(AssessmentContext.of(document.get().context()));
-        print(result, OperationNames.of(document.get().context()));
-        return verdict(result);
+        return read().flatMap(document -> assess(document, rules))
+                .map(this::conclude)
+                .orElse(NOT_CHECKED);
     }
 
     private Optional<ApiDocument> read() {
@@ -84,22 +105,59 @@ final class Check {
         }
     }
 
-    private void print(AssessmentResult result, OperationNames names) {
-        out.println("API assessment: " + describe(ScoreCalculator.riskWeighted(ScoringPolicy.defaults()).score(result))
-                + ".");
-        FindingGroups.of(result.findings())
-                .forEach(group -> FindingGroups.lines(group, finding -> false, names).forEach(out::println));
-        result.failedRules().forEach(
-                failed -> err.println(failed.ruleId() + " failed with " + failed.error() + " and was left out."));
+    private Optional<Found> assess(ApiDocument document, RuleRegistry rules) {
+        AssessmentResult result = new RuleEngine(rules.without(arguments.disabled()))
+                .assess(AssessmentContext.of(document.context()));
+        Set<String> codeRules = rules.rules().stream()
+                .filter(rule -> rule.input() == RuleInput.STATIC_ANALYSIS)
+                .map(Rule::id)
+                .collect(Collectors.toSet());
+        try {
+            AcceptedFindings accepted = AcceptedFindings.read(arguments.baseline().file(), codeRules::contains);
+            return Optional.of(
+                    new Found(document, result, FindingKeys.of(result.findings(), document), accepted));
+        } catch (IOException unread) {
+            err.println(arguments.baseline().file() + " could not be read. " + unread.getMessage());
+            return Optional.empty();
+        }
     }
 
-    private int verdict(AssessmentResult result) {
+    private int conclude(Found found) {
+        if (arguments.baseline().write()) {
+            return accept(found);
+        }
+        new Printout(out, err).print(found, arguments.baseline().newOnly());
+        return verdict(found);
+    }
+
+    // A partial run would accept less than the project has, and a later check would fail on the rest.
+    private int accept(Found found) {
+        Optional<String> gap = gap(found.result());
+        if (gap.isPresent()) {
+            err.println("Nothing was written, because the check is incomplete: " + gap.get());
+            return FAILED;
+        }
+        AcceptedFindings accepted = found.accepted().replacedBy(found.allKeys(), found.ran());
+        try {
+            accepted.write(arguments.baseline().file());
+        } catch (IOException unwritten) {
+            err.println(arguments.baseline().file() + " could not be written. " + unwritten.getMessage());
+            return NOT_CHECKED;
+        }
+        out.println("Accepted findings: " + accepted.size() + ". Written to " + arguments.baseline().file()
+                + "; commit it.");
+        return PASSED;
+    }
+
+    private int verdict(Found found) {
         if (arguments.failOn().isEmpty()) {
             return PASSED;
         }
-        Optional<String> gap = gap(result);
+        Optional<String> gap = gap(found.result());
         gap.ifPresent(reason -> err.println("The check is incomplete, so it cannot pass: " + reason));
-        List<Finding> failing = result.findings().stream().filter(this::fails).toList();
+        List<Finding> failing = found.result().findings().stream()
+                .filter(finding -> fails(finding) && !found.isAccepted(finding))
+                .toList();
         if (!failing.isEmpty()) {
             err.println("Findings of severity " + arguments.failOn().get() + " or worse: " + failing.size() + " ("
                     + byRule(failing) + "). Each rule's fix is printed above.");
@@ -125,11 +183,5 @@ final class Check {
                 .entrySet().stream()
                 .map(entry -> entry.getKey() + " x" + entry.getValue())
                 .collect(Collectors.joining(", "));
-    }
-
-    private static String describe(Score score) {
-        return score.grade()
-                .map(grade -> "score " + score.overall().orElseThrow() + " of 100, grade " + grade)
-                .orElse("no score");
     }
 }

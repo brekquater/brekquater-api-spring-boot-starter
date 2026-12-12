@@ -7,10 +7,8 @@ import com.brekquater.api.rules.ApiOperation;
 import com.brekquater.api.rules.ApiParameter;
 import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
-import com.brekquater.api.rules.HttpMethod;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -20,9 +18,8 @@ import java.util.Optional;
  * {@code Idempotency-Key} header. The header is still an IETF draft, so this is listed and not scored, and the
  * document as a whole is the one target.
  */
-public final class ApiDocumentsIdempotencyKey extends OpenApiRule<List<ApiOperation>> {
+public final class ApiDocumentsIdempotencyKey extends DeclaredRule<List<ApiOperation>> {
 
-    private static final String CREATED = "201";
     private static final String HEADER = "header";
     private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
 
@@ -31,26 +28,15 @@ public final class ApiDocumentsIdempotencyKey extends OpenApiRule<List<ApiOperat
             "Accept @RequestHeader(name = \"Idempotency-Key\", required = false) on the POST, and answer a repeated "
                     + "key with the first result.");
 
-    @Override
-    public String id() {
-        return "BQ-DES-026";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.INFO;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public ApiDocumentsIdempotencyKey() {
+        super("BQ-DES-026", Severity.INFO, Category.DESIGN);
     }
 
     @Override
     protected List<List<ApiOperation>> targets(OpenApiContext document) {
         List<ApiOperation> creations = document.operations().stream()
-                .filter(operation -> operation.method() == HttpMethod.POST)
-                .filter(operation -> operation.responses().stream().anyMatch(response -> CREATED.equals(response.code())))
+                .filter(SelectedOperationRule::createsResource)
                 .toList();
         return creations.isEmpty() ? List.of() : List.of(creations);
     }

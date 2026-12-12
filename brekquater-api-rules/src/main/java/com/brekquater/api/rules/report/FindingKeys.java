@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.maven;
+package com.brekquater.api.rules.report;
 
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.RuleInput;
@@ -15,7 +15,7 @@ import java.util.Map;
  * on the same line with the same words are equal, and still two. Only problems in the code are counted that way: for
  * every other input, one accepted entry covers every finding with its key.
  */
-final class FindingKeys {
+public final class FindingKeys {
 
     private final Map<Finding, FindingKey> keys;
 
@@ -23,7 +23,8 @@ final class FindingKeys {
         this.keys = keys;
     }
 
-    static FindingKeys of(List<Finding> findings, ApiDocument document) {
+    /** Returns the keys of the findings of one assessment of this document. */
+    public static FindingKeys of(List<Finding> findings, ApiDocument document) {
         Map<Finding, FindingKey> keys = new IdentityHashMap<>();
         findings.forEach(finding -> keys.put(finding, FindingKey.of(finding, document)));
         List<Finding> inCode = findings.stream()
@@ -36,7 +37,8 @@ final class FindingKeys {
         return new FindingKeys(keys);
     }
 
-    FindingKey of(Finding finding) {
+    /** Returns the key of one of those findings. */
+    public FindingKey of(Finding finding) {
         return keys.get(finding);
     }
 }

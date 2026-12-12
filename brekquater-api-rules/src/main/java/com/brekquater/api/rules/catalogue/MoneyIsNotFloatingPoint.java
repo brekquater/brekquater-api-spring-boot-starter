@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Locale;
@@ -19,7 +18,7 @@ import java.util.Set;
  * BQ-DES-025: an amount of money is not a {@code float} or {@code double}, which cannot hold most decimal fractions
  * exactly. Money is recognised by the last word of the property's name, so the finding is listed and not scored.
  */
-public final class MoneyIsNotFloatingPoint extends OpenApiRule<ApiSchemaNode> {
+public final class MoneyIsNotFloatingPoint extends DeclaredRule<ApiSchemaNode> {
 
     private static final Set<String> MONEY = Set.of("amount", "price", "balance", "cost", "fee", "salary", "total");
     private static final Set<String> FLOATING_POINT = Set.of("float", "double");
@@ -29,19 +28,9 @@ public final class MoneyIsNotFloatingPoint extends OpenApiRule<ApiSchemaNode> {
             "An amount of money is a floating point number.",
             "Use BigDecimal and declare @Schema(format = \"decimal\"), or count minor units in a long.");
 
-    @Override
-    public String id() {
-        return "BQ-DES-025";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.INFO;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public MoneyIsNotFloatingPoint() {
+        super("BQ-DES-025", Severity.INFO, Category.DESIGN);
     }
 
     @Override

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.maven;
+package com.brekquater.api.rules.report;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 import java.util.function.Predicate;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -23,7 +24,7 @@ import tools.jackson.databind.node.ObjectNode;
  * The findings a project has accepted, as committed in {@code brekquater-accepted.json}, each known by its
  * {@link FindingKey}.
  */
-final class AcceptedFindings {
+public final class AcceptedFindings {
 
     private static final int SCHEMA_VERSION = 1;
     private static final char BYTE_ORDER_MARK = '\uFEFF';
@@ -35,7 +36,8 @@ final class AcceptedFindings {
         this.keys = new TreeSet<>(keys);
     }
 
-    static AcceptedFindings of(Collection<FindingKey> keys) {
+    /** Returns these keys as the accepted ones. */
+    public static AcceptedFindings of(Collection<FindingKey> keys) {
         return new AcceptedFindings(keys);
     }
 
@@ -46,7 +48,7 @@ final class AcceptedFindings {
      *     entry says the same as the first
      * @throws IOException when the file is there and is not a list of accepted findings
      */
-    static AcceptedFindings read(Path file, Predicate<String> countsRepeats) throws IOException {
+    public static AcceptedFindings read(Path file, Predicate<String> countsRepeats) throws IOException {
         if (!Files.exists(file)) {
             return new AcceptedFindings(List.of());
         }
@@ -80,22 +82,41 @@ final class AcceptedFindings {
         }
     }
 
-    boolean covers(FindingKey key) {
+    /** Tells whether the finding with this key is accepted. */
+    public boolean covers(FindingKey key) {
         return keys.contains(key);
     }
 
     /** Returns how many accepted entries match none of {@code found}. */
-    long unmatchedBy(Collection<FindingKey> found) {
-        Set<FindingKey> present = new TreeSet<>(found);
-        return keys.stream().filter(key -> !present.contains(key)).count();
+    public long unmatchedBy(Collection<FindingKey> found) {
+        return unmatchedBy(found, ruleId -> true);
     }
 
-    int size() {
+    /**
+     * Returns how many accepted entries of the rules that ran match none of {@code found}: problems that are gone. An
+     * entry of a rule that did not run says nothing either way.
+     */
+    public long unmatchedBy(Collection<FindingKey> found, Predicate<String> ran) {
+        Set<FindingKey> present = new TreeSet<>(found);
+        return keys.stream().filter(key -> ran.test(key.ruleId()) && !present.contains(key)).count();
+    }
+
+    /**
+     * Returns what is accepted after accepting {@code found}, keeping the entries of rules that did not run, so that a
+     * run without some input does not lose them.
+     */
+    public AcceptedFindings replacedBy(Collection<FindingKey> found, Predicate<String> ran) {
+        return new AcceptedFindings(Stream.concat(found.stream(), keys.stream().filter(key -> !ran.test(key.ruleId())))
+                .toList());
+    }
+
+    /** Returns how many findings are accepted. */
+    public int size() {
         return keys.size();
     }
 
     // Sorted entries and fixed line ends keep the file the same on every machine, so its diffs show real changes.
-    void write(Path file) throws IOException {
+    public void write(Path file) throws IOException {
         ObjectNode root = JSON.createObjectNode().put("schemaVersion", SCHEMA_VERSION);
         ArrayNode list = root.putArray("findings");
         keys.forEach(key -> writeTo(list.addObject(), key));

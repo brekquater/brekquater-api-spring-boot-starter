@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.maven;
+package com.brekquater.api.rules.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -11,7 +11,6 @@ import com.brekquater.api.rules.Evidence;
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.RuleInput;
 import com.brekquater.api.rules.Severity;
-import com.brekquater.api.rules.SkippedRule;
 import com.brekquater.api.rules.openapi.ApiDocument;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -161,18 +160,6 @@ class AcceptedFindingsTest {
     }
 
     @Test
-    void suggestsRemovingUnmatchedEntriesOnlyWhenEveryRuleRan() {
-        AcceptedFindings accepted = AcceptedFindings.of(List.of(key(RuleInput.OPENAPI, "/gone", "Gone.")));
-        SkippedRule skipped = new SkippedRule("BQ-VUL-001", Category.SECURITY, RuleInput.VULNERABILITIES);
-
-        assertThat(ConsoleSummary.accepted(accepted, List.of(), List.of()).orElseThrow())
-                .endsWith("The accept goal removes them.");
-        assertThat(ConsoleSummary.accepted(accepted, List.of(), List.of(skipped)).orElseThrow())
-                .contains("rules that did not run")
-                .doesNotContain("The accept goal removes them.");
-    }
-
-    @Test
     void writesASortedFileWithoutRepeatsThatReadsBackTheSame() throws IOException {
         List<FindingKey> keys = List.of(
                 key(RuleInput.OPENAPI, "/b", "B."),
@@ -212,5 +199,29 @@ class AcceptedFindingsTest {
         assertThatThrownBy(() -> read(file)).hasMessageContaining("location");
         Files.writeString(file, "{\"schemaVersion\": 1, \"findings\": [{\"ruleId\": \"R\", \"location\": null}]}");
         assertThatThrownBy(() -> read(file)).hasMessageContaining("location");
+    }
+
+    @Test
+    void keepsTheEntriesOfRulesThatDidNotRunWhenReplaced() {
+        AcceptedFindings accepted = AcceptedFindings.of(List.of(
+                new FindingKey("BQ-TST-901", "/gone", "Gone.", ""),
+                new FindingKey("BQ-TST-902", "jacoco.xml", "", "")));
+        FindingKey found = new FindingKey("BQ-TST-901", "/new", "New.", "");
+
+        AcceptedFindings replaced = accepted.replacedBy(List.of(found), "BQ-TST-901"::equals);
+
+        assertThat(replaced.size()).isEqualTo(2);
+        assertThat(replaced.covers(found)).isTrue();
+        assertThat(replaced.covers(new FindingKey("BQ-TST-902", "jacoco.xml", "", ""))).isTrue();
+    }
+
+    @Test
+    void countsAsGoneOnlyEntriesOfRulesThatRan() {
+        AcceptedFindings accepted = AcceptedFindings.of(List.of(
+                new FindingKey("BQ-TST-901", "/gone", "Gone.", ""),
+                new FindingKey("BQ-TST-902", "jacoco.xml", "", "")));
+
+        assertThat(accepted.unmatchedBy(List.of())).isEqualTo(2);
+        assertThat(accepted.unmatchedBy(List.of(), "BQ-TST-901"::equals)).isEqualTo(1);
     }
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright Brekquater
 
-package com.brekquater.api.maven;
+package com.brekquater.api.rules.report;
 
 import com.brekquater.api.rules.Finding;
 import com.brekquater.api.rules.JsonPointer;
@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
  * @param item the fingerprint of the list items the location passes through, or empty when it passes through none
  * @param occurrence how many equal keys come before this one
  */
-record FindingKey(String ruleId, String location, String message, String item, int occurrence)
+public record FindingKey(String ruleId, String location, String message, String item, int occurrence)
         implements Comparable<FindingKey> {
 
     private static final Comparator<FindingKey> ORDER = Comparator.comparing(FindingKey::ruleId)
@@ -45,11 +45,12 @@ record FindingKey(String ruleId, String location, String message, String item, i
     private static final Pattern LINE_SUFFIX = Pattern.compile(":\\d+$");
 
     /** The key of the first finding with these properties. */
-    FindingKey(String ruleId, String location, String message, String item) {
+    public FindingKey(String ruleId, String location, String message, String item) {
         this(ruleId, location, message, item, 0);
     }
 
-    static FindingKey of(Finding finding, ApiDocument document) {
+    /** Returns the key of a finding of this document. */
+    public static FindingKey of(Finding finding, ApiDocument document) {
         RuleInput source = finding.evidence().source();
         String location = source == RuleInput.STATIC_ANALYSIS
                 ? LINE_SUFFIX.matcher(finding.evidence().location()).replaceFirst("")
@@ -91,7 +92,7 @@ record FindingKey(String ruleId, String location, String message, String item, i
     }
 
     /** Returns one short text for the whole key, which stays the same when the finding only moves to another line. */
-    String id() {
+    public String id() {
         return fingerprint(List.of(ruleId, location, message, item));
     }
 
