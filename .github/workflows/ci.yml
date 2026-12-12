@@ -147,6 +147,29 @@ jobs:
           path: "*/target/site/jacoco"
           retention-days: 14
 
+  action:
+    name: GitHub Action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Accept the sample as it is
+        uses: ./
+        with:
+          document: brekquater-api-demo/samples/bad/openapi-baseline.json
+      - name: Fail on the same sample
+        id: strict
+        continue-on-error: true
+        uses: ./
+        with:
+          document: brekquater-api-demo/samples/bad/openapi-baseline.json
+          fail-on: MINOR
+      - name: The strict check must have failed
+        env:
+          OUTCOME: ${{ steps.strict.outcome }}
+        run: test "$OUTCOME" = "failure"
+
   dco:
     name: Commits are signed off (DCO)
     # Dependabot cannot sign off its commits, and its version bumps are not contributions the DCO is about.
