@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- The command line and the Maven plugin name the `query` operations and `additionalOperations` of OpenAPI 3.2, which no rule checks, and a quality gate does not pass over them.
 - The repository is a GitHub Action that checks an OpenAPI file with the command line.
 - Seven rules. A page size declares a maximum (`BQ-SEC-021`), request numbers declare both bounds (`BQ-SEC-022`, listed only), a body that creates a resource does not let the client set `id` or audit fields (`BQ-SEC-023`), a `201` documents `Location` (`BQ-DES-024`), and three more are listed only: money is not a floating point number (`BQ-DES-025`), a creation accepts an `Idempotency-Key` (`BQ-DES-026`) and a deprecated operation documents the `Deprecation` header (`BQ-DOC-015`).
 - The command line can leave rules out (`--disable`), accept the findings there are (`--accept`, in the same `brekquater-accepted.json` the Maven plugin uses) and print only new ones (`--new-only`), with a count of the accepted entries that no longer match.

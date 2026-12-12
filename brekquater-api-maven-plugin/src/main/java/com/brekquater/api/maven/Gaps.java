@@ -6,6 +6,7 @@ package com.brekquater.api.maven;
 import com.brekquater.api.rules.AssessmentResult;
 import com.brekquater.api.rules.BuildReport;
 import com.brekquater.api.rules.BuildReports;
+import com.brekquater.api.rules.DocumentSummary;
 import com.brekquater.api.rules.FailedRule;
 import com.brekquater.api.rules.ReportStatus;
 import java.nio.file.Path;
@@ -37,6 +38,17 @@ final class Gaps {
                         failed(result.failedRules(), gated))
                 .flatMap(sentences -> sentences)
                 .toList();
+    }
+
+    /**
+     * Returns one sentence when the document has operations no rule checks. It is not part of {@link #in}, which
+     * also keeps {@code accept} from dropping findings: an operation that was never checked has none to drop.
+     */
+    static Stream<String> unchecked(AssessmentResult result) {
+        return result.document().stream()
+                .map(DocumentSummary::uncheckedOperations)
+                .filter(operations -> !operations.isEmpty())
+                .map(operations -> "Not checked: " + String.join(", ", operations) + ".");
     }
 
     private static Stream<String> emptyDocument(AssessmentResult result) {

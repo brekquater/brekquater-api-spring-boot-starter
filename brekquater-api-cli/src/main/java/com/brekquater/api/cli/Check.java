@@ -153,7 +153,7 @@ final class Check {
         if (arguments.failOn().isEmpty()) {
             return PASSED;
         }
-        Optional<String> gap = gap(found.result());
+        Optional<String> gap = gap(found.result()).or(() -> unchecked(found.result()));
         gap.ifPresent(reason -> err.println("The check is incomplete, so it cannot pass: " + reason));
         List<Finding> failing = found.result().findings().stream()
                 .filter(finding -> fails(finding) && !found.isAccepted(finding))
@@ -171,6 +171,14 @@ final class Check {
             return Optional.of("the OpenAPI document has no operations.");
         }
         return result.failedRules().isEmpty() ? Optional.empty() : Optional.of("some rules failed to run.");
+    }
+
+    // Not a reason to refuse --accept: an operation that was never checked has no accepted findings to lose.
+    private static Optional<String> unchecked(AssessmentResult result) {
+        boolean complete = result.document()
+                .map(document -> document.uncheckedOperations().isEmpty())
+                .orElse(true);
+        return complete ? Optional.empty() : Optional.of("some operations are not checked.");
     }
 
     private boolean fails(Finding finding) {

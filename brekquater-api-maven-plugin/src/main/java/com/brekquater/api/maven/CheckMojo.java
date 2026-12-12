@@ -91,7 +91,9 @@ public final class CheckMojo extends AssessingMojo {
         List<Path> missing = new ArrayList<>(reports.missing());
         configuredAcceptedFile().filter(file -> !Files.exists(file)).ifPresent(missing::add);
         List<String> gaps = Gaps.in(result, missing, gated::contains);
-        return Stream.concat(gaps.stream(), reports.unscanned(result.reports()).stream()).toList();
+        return Stream.of(gaps.stream(), Gaps.unchecked(result), reports.unscanned(result.reports()).stream())
+                .flatMap(sentences -> sentences)
+                .toList();
     }
 
     private void write(Assessment assessment) throws MojoExecutionException {
