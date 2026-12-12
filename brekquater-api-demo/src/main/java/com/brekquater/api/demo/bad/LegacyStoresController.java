@@ -13,7 +13,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -85,6 +88,22 @@ class LegacyStoresController {
      */
     @Schema(name = "legacy.StoreSummary")
     record StoreSummary(BigDecimal revenue, Tier first, Tier second, Mood mood) {}
+
+    // BQ-SEC-021: a page size without a maximum. BQ-SEC-022: and so a number without bounds.
+    @GetMapping("/stores/nearby")
+    String nearby(@RequestParam int limit) {
+        return NOTHING;
+    }
+
+    // BQ-SEC-023: the client chooses the id. BQ-DES-024: no Location. BQ-DES-026: no Idempotency-Key.
+    @PostMapping("/stores")
+    @ResponseStatus(HttpStatus.CREATED)
+    StoreDraft register(@RequestBody StoreDraft store) {
+        return store;
+    }
+
+    /** BQ-DES-025: money as a double. */
+    record StoreDraft(String id, double openingBalance) {}
 
     // BQ-NAM-009: two path parameters with nothing between them.
     @GetMapping("/stores/{region}/{city}")

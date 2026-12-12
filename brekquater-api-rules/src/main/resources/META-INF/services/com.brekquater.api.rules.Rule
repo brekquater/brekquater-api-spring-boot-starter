@@ -103,3 +103,10 @@ com.brekquater.api.rules.catalogue.InlineEnumsAreShared
 com.brekquater.api.rules.catalogue.JsonSuccessIsObject
 com.brekquater.api.rules.catalogue.EnumValuesShareCasing
 com.brekquater.api.rules.catalogue.SchemaNamesAreIdentifiers
+com.brekquater.api.rules.catalogue.PageSizeHasMaximum
+com.brekquater.api.rules.catalogue.RequestNumberHasBounds
+com.brekquater.api.rules.catalogue.CreationBodyHasNoServerFields
+com.brekquater.api.rules.catalogue.CreatedResponseHasLocation
+com.brekquater.api.rules.catalogue.MoneyIsNotFloatingPoint
+com.brekquater.api.rules.catalogue.ApiDocumentsIdempotencyKey
+com.brekquater.api.rules.catalogue.DeprecatedOperationSendsDeprecationHeader
