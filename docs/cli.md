@@ -17,7 +17,7 @@ java -jar brekquater-api-cli-<version>-all.jar target/openapi.json
 java -jar brekquater-api-cli-<version>-all.jar openapi.yaml --fail-on MAJOR
 ```
 
-It reads one file, in JSON or YAML. The file comes first, then any options.
+It reads one file, in JSON or YAML. The file comes first, then any options. `--help` prints the options and `--version` the version.
 
 | Option | What it does |
 |---|---|

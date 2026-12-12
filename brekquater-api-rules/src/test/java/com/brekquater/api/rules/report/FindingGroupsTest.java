@@ -89,6 +89,31 @@ class FindingGroupsTest {
     }
 
     @Test
+    void namesTheParameterOfAPlaceInsideIt() {
+        OperationNames names = OperationNames.of(OpenApiFixture.context("""
+                openapi: 3.1.0
+                info: {title: A, version: "1"}
+                paths:
+                  /orders/{id}:
+                    parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+                    get:
+                      operationId: findOrder
+                      parameters: [null, {name: size, in: query, schema: {type: array, items: {type: integer}}}]
+                      responses: {'200': {description: OK}}
+                """).openApi().orElseThrow());
+
+        assertThat(FindingGroups.place(
+                        new Evidence(RuleInput.OPENAPI, "/paths/~1orders~1{id}/get/parameters/1/schema"), names))
+                .isEqualTo("GET /orders/{id} (findOrder) at parameter size");
+        assertThat(FindingGroups.place(
+                        new Evidence(RuleInput.OPENAPI, "/paths/~1orders~1{id}/get/parameters/1/schema/items"), names))
+                .isEqualTo("GET /orders/{id} (findOrder) at parameter size, schema/items");
+        assertThat(FindingGroups.place(
+                        new Evidence(RuleInput.OPENAPI, "/paths/~1orders~1{id}/get/parameters/7/schema"), names))
+                .isEqualTo("GET /orders/{id} (findOrder) at parameters/7/schema");
+    }
+
+    @Test
     void namesTheControllerMethodBehindAnOperation() {
         assertThat(FindingGroups.place(
                         new Evidence(RuleInput.OPENAPI, "/paths/~1orders/get/responses/200"), ORDERS))

@@ -21,14 +21,16 @@ import java.util.regex.Pattern;
 public final class OperationNames {
 
     /** The names of no document, for a place that cannot be looked up. */
-    public static final OperationNames NONE = new OperationNames(Map.of());
+    public static final OperationNames NONE = new OperationNames(Map.of(), Map.of());
 
     private static final Pattern NUMBERED = Pattern.compile("(.+)_\\d+");
 
     private final Map<String, String> names;
+    private final Map<String, String> parameters;
 
-    private OperationNames(Map<String, String> names) {
+    private OperationNames(Map<String, String> names, Map<String, String> parameters) {
         this.names = names;
+        this.parameters = parameters;
     }
 
     /** Returns the names of the operations of a document, leaving out those that declare no {@code operationId}. */
@@ -45,16 +47,23 @@ public final class OperationNames {
      */
     public static OperationNames of(OpenApiContext document, Function<ApiOperation, Optional<String>> handlers) {
         Map<String, String> names = new HashMap<>();
+        Map<String, String> parameters = new HashMap<>();
         for (ApiOperation operation : document.operations()) {
             handlers.apply(operation)
                     .or(() -> operation.operationId().map(OperationNames::methodName))
                     .ifPresent(name -> names.put(key(operation.method().name(), operation.path()), name));
+            operation.parameters().forEach(parameter -> parameters.put(parameter.pointer().toString(), parameter.name()));
         }
-        return new OperationNames(Map.copyOf(names));
+        return new OperationNames(Map.copyOf(names), Map.copyOf(parameters));
     }
 
     Optional<String> of(String method, String path) {
         return Optional.ofNullable(names.get(key(method, path)));
+    }
+
+    /** Returns the name of the parameter written at this place, such as {@code /paths/~1orders/get/parameters/0}. */
+    Optional<String> parameterAt(String location) {
+        return Optional.ofNullable(parameters.get(location));
     }
 
     private static String methodName(String operationId) {

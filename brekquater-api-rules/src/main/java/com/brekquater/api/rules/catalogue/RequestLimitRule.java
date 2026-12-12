@@ -25,7 +25,7 @@ abstract class RequestLimitRule extends OpenApiRule<ApiSchemaNode> {
         this.unlimited = unlimited;
     }
 
-    abstract boolean needsLimit(ApiSchemaNode schema);
+    abstract boolean needsLimit(ApiSchemaNode schema, OpenApiContext document);
 
     abstract boolean isLimited(ApiSchemaNode schema);
 
@@ -41,7 +41,7 @@ abstract class RequestLimitRule extends OpenApiRule<ApiSchemaNode> {
 
     @Override
     protected final List<ApiSchemaNode> targets(OpenApiContext document) {
-        return ReachableSchemas.inRequests(document).stream().filter(this::needsLimit).toList();
+        return ReachableSchemas.inRequests(document).stream().filter(schema -> needsLimit(schema, document)).toList();
     }
 
     @Override

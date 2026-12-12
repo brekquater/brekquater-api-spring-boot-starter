@@ -43,6 +43,8 @@ Document the success next to the errors:
 })
 ```
 
+The same happens when `@ApiResponse` sits on the controller class, for example to document a `404` for every operation: springdoc then documents no `200` for a method without `@ResponseStatus`. Add `@ResponseStatus(HttpStatus.OK)` to such a method, or the `200` above.
+
 ## How to suppress it
 
 For one operation, add `x-brekquater-ignore` with the value `["BQ-API-007"]` to the operation (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation).

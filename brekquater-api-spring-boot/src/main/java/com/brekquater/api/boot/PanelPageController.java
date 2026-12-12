@@ -32,7 +32,7 @@ final class PanelPageController {
     private static final String PAGE = "/index.html";
 
     // The page refers to its script and stylesheet relatively, so it is served below the base path, not at it.
-    @GetMapping
+    @GetMapping({"", "/"})
     ResponseEntity<Void> page() {
         return ResponseEntity.status(302)
                 .location(ServletUriComponentsBuilder.fromCurrentRequestUri().path(PAGE).build().toUri())

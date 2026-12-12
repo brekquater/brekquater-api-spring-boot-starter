@@ -8,7 +8,7 @@ category: SECURITY
 reads: OPENAPI
 ---
 
-**Checks:** Every number or integer a client can send, other than an enum, declares both a lower and an upper bound. The finding is listed and does not change the score or the security rating.
+**Checks:** Every number or integer a client can send, other than an enum, declares both a lower and an upper bound. Path parameters are left out: they name a resource, such as `/orders/{id}`, and one that does not exist gets 404. The finding is listed and does not change the score or the security rating.
 
 ## Why it matters when you scale
 

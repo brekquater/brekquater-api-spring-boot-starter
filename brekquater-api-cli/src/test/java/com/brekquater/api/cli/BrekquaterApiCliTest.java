@@ -227,7 +227,7 @@ class BrekquaterApiCliTest {
 
     @Test
     void explainsTheUsageWhenAnOptionTakesThePlaceOfTheFile() {
-        assertThat(run("--help")).isEqualTo(Check.NOT_CHECKED);
+        assertThat(run("--fail-on", "MAJOR")).isEqualTo(Check.NOT_CHECKED);
         assertThat(errors()).contains("Usage: ");
     }
 
@@ -260,6 +260,25 @@ class BrekquaterApiCliTest {
         assertThat(err.toString(StandardCharsets.UTF_8))
                 .contains("Not checked: QUERY /orders, PURGE /orders.")
                 .contains("some operations are not checked.");
+    }
+
+    @Test
+    void printsTheUsageForHelpAndPasses() {
+        assertThat(run("--help")).isEqualTo(Check.PASSED);
+        assertThat(run("-h")).isEqualTo(Check.PASSED);
+        assertThat(out.toString(StandardCharsets.UTF_8)).contains(Arguments.USAGE).contains("/api/cli");
+    }
+
+    @Test
+    void printsItsVersion() {
+        assertThat(run("--version")).isEqualTo(Check.PASSED);
+        assertThat(out.toString(StandardCharsets.UTF_8)).startsWith("brekquater-api-cli ");
+    }
+
+    @Test
+    void saysSoWhenTheDocumentIsADirectory() {
+        assertThat(run(directory.toString())).isEqualTo(Check.NOT_CHECKED);
+        assertThat(err.toString(StandardCharsets.UTF_8)).contains("is a directory; give the OpenAPI file in it.");
     }
 
     private int check(String document, RuleRegistry rules) {

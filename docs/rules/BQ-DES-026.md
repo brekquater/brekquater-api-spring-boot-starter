@@ -37,10 +37,13 @@ post:
 
 ```java
 @PostMapping("/orders")
-Order place(@RequestHeader(name = "Idempotency-Key", required = false) String key, @RequestBody NewOrder order) { ... }
+Order place(
+        @Parameter(description = "Makes a repeated request safe")
+        @RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String key,
+        @RequestBody NewOrder order) { ... }
 ```
 
-Declaring the header is not enough: the server has to remember the key and answer a repeat with the first result.
+The description and the `@Size` keep `BQ-DOC-005` and `BQ-SEC-008` satisfied. Declaring the header is not enough: the server has to remember the key and answer a repeat with the first result.
 
 ## How to suppress it
 

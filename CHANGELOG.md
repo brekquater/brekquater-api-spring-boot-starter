@@ -4,6 +4,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Upgrading from 0.2.0
+
+- New rules can report an API that passed before. A build with `failOn` set to `MINOR`, or a test that expects no findings at all, as in the Brekquater templates, will fail until you fix, accept or disable them. Run the check once and read the list before you upgrade CI.
+- `BQ-API-007` reports an operation that documents no success response. If `@ApiResponse` sits on a controller class, springdoc documents no `200` for its methods without `@ResponseStatus`: add `@ResponseStatus(HttpStatus.OK)` to them.
+
 ### Added
 
 - The command line and the Maven plugin name the `query` operations and `additionalOperations` of OpenAPI 3.2, which no rule checks, and a quality gate does not pass over them.
@@ -23,6 +28,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- A place inside a parameter names the parameter, as in `GET /orders (listOrders) at parameter size`, instead of its position (`at parameters/0/schema`), in the build output, the command line and the strict mode failure.
+- `BQ-SEC-022` leaves out path parameters, which name a resource rather than an amount.
+- `BQ-DES-026`'s fix gives the header a description and a length, so following it no longer adds `BQ-DOC-005` and `BQ-SEC-008` findings.
+- The command line prints its options for `--help` and `-h` and its version for `--version`, says when a file it was given is a directory, and counts the accepted entries of rules it does not run.
+- The dashboard also opens at `/brekquater/api/`, with a slash at the end.
 - In the strict mode failure, a place names the controller class and method that serve the operation, read from Spring MVC's handler mappings: `GET /orders (OrdersController#listOrders)`
 - A place in the build output and in the strict mode failure names its `operationId`, which springdoc takes from the controller method: `GET /orders (listOrders)`. `OperationNames` in `brekquater-api-rules` is the public lookup
 - The strict mode startup failure lists blockers the same way, with the fix and the rule's page, instead of a line for each place without a fix. `FindingGroups` in `brekquater-api-rules` is the shared, public writer of these lines

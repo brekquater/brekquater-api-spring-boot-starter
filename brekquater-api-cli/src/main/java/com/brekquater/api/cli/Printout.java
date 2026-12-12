@@ -47,8 +47,10 @@ record Printout(PrintStream out, PrintStream err) {
             return;
         }
         long covered = found.result().findings().stream().filter(found::isAccepted).count();
+        long notRun = found.accepted().ofRulesThatDidNotRun(found.ran());
         out.println("Accepted findings still there: " + covered + ". Accepted entries that match nothing any more: "
-                + found.accepted().unmatchedBy(found.allKeys(), found.ran()) + ".");
+                + found.accepted().unmatchedBy(found.allKeys(), found.ran()) + "."
+                + (notRun == 0 ? "" : " Entries of rules the command line does not run, kept as they are: " + notRun + "."));
     }
 
     private static String describe(Score score) {
