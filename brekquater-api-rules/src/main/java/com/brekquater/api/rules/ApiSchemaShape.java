@@ -20,6 +20,8 @@ import java.util.Set;
  * @param maxItems the most items an array may have, as {@code maxItems} declares
  * @param maxLength the longest string the schema accepts: its {@code maxLength}, or the length of its string
  *     {@code const}
+ * @param boundedBelow whether a number declares a {@code minimum} or {@code exclusiveMinimum}
+ * @param boundedAbove whether a number declares a {@code maximum} or {@code exclusiveMaximum}
  */
 public record ApiSchemaShape(
         Set<String> types,
@@ -28,7 +30,9 @@ public record ApiSchemaShape(
         boolean describesValue,
         ApiSchemaProperties properties,
         Optional<Integer> maxItems,
-        Optional<Integer> maxLength) {
+        Optional<Integer> maxLength,
+        boolean boundedBelow,
+        boolean boundedAbove) {
 
     public ApiSchemaShape {
         types = Set.copyOf(types);
@@ -37,6 +41,18 @@ public record ApiSchemaShape(
         Objects.requireNonNull(properties, "properties");
         Objects.requireNonNull(maxItems, "maxItems");
         Objects.requireNonNull(maxLength, "maxLength");
+    }
+
+    /** Creates a shape that declares no number bounds. */
+    public ApiSchemaShape(
+            Set<String> types,
+            Optional<String> format,
+            List<ApiLiteral> enumValues,
+            boolean describesValue,
+            ApiSchemaProperties properties,
+            Optional<Integer> maxItems,
+            Optional<Integer> maxLength) {
+        this(types, format, enumValues, describesValue, properties, maxItems, maxLength, false, false);
     }
 
     /** Creates a shape that declares no size limits. */

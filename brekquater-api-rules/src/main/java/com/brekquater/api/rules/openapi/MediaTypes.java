@@ -4,6 +4,7 @@
 package com.brekquater.api.rules.openapi;
 
 import com.brekquater.api.rules.ApiMediaType;
+import com.brekquater.api.rules.ApiSchemaProperties;
 import com.brekquater.api.rules.JsonPointer;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
@@ -36,11 +37,13 @@ final class MediaTypes {
     private ApiMediaType mediaType(String name, MediaType declared, JsonPointer pointer) {
         Optional<MediaType> mediaType = Optional.ofNullable(declared);
         Optional<Schema<?>> schema = mediaType.map(MediaType::getSchema);
+        Optional<ApiSchemaProperties> properties = schema.map(present -> shapes.of(present).properties());
         return new ApiMediaType(
                 name,
                 pointer,
                 schema.map(SchemaFacts::of),
                 mediaType.filter(examples::in).isPresent(),
-                schema.map(present -> shapes.of(present).properties().defined()).orElse(Set.of()));
+                properties.map(ApiSchemaProperties::defined).orElse(Set.of()),
+                properties.map(ApiSchemaProperties::readOnly).orElse(Set.of()));
     }
 }
