@@ -36,7 +36,7 @@ Replace `Object` with a specific type. If the value really is free-form, say so 
 record Event(@Schema(types = "object") JsonNode payload) {}
 ```
 
-Write `types`, not `type`. In an OpenAPI 3.1 document, springdoc ignores `type` on such a field and documents a **string**. A free value in a success response is still listed by [BQ-DES-027](BQ-DES-027.md).
+Write `types`, not `type`. In an OpenAPI 3.1 document, springdoc ignores `type` on such a field and documents a **string**. The same holds for a schema built in Java, as in an `OpenApiCustomizer`: `new Schema<>().type("integer")` comes out without a type, so write `.types(Set.of("integer"))`. A free value in a success response is still listed by [BQ-DES-027](BQ-DES-027.md).
 
 ## How to suppress it
 

@@ -164,6 +164,18 @@ class LimitAndCreationRulesTest {
     }
 
     @Test
+    void leavesOutACreationThatIgnoresTheIdempotencyKeyRule() {
+        String draft = "/drafts: {post: {x-brekquater-ignore: [BQ-DES-026], responses: {'201': {description: Created}}}}\n";
+
+        RuleFixture onlyDraft = RuleFixture.evaluate(new ApiDocumentsIdempotencyKey(), SPEC + draft.indent(2));
+        RuleFixture another = RuleFixture.evaluate(new ApiDocumentsIdempotencyKey(), SPEC
+                + (draft + "/orders: {post: {responses: {'201': {description: Created}}}}\n").indent(2));
+
+        assertThat(onlyDraft.applicableTargets()).isZero();
+        assertThat(another.failingLocations()).containsExactly("/paths");
+    }
+
+    @Test
     void asksADeprecatedOperationForTheDeprecationHeader() {
         RuleFixture result = RuleFixture.evaluate(new DeprecatedOperationSendsDeprecationHeader(), SPEC + """
                 /a: {get: {deprecated: true, responses: {'200': {description: OK}}}}

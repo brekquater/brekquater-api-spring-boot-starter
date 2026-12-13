@@ -47,7 +47,7 @@ The description and the `@Size` keep `BQ-DOC-005` and `BQ-SEC-008` satisfied. De
 
 ## How to suppress it
 
-A finding on an operation is covered by `x-brekquater-ignore` with the value `["BQ-DES-026"]` on it (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation). A finding on a shared schema or on the whole API is not; disable the rule, or accept it in the [Maven plugin](../maven-plugin.md#accept-what-you-have-now) or on the [command line](../cli.md):
+Where repeating a `POST` is harmless, add `x-brekquater-ignore` with the value `["BQ-DES-026"]` to that operation (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation). The operation is then left out, and the rule still asks a later `POST` for the header. To turn the rule off:
 
 ```yaml
 brekquater:
