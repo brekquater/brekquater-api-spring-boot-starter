@@ -65,6 +65,43 @@ The project totals of the report are checked against `brekquater.api.thresholds.
 
 Nothing to add: Surefire writes `target/surefire-reports` on every `./mvnw test`, and Failsafe writes `target/failsafe-reports` when you use it.
 
+A report stays on disk until the test runs again or you clean. So after a fix, `mvn clean verify` is the way to be sure the assessment reads nothing old.
+
+### A test that asserts on these rules
+
+A test inside the build reads the reports that are there when it runs, which may be none, or the last build's. To let it see this build's test reports, run it after the other tests, with a second Surefire execution:
+
+```xml
+<plugin>
+  <groupId>org.apache.maven.plugins</groupId>
+  <artifactId>maven-surefire-plugin</artifactId>
+  <executions>
+    <execution>
+      <id>default-test</id>
+      <configuration>
+        <excludes>
+          <exclude>**/ApiQualityTest.java</exclude>
+        </excludes>
+      </configuration>
+    </execution>
+    <execution>
+      <id>api-quality</id>
+      <phase>integration-test</phase>
+      <goals>
+        <goal>test</goal>
+      </goals>
+      <configuration>
+        <includes>
+          <include>**/ApiQualityTest.java</include>
+        </includes>
+      </configuration>
+    </execution>
+  </executions>
+</plugin>
+```
+
+`mvn verify` then runs it last; `mvn test` leaves it out. It still cannot see the coverage report, which JaCoCo writes afterwards. The [Maven plugin](maven-plugin.md) runs at the end of the build and sees everything.
+
 ## Architecture tests: ArchUnit and Spring Modulith
 
 [ArchUnit](https://www.archunit.org/) and [Spring Modulith](https://docs.spring.io/spring-modulith/reference/verification.html) check architecture from ordinary tests, so their results are in the same reports. The starter runs neither and does not analyse your classes.

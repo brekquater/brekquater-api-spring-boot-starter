@@ -10,6 +10,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- The rules that read build reports (`BQ-ARC-001`, `BQ-ARC-002`, `BQ-TST-001` to `BQ-TST-003`) say to run a clean build, as a report from an earlier run stays on disk otherwise. The [build reports](docs/reports.md) page shows how to run a quality test after the other tests.
 - A category whose rules found nothing to check, such as Security on an API with no operations, is no longer shown as assessed. The JSON report gives it `assessed: false` with the new reason `NOTHING_TO_CHECK`, and it no longer counts in `assessedCategories`.
 - A test that asserts there are no findings no longer keeps failing on its own report: `BQ-TST-003` leaves out a test whose failure names a rule. For rule authors, `FailedTest` gains `quotesFindings`; its earlier constructors remain, but record patterns on it must change.
 

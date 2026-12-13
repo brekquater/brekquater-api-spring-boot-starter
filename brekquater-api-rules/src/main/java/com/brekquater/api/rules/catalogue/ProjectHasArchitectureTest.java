@@ -61,7 +61,7 @@ public final class ProjectHasArchitectureTest implements Rule {
         Explanation explanation = new Explanation(
                 "No architecture test passed or reported a broken rule.",
                 "Add an ArchUnit or Spring Modulith test in a class whose name ends with ArchitectureTest or "
-                        + "ModularityTests, then build again.");
+                        + "ModularityTests, then run a clean build.");
         return Finding.of(this, new Evidence(RuleInput.TEST_RESULTS, report), explanation);
     }
 }
