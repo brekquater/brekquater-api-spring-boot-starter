@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- `BQ-DES-027`, listed only: a success response holds no free-form value, such as a `Map<String, Object>`, a `List<Object>` or a `JsonNode` field.
 - `@AutoConfigureBrekquaterApi` adds the assessment to a `@WebMvcTest`, so the API can be checked without starting the database and other services behind it.
 
 ### Changed

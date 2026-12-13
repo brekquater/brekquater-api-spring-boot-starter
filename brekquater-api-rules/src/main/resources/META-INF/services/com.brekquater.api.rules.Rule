@@ -110,3 +110,4 @@ com.brekquater.api.rules.catalogue.CreatedResponseHasLocation
 com.brekquater.api.rules.catalogue.MoneyIsNotFloatingPoint
 com.brekquater.api.rules.catalogue.ApiDocumentsIdempotencyKey
 com.brekquater.api.rules.catalogue.DeprecatedOperationSendsDeprecationHeader
+com.brekquater.api.rules.catalogue.ResponseContentIsDescribed

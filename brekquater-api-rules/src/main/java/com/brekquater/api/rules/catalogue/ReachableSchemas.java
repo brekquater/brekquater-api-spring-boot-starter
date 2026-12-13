@@ -42,6 +42,20 @@ final class ReachableSchemas {
         return reachedFrom(document, ReachableSchemas::isInRequest);
     }
 
+    /** Returns the schemas a 2xx response of an operation can send, with the named schemas they refer to. */
+    // ponytail: a success response shared under components.responses is not followed; springdoc writes none.
+    static List<ApiSchemaNode> inSuccessResponses(OpenApiContext document) {
+        return reachedFrom(document, ReachableSchemas::isInSuccessResponse);
+    }
+
+    // "paths", the path, the method, "responses" and then the status code.
+    private static boolean isInSuccessResponse(ApiSchemaNode schema) {
+        List<String> tokens = schema.pointer().tokens();
+        return isUnder(schema, OPERATION_MEMBER, RESPONSES)
+                && tokens.size() > OPERATION_MEMBER + 1
+                && tokens.get(OPERATION_MEMBER + 1).startsWith("2");
+    }
+
     private static List<ApiSchemaNode> reachedFrom(OpenApiContext document, Predicate<ApiSchemaNode> inline) {
         Set<String> reachable = reachableNames(document, inline);
         return document.schemas().stream()
