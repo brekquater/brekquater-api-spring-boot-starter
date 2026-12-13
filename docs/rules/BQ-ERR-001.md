@@ -68,6 +68,13 @@ Order findOrder(@PathVariable String id) { ... }
 
 Keep `@ResponseStatus` next to it: with springdoc 3.2.1, `@ApiResponse` on a method without it replaced the documented `200`.
 
+A `default` error response also makes springdoc leave out the success response, even with `@ResponseStatus`. Declare both:
+
+```java
+@ApiResponse(responseCode = "200", useReturnTypeSchema = true)
+@ApiResponse(responseCode = "default", description = "Unexpected error")
+```
+
 ## How to suppress it
 
 For one operation, add `x-brekquater-ignore` with the value `["BQ-ERR-001"]` to the operation (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation).

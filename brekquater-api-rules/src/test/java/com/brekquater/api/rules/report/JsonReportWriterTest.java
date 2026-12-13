@@ -112,7 +112,7 @@ class JsonReportWriterTest {
                       "message": "Operation documents no error response.",
                       "evidence": {"source": "OPENAPI", "location": "/paths/~1orders/get"},
                       "remediation": "Handle the error in a @ControllerAdvice method annotated with @ResponseStatus. If \
-                you add @ApiResponse(responseCode = \\"400\\", ...) instead, keep the success status with @ResponseStatus.",
+                you add @ApiResponse(responseCode = \\"400\\", ...) instead, keep the success status with @ResponseStatus. A \\"default\\" response drops it even so: then add @ApiResponse(responseCode = \\"200\\", useReturnTypeSchema = true) as well.",
                       "docUrl": "https://starter.brekquater.com/api/rules/BQ-ERR-001"
                     },
                     {

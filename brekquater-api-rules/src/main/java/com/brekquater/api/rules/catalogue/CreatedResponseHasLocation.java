@@ -23,7 +23,8 @@ public final class CreatedResponseHasLocation extends SelectedOperationRule {
     private static final Explanation NO_LOCATION = new Explanation(
             "The 201 response declares no Location header.",
             "Return ResponseEntity.created(uri) and document it: @ApiResponse(responseCode = \"201\", headers = "
-                    + "@Header(name = \"Location\", schema = @Schema(type = \"string\"))).");
+                    + "@Header(name = \"Location\", schema = @Schema(type = \"string\"))). If nothing with an address was "
+                    + "created, such as a token or a calculation, answer 200 instead.");
 
     /** Creates the rule. */
     public CreatedResponseHasLocation() {

@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- The fix of `BQ-DES-024` says to answer `200` when nothing with an address was created, and the fix of `BQ-ERR-001` says that a `default` response also drops the success response. The `BQ-SEC-001` page shows how to keep public endpoints in one list for Spring Security and the document.
 - A category whose rules found nothing to check, such as Security on an API with no operations, is no longer shown as assessed. The JSON report gives it `assessed: false` with the new reason `NOTHING_TO_CHECK`, and it no longer counts in `assessedCategories`.
 - A test that asserts there are no findings no longer keeps failing on its own report: `BQ-TST-003` leaves out a test whose failure names a rule. For rule authors, `FailedTest` gains `quotesFindings`; its earlier constructors remain, but record patterns on it must change.
 

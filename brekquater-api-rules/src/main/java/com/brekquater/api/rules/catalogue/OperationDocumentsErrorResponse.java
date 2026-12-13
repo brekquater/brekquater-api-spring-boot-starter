@@ -20,7 +20,9 @@ public final class OperationDocumentsErrorResponse extends OperationRule {
     private static final Explanation NO_ERROR_RESPONSE = new Explanation(
             "Operation documents no error response.",
             "Handle the error in a @ControllerAdvice method annotated with @ResponseStatus. If you add "
-                    + "@ApiResponse(responseCode = \"400\", ...) instead, keep the success status with @ResponseStatus.");
+                    + "@ApiResponse(responseCode = \"400\", ...) instead, keep the success status with @ResponseStatus. A "
+                    + "\"default\" response drops it even so: then add @ApiResponse(responseCode = \"200\", "
+                    + "useReturnTypeSchema = true) as well.");
 
     @Override
     public String id() {
