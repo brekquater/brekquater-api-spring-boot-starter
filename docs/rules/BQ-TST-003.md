@@ -40,7 +40,7 @@ Passes: the same report without the `failure` element.
 
 ## How to fix it in Spring
 
-Fix the test or the code it tests, then build again so the report is current. A test that is not ready belongs in `@Disabled("reason")`, which the report counts as skipped.
+Fix the test or the code it tests, then run a clean build (`mvn clean verify`), so that no old report is read. A test that is not ready belongs in `@Disabled("reason")`, which the report counts as skipped.
 
 ## How to suppress it
 
