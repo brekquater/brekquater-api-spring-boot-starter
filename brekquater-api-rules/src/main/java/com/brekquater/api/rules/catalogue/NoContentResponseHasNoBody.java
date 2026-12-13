@@ -25,7 +25,9 @@ public final class NoContentResponseHasNoBody extends OpenApiRule<ApiResponse> {
     private static final Explanation BODY_ON_NO_CONTENT = new Explanation(
             "Response documents a body, but HTTP sends no body with this status code.",
             "Return void or ResponseEntity<Void> from the method, or keep the body and answer 200 instead of "
-                    + "@ResponseStatus(HttpStatus.NO_CONTENT).");
+                    + "@ResponseStatus(HttpStatus.NO_CONTENT). If another status of the operation returns the body, such as "
+                    + "a 304 beside a 200, declare this one without it: @ApiResponse(responseCode = \"304\", "
+                    + "content = @Content).");
 
     @Override
     public String id() {

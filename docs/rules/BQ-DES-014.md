@@ -30,11 +30,13 @@ payload: {type: object, additionalProperties: true}
 
 ## How to fix it in Spring
 
-Replace `Object` with a specific type. If the value really is free-form, say so with a `Map<String, Object>` or `@Schema(type = "object")`:
+Replace `Object` with a specific type. If the value really is free-form, say so with `@Schema(types = "object")`:
 
 ```java
-record Event(Map<String, Object> payload) {}
+record Event(@Schema(types = "object") JsonNode payload) {}
 ```
+
+Write `types`, not `type`. In an OpenAPI 3.1 document, springdoc ignores `type` on such a field and documents a **string**. A free value in a success response is still listed by [BQ-DES-027](BQ-DES-027.md).
 
 ## How to suppress it
 
