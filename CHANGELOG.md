@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - `@AutoConfigureBrekquaterApi` adds the assessment to a `@WebMvcTest`, so the API can be checked without starting the database and other services behind it.
 
+### Changed
+
+- The GitHub Action downloads the released command line from Maven Central and checks its checksum, instead of building it, when its own version is released.
+
 ### Fixed
 
 - The rules that read build reports (`BQ-ARC-001`, `BQ-ARC-002`, `BQ-TST-001` to `BQ-TST-003`) say to run a clean build, as a report from an earlier run stays on disk otherwise. The [build reports](docs/reports.md) page shows how to run a quality test after the other tests.
