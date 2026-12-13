@@ -84,6 +84,36 @@ brekquater:
 
 The document is read with a stand-in request for `http://localhost{context-path}`, because no real request exists yet. Only the `servers` entry of the document depends on the request, and no rule reads it.
 
+## Check the API without the whole application
+
+A `@SpringBootTest` starts everything behind the API, database included, only to read the OpenAPI document. `@AutoConfigureBrekquaterApi` adds springdoc and the assessment to a `@WebMvcTest`, which starts the web layer alone:
+
+```java
+@WebMvcTest(properties = "brekquater.api.strict=true")
+@AutoConfigureBrekquaterApi
+@Import(ApiDocumentation.class) // whatever else shapes your document
+@ActiveProfiles("dev")
+class ApiQualityTest {
+
+    @Autowired MockMvc mvc;
+
+    @MockitoBean OrderService orders; // whatever your controllers need
+
+    @Test
+    void theApiHasNoFindings() throws Exception {
+        mvc.perform(get("/brekquater/api/assessment"))
+                .andExpect(jsonPath("$.status").value("ASSESSED"))
+                .andExpect(jsonPath("$.findings").isEmpty());
+    }
+}
+```
+
+It needs the `spring-boot-starter-webmvc-test` test dependency.
+
+A slice leaves out ordinary components, so **import every class that changes the document**: the `OpenAPI` bean, springdoc customizers, and `@ControllerAdvice` is included already. A class you miss changes what is checked without saying so. If your application needs much of this, keep a `@SpringBootTest`.
+
+Only the default OpenAPI document is assessed. Groups declared with `GroupedOpenApi` are not assessed one by one, and an application that serves only groups is reported as not assessed.
+
 ## Exposure
 
 The assessment shows the shape of your whole API, including the operations that have no security declared. Treat it like Swagger UI itself.

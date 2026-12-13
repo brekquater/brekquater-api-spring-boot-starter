@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- `@AutoConfigureBrekquaterApi` adds the assessment to a `@WebMvcTest`, so the API can be checked without starting the database and other services behind it.
+
 ### Fixed
 
 - A category whose rules found nothing to check, such as Security on an API with no operations, is no longer shown as assessed. The JSON report gives it `assessed: false` with the new reason `NOTHING_TO_CHECK`, and it no longer counts in `assessedCategories`.
