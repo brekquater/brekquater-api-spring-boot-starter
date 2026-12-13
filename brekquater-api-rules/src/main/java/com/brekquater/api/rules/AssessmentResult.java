@@ -41,10 +41,12 @@ public record AssessmentResult(
         skippedRules = List.copyOf(skippedRules);
     }
 
-    /** Returns the categories in which at least one rule was evaluated. */
+    /** Returns the categories in which at least one rule had something to check. */
     public Set<Category> assessedCategories() {
-        Set<Category> assessed =
-                outcomes.stream().map(RuleOutcome::category).collect(Collectors.toCollection(Builder::noCategories));
+        Set<Category> assessed = outcomes.stream()
+                .filter(outcome -> outcome.applicableTargets() > 0)
+                .map(RuleOutcome::category)
+                .collect(Collectors.toCollection(Builder::noCategories));
         return Collections.unmodifiableSet(assessed);
     }
 
