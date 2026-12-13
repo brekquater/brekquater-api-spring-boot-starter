@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- `@AutoConfigureBrekquaterApi` adds the assessment to a `@WebMvcTest`, so the API can be checked without starting the database and other services behind it.
+
 ### Fixed
 
 - A test that asserts there are no findings no longer keeps failing on its own report: `BQ-TST-003` leaves out a test whose failure names a rule. For rule authors, `FailedTest` gains `quotesFindings`; its earlier constructors remain, but record patterns on it must change.
