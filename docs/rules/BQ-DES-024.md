@@ -46,6 +46,8 @@ ResponseEntity<Order> place(@RequestBody NewOrder order) {
 }
 ```
 
+If nothing with an address was created, such as a token, a one-time code or the result of a calculation, the fix is not a `Location` header: answer `200`.
+
 ## How to suppress it
 
 A finding on an operation is covered by `x-brekquater-ignore` with the value `["BQ-DES-024"]` on it (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation). A finding on a shared schema or on the whole API is not; disable the rule, or accept it in the [Maven plugin](../maven-plugin.md#accept-what-you-have-now) or on the [command line](../cli.md):

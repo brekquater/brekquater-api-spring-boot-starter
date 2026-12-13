@@ -63,6 +63,37 @@ For one operation, use `@SecurityRequirement(name = "bearer")`. For an endpoint 
         @ExtensionProperty(name = "x-brekquater-public", value = "true", parseValue = true)))
 ```
 
+### One list for Spring Security and the document
+
+Keep the public endpoints in one list, and let it drive both, so that the two cannot drift apart:
+
+```java
+record Endpoint(HttpMethod method, String path) {}
+
+static final List<Endpoint> PUBLIC = List.of(new Endpoint(HttpMethod.POST, "/auth/challenges"));
+
+@Bean
+SecurityFilterChain api(HttpSecurity http) throws Exception {
+    http.authorizeHttpRequests(requests -> {
+        PUBLIC.forEach(open -> requests.requestMatchers(open.method(), open.path()).permitAll());
+        requests.anyRequest().authenticated();
+    });
+    return http.build();
+}
+
+@Bean
+OpenApiCustomizer markPublicEndpoints() {
+    return document -> PUBLIC.forEach(open -> {
+        Operation operation = document.getPaths().get(open.path())
+                .readOperationsMap().get(PathItem.HttpMethod.valueOf(open.method().name()));
+        operation.setSecurity(List.of());
+        operation.addExtension("x-brekquater-public", true);
+    });
+}
+```
+
+A path in the list that the document does not have stops the document from being built, so a mistyped path is noticed.
+
 This rule checks the document, not your `SecurityFilterChain`. It cannot tell whether the security you document is really enforced.
 
 ## How to suppress it
