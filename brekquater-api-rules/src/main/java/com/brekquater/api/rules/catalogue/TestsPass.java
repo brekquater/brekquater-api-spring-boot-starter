@@ -60,7 +60,8 @@ public final class TestsPass implements Rule {
     private Finding finding(FailedTest test) {
         Explanation explanation = new Explanation(
                 "Test " + test.location() + " failed or ended with an error.",
-                "Fix the test or the code it tests, then build again so the test report is current.");
+                "Fix the test or the code it tests, then run a clean build (mvn clean verify), so that no old test "
+                        + "report is read.");
         return Finding.of(this, new Evidence(RuleInput.TEST_RESULTS, test.location()), explanation);
     }
 }

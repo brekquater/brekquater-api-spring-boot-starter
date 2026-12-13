@@ -19,7 +19,7 @@ An architecture rule is the team's decision about which code may depend on which
 ## What is recognised
 
 - A broken rule: a failure with ArchUnit's `Architecture Violation [Priority:` message, as Surefire, Failsafe or Gradle write it, in a test of any name, or Spring Modulith's `Violations` error. [BQ-TST-003](BQ-TST-003.md) does not report these again.
-- A test that passed: only in a class whose name ends with `ArchitectureTest`, `ArchitectureTests`, `ArchTest`, `ArchTests`, `ArchUnitTest`, `ArchUnitTests`, `ModularityTest`, `ModularityTests`, `ArchitectureIT` or `ModularityIT`, or in a class nested in one. The report does not otherwise show that a passing test checked architecture.
+- A test that passed: only in a class whose name ends with `ArchitectureTest`, `ArchitectureTests`, `ArchTest`, `ArchTests`, `ArchUnitTest`, `ArchUnitTests`, `ModularityTest`, `ModularityTests`, `ArchitectureIT` or `ModularityIT`, or in a class nested in one. The report does not otherwise show that a passing test checked architecture. A Spring Modulith `@ApplicationModuleTest` class, often named like `OrdersModuleTests`, does not count: it mostly tests behaviour. Keep a `ModularityTests` class that calls `ApplicationModules.of(...).verify()`.
 
 ## What the report cannot show
 

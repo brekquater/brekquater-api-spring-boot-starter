@@ -68,7 +68,7 @@ abstract class CoverageRule implements Rule {
                         + "%. " + whereMissing(coverage))
                 .strip();
         return new Explanation(message, "Add tests for the code that no test runs yet, starting with the classes "
-                + "that miss the most. Then build again, so the coverage report is current.");
+                + "that miss the most. Then run a clean build, so the coverage report is current.");
     }
 
     private static Evidence evidenceIn(AssessmentContext context) {

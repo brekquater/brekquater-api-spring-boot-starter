@@ -4,9 +4,14 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- `@AutoConfigureBrekquaterApi` adds the assessment to a `@WebMvcTest`, so the API can be checked without starting the database and other services behind it.
+
 ### Fixed
 
 - The fix of `BQ-DES-024` says to answer `200` when nothing with an address was created, and the fix of `BQ-ERR-001` says that a `default` response also drops the success response. The `BQ-SEC-001` page shows how to keep public endpoints in one list for Spring Security and the document.
+- The rules that read build reports (`BQ-ARC-001`, `BQ-ARC-002`, `BQ-TST-001` to `BQ-TST-003`) say to run a clean build, as a report from an earlier run stays on disk otherwise. The [build reports](docs/reports.md) page shows how to run a quality test after the other tests.
 - A category whose rules found nothing to check, such as Security on an API with no operations, is no longer shown as assessed. The JSON report gives it `assessed: false` with the new reason `NOTHING_TO_CHECK`, and it no longer counts in `assessedCategories`.
 - A test that asserts there are no findings no longer keeps failing on its own report: `BQ-TST-003` leaves out a test whose failure names a rule. For rule authors, `FailedTest` gains `quotesFindings`; its earlier constructors remain, but record patterns on it must change.
 
