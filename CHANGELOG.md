@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- A category whose rules found nothing to check, such as Security on an API with no operations, is no longer shown as assessed. The JSON report gives it `assessed: false` with the new reason `NOTHING_TO_CHECK`, and it no longer counts in `assessedCategories`.
 - A test that asserts there are no findings no longer keeps failing on its own report: `BQ-TST-003` leaves out a test whose failure names a rule. For rule authors, `FailedTest` gains `quotesFindings`; its earlier constructors remain, but record patterns on it must change.
 
 ## [0.3.0] - 2026-12-12

@@ -46,7 +46,8 @@
   };
   var NOT_ASSESSED_REASONS = {
     MISSING_INPUT: "Input not found",
-    NOT_IMPLEMENTED: "Not assessed yet"
+    NOT_IMPLEMENTED: "Not assessed yet",
+    NOTHING_TO_CHECK: "Nothing to check"
   };
   var NOT_ASSESSED_MESSAGE = "No OpenAPI document was found, so the API was not assessed.";
   var NO_FILTER = { severity: "", category: "", text: "" };

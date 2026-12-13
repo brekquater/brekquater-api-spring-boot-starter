@@ -40,6 +40,7 @@ final class JsonReportWriter implements ReportWriter {
     private static final String NO_OPENAPI_DOCUMENT = "NO_OPENAPI_DOCUMENT";
     private static final String MISSING_INPUT = "MISSING_INPUT";
     private static final String NOT_IMPLEMENTED = "NOT_IMPLEMENTED";
+    private static final String NOTHING_TO_CHECK = "NOTHING_TO_CHECK";
 
     private final JsonMapper mapper = JsonMapper.builder().build();
 
@@ -143,7 +144,7 @@ final class JsonReportWriter implements ReportWriter {
             testingMetrics(result.reports()).ifPresent(metrics -> node.set("metrics", metrics));
         }
         if (!score.assessed()) {
-            node.put("reason", inputIsMissingFor(score.category(), result) ? MISSING_INPUT : NOT_IMPLEMENTED);
+            node.put("reason", whyNotAssessed(score.category(), result));
         }
         return node;
     }
@@ -208,7 +209,12 @@ final class JsonReportWriter implements ReportWriter {
         return result.findings().stream().filter(finding -> finding.severity() == Severity.BLOCKER).count();
     }
 
-    private static boolean inputIsMissingFor(Category category, AssessmentResult result) {
-        return result.skippedRules().stream().anyMatch(skipped -> skipped.category() == category);
+    // Rules that ran and found nothing to check say more than rules that could not run.
+    private static String whyNotAssessed(Category category, AssessmentResult result) {
+        if (result.outcomes().stream().anyMatch(outcome -> outcome.category() == category)) {
+            return NOTHING_TO_CHECK;
+        }
+        boolean skipped = result.skippedRules().stream().anyMatch(rule -> rule.category() == category);
+        return skipped ? MISSING_INPUT : NOT_IMPLEMENTED;
     }
 }
