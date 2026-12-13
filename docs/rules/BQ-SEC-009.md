@@ -39,7 +39,7 @@ paths:
 
 ## How to fix it in Spring
 
-Limit the rate in your gateway or application, and document the answer where it applies:
+Limit the rate in your gateway or application first, then document the answer where it applies. Adding `429` without a limit behind it clears the finding and tells clients something false. With a limit on every path, this documents it:
 
 ```java
 @Bean

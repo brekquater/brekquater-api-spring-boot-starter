@@ -37,6 +37,8 @@ public final class ApiDocumentsIdempotencyKey extends DeclaredRule<List<ApiOpera
     protected List<List<ApiOperation>> targets(OpenApiContext document) {
         List<ApiOperation> creations = document.operations().stream()
                 .filter(SelectedOperationRule::createsResource)
+                // The finding is about the whole API, so ignoring it on an operation has to leave that operation out.
+                .filter(operation -> !operation.ignoredRuleIds().contains(id()))
                 .toList();
         return creations.isEmpty() ? List.of() : List.of(creations);
     }
