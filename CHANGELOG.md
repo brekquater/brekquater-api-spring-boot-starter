@@ -15,6 +15,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- The fix of `BQ-DES-007` covers a `304` beside a `200`, and the `BQ-DES-014` page no longer advises `@Schema(type = "object")`, which documents a string in OpenAPI 3.1.
 - The fix of `BQ-SEC-008` says to use `@Schema(maxLength = ...)` for a value that is a string only in the document, such as a `LocalTime`, which `@Size` cannot limit.
 - The fix of `BQ-DES-024` says to answer `200` when nothing with an address was created, and the fix of `BQ-ERR-001` says that a `default` response also drops the success response. The `BQ-SEC-001` page shows how to keep public endpoints in one list for Spring Security and the document.
 - The rules that read build reports (`BQ-ARC-001`, `BQ-ARC-002`, `BQ-TST-001` to `BQ-TST-003`) say to run a clean build, as a report from an earlier run stays on disk otherwise. The [build reports](docs/reports.md) page shows how to run a quality test after the other tests.

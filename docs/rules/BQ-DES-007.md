@@ -49,6 +49,13 @@ void cancel(@PathVariable String id) { ... }
 
 If the caller needs the object, keep the return value and remove `@ResponseStatus(HttpStatus.NO_CONTENT)`, so the method answers `200`.
 
+A method that returns a body for `200` can also answer `304`, for example with an `ETag`. springdoc copies the body onto every status you declare without content of its own, so declare it empty:
+
+```java
+@ApiResponse(responseCode = "200", useReturnTypeSchema = true)
+@ApiResponse(responseCode = "304", description = "Not modified", content = @Content)
+```
+
 ## How to suppress it
 
 For one operation, add `x-brekquater-ignore` with the value `["BQ-DES-007"]` to the operation (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation).
