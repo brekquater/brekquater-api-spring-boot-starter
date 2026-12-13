@@ -12,6 +12,14 @@ import org.junit.jupiter.api.Test;
 
 class RuleEngineTest {
 
+    @Test
+    void assessesNoCategoryOfAnApiWithNoOperationsButItsDescription() {
+        AssessmentResult result = new RuleEngine(RuleRegistry.fromServiceLoader())
+                .assess(OpenApiFixture.context("openapi: 3.1.0\ninfo: {title: A, version: '1.0.0'}\npaths: {}\n"));
+
+        assertThat(result.assessedCategories()).containsExactly(Category.DOCUMENTATION);
+    }
+
     private static final AssessmentContext ORDERS_API = OpenApiFixture.context("""
             openapi: 3.1.0
             info: {title: Orders API, version: "1.0"}
