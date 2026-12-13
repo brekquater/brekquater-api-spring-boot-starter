@@ -27,16 +27,34 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Download the released command line
+      id: released
+      shell: bash
+      env:
+        ACTION: ${{ github.action_path }}
+      run: |
+        version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$ACTION/pom.xml" | head -n 1)
+        jar="brekquater-api-cli-$version-all.jar"
+        url="https://repo1.maven.org/maven2/com/brekquater/brekquater-api-cli/$version/$jar"
+        mkdir -p "$RUNNER_TEMP/brekquater"
+        cd "$RUNNER_TEMP/brekquater"
+        # A version that is not on Maven Central, such as a SNAPSHOT, is built from this checkout instead.
+        if curl --fail --silent --show-error --retry 3 -O "$url" -O "$url.sha1"; then
+          echo "$(cut -c 1-40 "$jar.sha1")  $jar" | sha1sum --check --quiet
+          echo "jar=$PWD/$jar" >> "$GITHUB_OUTPUT"
+        else
+          echo "No released command line for $version; building it."
+        fi
     # A repository of its own, so that this cache and the caller's Maven cache never replace each other.
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: steps.released.outputs.jar == ''
       with:
         path: |
           ${{ runner.temp }}/brekquater-m2
           ~/.m2/wrapper
         key: brekquater-action-${{ runner.os }}-${{ github.action_ref }}
-    # ponytail: builds the command line from this checkout, about a minute without a cache; download the released
-    # jar instead once one is on Maven Central.
     - name: Build the command line
+      if: steps.released.outputs.jar == ''
       shell: bash
       env:
         ACTION: ${{ github.action_path }}
@@ -60,9 +78,10 @@ runs:
         ACCEPTED: ${{ inputs.accepted }}
         NEW_ONLY: ${{ inputs.new-only }}
         DISABLE: ${{ inputs.disable }}
+        RELEASED: ${{ steps.released.outputs.jar }}
       run: |
         arguments=("$DOCUMENT" --fail-on "$FAIL_ON")
         if [ -n "$ACCEPTED" ]; then arguments+=(--accepted "$ACCEPTED"); fi
         if [ "$NEW_ONLY" = "true" ]; then arguments+=(--new-only); fi
         if [ -n "$DISABLE" ]; then arguments+=(--disable "$DISABLE"); fi
-        "${JAVA_HOME_17_X64:-$JAVA_HOME}/bin/java" -jar "$ACTION"/brekquater-api-cli/target/*-all.jar "${arguments[@]}"
+        "${JAVA_HOME_17_X64:-$JAVA_HOME}/bin/java" -jar "${RELEASED:-$(echo "$ACTION"/brekquater-api-cli/target/*-all.jar)}" "${arguments[@]}"

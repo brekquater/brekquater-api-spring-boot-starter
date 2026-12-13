@@ -78,7 +78,7 @@ The repository is also an action. Generate the OpenAPI file in an earlier step, 
 | `new-only` | `--new-only`, when `true`. |
 | `disable` | `--disable` |
 
-Pin it to a release tag, or to that tag's commit SHA if your organisation requires it. It builds the command line from its own source, which takes about a minute the first time. The runner needs Java 17 or later, which GitHub's own runners have.
+Pin it to a release tag, or to that tag's commit SHA if your organisation requires it. From `0.4.0`, a release tag downloads the released jar from Maven Central and checks its checksum; any other ref, and earlier tags, build the command line from source, which takes about a minute the first time. The runner needs Java 17 or later, which GitHub's own runners have.
 
 ## With Gradle
 

@@ -68,6 +68,19 @@ The score is a weighted pass rate from 0 to 100, in the style of the OpenSSF Sco
 
 **In your build:** the [Maven plugin](docs/maven-plugin.md) runs the same rules on an OpenAPI file, without starting the application, and can fail the build. For Gradle, commit hooks, other CI systems or a coding agent, use the [command line](docs/cli.md) or the GitHub Action.
 
+## GitHub Action
+
+Check an OpenAPI file in any repository's workflow, whatever it is written in:
+
+```yaml
+- uses: brekquater/brekquater-api-spring-boot-starter@v0.3.0
+  with:
+    document: openapi.json
+    fail-on: MAJOR
+```
+
+The runner needs Java 17 or later, which GitHub's own runners have. See [the options](docs/cli.md#with-github-actions).
+
 ## Safe by default
 
 - The panel and the endpoints exist only while the `dev` or `local` profile is active. Elsewhere nothing is registered, unless you set `brekquater.api.panel.mode`.
