@@ -60,7 +60,7 @@ public final class ArchitectureTestsPass implements Rule {
         Explanation explanation = new Explanation(
                 test.brokenRule().map(rule -> subject + " broke the rule \"" + rule + "\".").orElse(subject + " failed."),
                 "Remove the dependency the rule forbids, or change the rule if the design changed. The test's output "
-                        + "lists each place. Then build again so the test report is current.");
+                        + "lists each place. Then run a clean build (mvn clean verify), so that no old test report is read.");
         return Finding.of(this, new Evidence(RuleInput.TEST_RESULTS, test.location()), explanation);
     }
 }

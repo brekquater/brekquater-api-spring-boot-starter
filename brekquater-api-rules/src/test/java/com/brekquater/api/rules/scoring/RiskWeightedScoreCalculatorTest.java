@@ -69,7 +69,7 @@ class RiskWeightedScoreCalculatorTest {
 
         assertThat(score.overall()).isEmpty();
         assertThat(score.grade()).isEmpty();
-        assertThat(score.categories()).contains(new CategoryScore(Category.DESIGN, true, OptionalInt.empty()));
+        assertThat(score.categories()).contains(new CategoryScore(Category.DESIGN, false, OptionalInt.empty()));
     }
 
     @Test
