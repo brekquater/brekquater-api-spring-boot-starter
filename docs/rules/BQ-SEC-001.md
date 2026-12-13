@@ -63,6 +63,23 @@ For one operation, use `@SecurityRequirement(name = "bearer")`. For an endpoint 
         @ExtensionProperty(name = "x-brekquater-public", value = "true", parseValue = true)))
 ```
 
+### A webhook checked by a signature
+
+Some callers carry no token: a payment or ad network signs each request, and your handler checks the signature. OpenAPI has no security scheme type for that. Do not describe the signature as an `apiKey` in the query string to satisfy this rule; [BQ-SEC-004](BQ-SEC-004.md) reports that, and it is not an API key.
+
+Mark the operation public, and say in the document that it is not open to anyone:
+
+```java
+@Operation(
+        summary = "Reward callback from the ad network",
+        description = "No access token. The request is signed by the ad network; an unsigned one gets 403.",
+        extensions = @Extension(properties =
+                @ExtensionProperty(name = "x-brekquater-public", value = "true", parseValue = true)))
+@ApiResponse(responseCode = "403", description = "The signature is missing or wrong")
+```
+
+The starter cannot tell that the signature is checked, so test that an unsigned request is refused.
+
 ### One list for Spring Security and the document
 
 Keep the public endpoints in one list, and let it drive both, so that the two cannot drift apart:
