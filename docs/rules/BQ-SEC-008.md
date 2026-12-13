@@ -49,6 +49,12 @@ For the strings of a list, put `@Size` on the element type: on the field it limi
 
 Validation needs `spring-boot-starter-validation`.
 
+A field that is a string only in the document, such as a `LocalTime` you describe with `@Schema(type = "string")`, cannot take `@Size`: the validator refuses it. Its Java type already limits what is accepted, so document the length:
+
+```java
+record Arrival(@Schema(type = "string", pattern = "^([01]\\d|2[0-3]):[0-5]\\d$", maxLength = 5) LocalTime by) {}
+```
+
 ## How to suppress it
 
 A finding on a schema written in one operation is covered by `x-brekquater-ignore` with the value `["BQ-SEC-008"]` on that operation (see [BQ-DOC-001](BQ-DOC-001.md#how-to-suppress-it) for the annotation). A finding on a shared schema, request body or parameter, or on a path parameter, is not; disable the rule for the whole application, or accept it in the [Maven plugin](../maven-plugin.md#accept-what-you-have-now):
