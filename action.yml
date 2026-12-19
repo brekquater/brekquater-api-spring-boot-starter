@@ -61,6 +61,7 @@ runs:
       run: |
         export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
         cd "$ACTION"
+        export MVNW_VERBOSE=true; command -v unzip sha256sum tar || true; echo "TMPDIR=$TMPDIR HOME=$HOME"
         for attempt in 1 2 3; do
           ./mvnw --batch-mode --quiet --no-transfer-progress -Dmaven.repo.local="$RUNNER_TEMP/brekquater-m2" \
             -DskipTests --projects brekquater-api-cli --also-make package && exit 0
