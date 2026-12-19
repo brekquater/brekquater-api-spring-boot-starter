@@ -11,7 +11,7 @@
   <parent>
     <groupId>com.brekquater</groupId>
     <artifactId>brekquater-api-parent</artifactId>
-    <version>0.4.0</version>
+    <version>0.4.1-SNAPSHOT</version>
   </parent>
 
   <artifactId>brekquater-api-cli</artifactId>
