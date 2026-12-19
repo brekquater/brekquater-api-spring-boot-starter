@@ -148,8 +148,13 @@ jobs:
           retention-days: 14
 
   action:
-    name: GitHub Action
-    runs-on: ubuntu-latest
+    name: GitHub Action (${{ matrix.os }})
+    # The Marketplace offers the action to every runner, so it is tried on each.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -168,6 +173,7 @@ jobs:
       - name: The strict check must have failed
         env:
           OUTCOME: ${{ steps.strict.outcome }}
+        shell: bash
         run: test "$OUTCOME" = "failure"
 
   dco:
