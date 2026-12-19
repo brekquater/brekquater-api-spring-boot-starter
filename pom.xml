@@ -81,7 +81,7 @@
     <!-- Must equal the swagger-core version that springdoc ${springdoc.version} brings. -->
     <swagger.version>3.0.0</swagger.version>
     <!-- Newer than the Jackson version Spring Boot ${spring-boot.version} manages; see the BOM import below. -->
-    <jackson.version>3.3.0</jackson.version>
+    <jackson.version>3.3.1</jackson.version>
     <archunit.version>1.5.1</archunit.version>
     <jqwik.version>1.10.2</jqwik.version>
     <json-schema-validator.version>3.0.9</json-schema-validator.version>
