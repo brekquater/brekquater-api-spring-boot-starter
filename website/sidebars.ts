@@ -21,6 +21,7 @@ const ruleCategories = CATEGORY_ORDER.filter((category) => rules.some((rule) => 
 const sidebars: SidebarsConfig = {
   docs: [
     'index',
+    'adopt',
     'configuration',
     'reports',
     'versioning',

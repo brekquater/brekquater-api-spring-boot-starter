@@ -27,6 +27,7 @@ Run your application with the `dev` profile, open `http://localhost:8080/swagger
 
 ## Where to go next
 
+- [Add it to an existing service](adopt.md): one prompt for a coding agent.
 - [Rule catalogue](rules/index.mdx): what each of the 113 rules checks, and how to fix or suppress it.
 - [Configuration](configuration.md): exposure modes, rules, scoring, report locations and strict mode.
 - [API versioning](versioning.md): what each Spring versioning strategy shows in the document, and the rules that check it.

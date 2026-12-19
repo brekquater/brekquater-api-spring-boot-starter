@@ -49,6 +49,8 @@ You need a Spring Boot 4.1 or 4.2 application that uses Spring MVC, and a JDK 17
 
 3. Open `http://localhost:8080/swagger-ui.html` and look at the **API maturity** column on the right (on a narrow screen, click **API maturity** under the title).
 
+Adding it to a service you already run? [One prompt for a coding agent](docs/adopt.md) does it without changing your API.
+
 No application of your own at hand? The repository's demo breaks every rule on purpose. Clone the repository, then from its root:
 
 ```bash
