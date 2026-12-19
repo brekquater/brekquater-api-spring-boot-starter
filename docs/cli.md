@@ -63,7 +63,7 @@ A place names the controller method from the operation's `operationId`. Findings
 The repository is also an action. Generate the OpenAPI file in an earlier step, then:
 
 ```yaml
-- uses: brekquater/brekquater-api-spring-boot-starter@v0.3.0
+- uses: brekquater/brekquater-api-spring-boot-starter@v0.4.0
   with:
     document: target/openapi.json
     fail-on: MINOR
