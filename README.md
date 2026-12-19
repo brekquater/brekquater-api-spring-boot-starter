@@ -25,7 +25,7 @@ It warns; it does not block. (Unless you ask it to: see [strict mode](#strict-mo
 
 ## Status
 
-**Early release.** `0.3.0` is on Maven Central. Until `1.0`, the configuration properties and the JSON schema can still change between minor versions; [CHANGELOG.md](CHANGELOG.md) lists every change.
+**Early release.** `0.4.0` is on Maven Central. Until `1.0`, the configuration properties and the JSON schema can still change between minor versions; [CHANGELOG.md](CHANGELOG.md) lists every change.
 
 ## Quick start
 
@@ -37,7 +37,7 @@ You need a Spring Boot 4.1 or 4.2 application that uses Spring MVC, and a JDK 17
    <dependency>
      <groupId>com.brekquater</groupId>
      <artifactId>brekquater-api-spring-boot-starter</artifactId>
-     <version>0.3.0</version>
+     <version>0.4.0</version>
    </dependency>
    ```
 
@@ -75,7 +75,7 @@ The score is a weighted pass rate from 0 to 100, in the style of the OpenSSF Sco
 Check an OpenAPI file in any repository's workflow, whatever it is written in:
 
 ```yaml
-- uses: brekquater/brekquater-api-spring-boot-starter@v0.3.0
+- uses: brekquater/brekquater-api-spring-boot-starter@v0.4.0
   with:
     document: openapi.json
     fail-on: MAJOR
@@ -120,6 +120,7 @@ The difference is where it lives: inside your Spring Boot application and its Sw
 
 | Brekquater API starter | Spring Boot | springdoc-openapi | Java |
 |---|---|---|---|
+| 0.4.0 | 4.1.x, 4.2.x | 3.2.1 or later, up to 3.3.x | 17, 21, 25 |
 | 0.3.0 | 4.1.x, 4.2.x | 3.2.1 or later 3.2.x | 17, 21, 25 |
 | 0.2.0 | 4.1.x, 4.2.x | 3.2.1 or later 3.2.x | 17, 21, 25 |
 | 0.1.0 | 4.1.x | 3.2.0 | 17, 21, 25 |

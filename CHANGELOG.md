@@ -4,6 +4,17 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
+Fixes from building a real service with the starter: the API can be checked without its database, the report rules stop failing on stale reports, and several fix texts now lead to the right change. The GitHub Action downloads the released command line and works on Linux, Windows and macOS.
+
+- Built against Spring Boot 4.2.0 and springdoc-openapi 3.3.0. Spring Boot 4.1 applications and springdoc-openapi 3.2.1 still work.
+
+### Upgrading from 0.3.0
+
+- A test that expects no findings at all can now fail on `BQ-DES-027`, which is listed and never scored. Fix the value, or leave `INFO` findings out of the assertion, as the Brekquater templates do.
+- The starter now brings springdoc-openapi 3.3.0, which documents a Kotlin property with a default value as optional in requests. A schema used by requests and responses then gets a second copy with the `Request` suffix, so generated clients see new type names. See [springdoc's release notes](https://github.com/springdoc/springdoc-openapi/releases/tag/v3.3.0).
+
 ### Added
 
 - `BQ-DES-027`, listed only: a success response holds no free-form value, such as a `Map<String, Object>`, a `List<Object>` or a `JsonNode` field.
@@ -180,7 +191,8 @@ The first release. Everything below is new.
 
 - Built against Jackson 3.3.0 and 2.23.0, which include the fix for CVE-2026-110879 (CVSS 9.8, fixed in 3.1.8 and 2.21.8). Spring Boot 4.1.2 still manages 3.1.7 and 2.21.7, and an application's own Spring Boot version decides which Jackson it runs. Until a Spring Boot release manages the fixed versions, set them in your build, for example with the properties `jackson-bom.version` and `jackson-2-bom.version` when you use `spring-boot-starter-parent`.
 
-[Unreleased]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/brekquater/brekquater-api-spring-boot-starter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/brekquater/brekquater-api-spring-boot-starter/releases/tag/v0.1.0
