@@ -61,9 +61,11 @@ runs:
       run: |
         export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
         cd "$ACTION"
-        export MVNW_VERBOSE=true; command -v unzip sha256sum tar || true; echo "TMPDIR=$TMPDIR HOME=$HOME"
+        # Windows runners' bash has no unzip, so ./mvnw would fetch the .tar.gz and check it against the .zip's sum.
+        maven=./mvnw
+        if [ "$RUNNER_OS" = "Windows" ]; then maven=./mvnw.cmd; fi
         for attempt in 1 2 3; do
-          ./mvnw --batch-mode --quiet --no-transfer-progress -Dmaven.repo.local="$RUNNER_TEMP/brekquater-m2" \
+          "$maven" --batch-mode --quiet --no-transfer-progress -Dmaven.repo.local="$RUNNER_TEMP/brekquater-m2" \
             -DskipTests --projects brekquater-api-cli --also-make package && exit 0
           echo "::warning::Building the command line failed (attempt ${attempt} of 3)."
           sleep $((attempt * 20))

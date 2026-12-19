@@ -15,6 +15,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- The GitHub Action no longer fails on a Windows runner when it has to build the command line, as it does for a commit that is not a release: the Maven wrapper rejected its own download there.
 - `x-brekquater-ignore` on a `POST` now works for `BQ-DES-026`, whose finding is about the whole API. The `BQ-SEC-009` page no longer suggests adding `429` without a limit, and the `BQ-DES-014` page covers `type` in a schema built in Java.
 - The fix of `BQ-DES-007` covers a `304` beside a `200`, and the `BQ-DES-014` page no longer advises `@Schema(type = "object")`, which documents a string in OpenAPI 3.1.
 - The fix of `BQ-SEC-008` says to use `@Schema(maxLength = ...)` for a value that is a string only in the document, such as a `LocalTime`, which `@Size` cannot limit.
