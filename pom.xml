@@ -76,7 +76,7 @@
     <sonar.coverage.exclusions>.github/**</sonar.coverage.exclusions>
 
     <!-- Every version below was checked on Maven Central before it was pinned. -->
-    <spring-boot.version>4.2.0</spring-boot.version>
+    <spring-boot.version>4.2.1</spring-boot.version>
     <springdoc.version>3.3.0</springdoc.version>
     <!-- Must equal the swagger-core version that springdoc ${springdoc.version} brings. -->
     <swagger.version>3.0.0</swagger.version>
