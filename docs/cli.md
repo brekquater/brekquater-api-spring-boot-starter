@@ -41,8 +41,10 @@ The second command also says how many accepted findings are still there and how 
 | Exit status | Meaning |
 |---|---|
 | `0` | Passed, or `--fail-on` is `NONE`. |
-| `1` | Findings of the `--fail-on` severity or worse, or the check was incomplete: the document has no operations, a rule failed to run, or it has operations that are not checked. |
+| `1` | Findings of the `--fail-on` severity or worse, or the check was incomplete: a rule failed to run, or the document has operations that are not checked. |
 | `2` | Nothing was checked: the arguments are wrong, or a file is missing, unreadable or cannot be written. |
+
+A document with no operations passes with a warning, because a new API has none yet. If your API has operations, the warning means the file is not the one you meant to check. `--accept` writes nothing for such a document.
 
 ## What it prints
 

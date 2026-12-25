@@ -73,6 +73,7 @@ public final class CheckMojo extends AssessingMojo {
         List<String> gaps = gaps(result, gate.gatedRules(settings), reports);
         print(assessed, gate);
         ConsoleSummary.accepted(accepted, assessed.keys(), result.skippedRules()).ifPresent(getLog()::info);
+        Gaps.emptyDocument(result).forEach(getLog()::warn);
         gaps.forEach(getLog()::warn);
         getLog().info("Reports written to " + reportFile + " and " + sarifFile);
         gate.enforce(result.findings(), gaps);

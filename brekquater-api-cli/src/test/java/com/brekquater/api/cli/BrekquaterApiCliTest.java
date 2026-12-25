@@ -70,11 +70,20 @@ class BrekquaterApiCliTest {
     }
 
     @Test
-    void failsADocumentWithNoOperationsBecauseNothingWasChecked() throws IOException {
-        int status = run(write(NO_OPERATIONS), "--fail-on", "MINOR");
+    void passesADocumentWithNoOperationsWithAWarning() throws IOException {
+        int status = run(write(NO_OPERATIONS), "--fail-on", "BLOCKER");
+
+        assertThat(status).isEqualTo(Check.PASSED);
+        assertThat(errors()).contains("Warning: the OpenAPI document has no operations, so no operation was checked.")
+                .doesNotContain("incomplete");
+    }
+
+    @Test
+    void stillFailsADocumentWithNoOperationsWhenARuleFailsToRun() throws IOException {
+        int status = check(write(NO_OPERATIONS), new RuleRegistry(List.of(new ThrowingRule("BQ-TST-001"))));
 
         assertThat(status).isEqualTo(Check.FAILED);
-        assertThat(errors()).contains("The check is incomplete, so it cannot pass: the OpenAPI document has no operations.");
+        assertThat(errors()).contains("The check is incomplete, so it cannot pass: some rules failed to run.");
     }
 
     @Test

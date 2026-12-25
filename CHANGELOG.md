@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- The command line, the Maven plugin and the GitHub Action pass an OpenAPI document with no operations, with a warning, instead of failing it as incomplete, so a new project passes before its first endpoint. `--accept` and the `accept` goal still write nothing for such a document.
+
 ## [0.4.0] - 2026-12-19
 
 Fixes from building a real service with the starter: the API can be checked without its database, the report rules stop failing on stale reports, and several fix texts now lead to the right change. The GitHub Action downloads the released command line and works on Linux, Windows and macOS.

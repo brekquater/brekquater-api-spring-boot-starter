@@ -36,11 +36,12 @@ class GapsTest {
     }
 
     @Test
-    void reportsADocumentWithoutOperations() {
+    void namesADocumentWithoutOperationsButIsNotAGapThatFailsTheCheck() {
         DocumentSummary empty = new DocumentSummary("3.1.0", "Orders API", "1.0.0", 0);
+        AssessmentResult result = result(empty, BuildReports.none(), List.of());
 
-        assertThat(Gaps.in(result(empty, BuildReports.none(), List.of()), List.of(), ruleId -> true))
-                .singleElement().asString().contains("no operations");
+        assertThat(Gaps.emptyDocument(result)).singleElement().asString().contains("no operations");
+        assertThat(Gaps.in(result, List.of(), ruleId -> true)).isEmpty();
     }
 
     @Test
