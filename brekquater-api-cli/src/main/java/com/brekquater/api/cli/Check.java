@@ -176,7 +176,10 @@ final class Check {
         if (arguments.failOn().isEmpty()) {
             return PASSED;
         }
-        Optional<String> gap = gap(found.result()).or(() -> unchecked(found.result()));
+        if (empty(found.result())) {
+            err.println("Warning: the OpenAPI document has no operations, so no operation was checked.");
+        }
+        Optional<String> gap = crashed(found.result()).or(() -> unchecked(found.result()));
         gap.ifPresent(reason -> err.println("The check is incomplete, so it cannot pass: " + reason));
         List<Finding> failing = found.result().findings().stream()
                 .filter(finding -> fails(finding) && !found.isAccepted(finding))
@@ -188,11 +191,18 @@ final class Check {
         return gap.isEmpty() && failing.isEmpty() ? PASSED : FAILED;
     }
 
-    // A document with no operations, or a rule that crashed, would otherwise look like an API with nothing wrong.
+    // Refuses --accept only: replacing the accepted findings from a document with no operations would drop them all.
+    // A check passes such a document with a warning, because a new API has none yet.
     private static Optional<String> gap(AssessmentResult result) {
-        if (result.document().map(document -> document.operationCount() == 0).orElse(true)) {
-            return Optional.of("the OpenAPI document has no operations.");
-        }
+        return empty(result) ? Optional.of("the OpenAPI document has no operations.") : crashed(result);
+    }
+
+    private static boolean empty(AssessmentResult result) {
+        return result.document().map(document -> document.operationCount() == 0).orElse(true);
+    }
+
+    // A rule that crashed would otherwise look like an API with nothing wrong.
+    private static Optional<String> crashed(AssessmentResult result) {
         return result.failedRules().isEmpty() ? Optional.empty() : Optional.of("some rules failed to run.");
     }
 

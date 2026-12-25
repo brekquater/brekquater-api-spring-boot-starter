@@ -32,7 +32,6 @@ final class Gaps {
      */
     static List<String> in(AssessmentResult result, List<Path> missing, Predicate<String> gated) {
         return Stream.of(
-                        emptyDocument(result),
                         missing.stream().map(path -> "The configuration names " + path + ", which does not exist."),
                         unreadable(result.reports()),
                         failed(result.failedRules(), gated))
@@ -51,7 +50,11 @@ final class Gaps {
                 .map(operations -> "Not checked: " + String.join(", ", operations) + ".");
     }
 
-    private static Stream<String> emptyDocument(AssessmentResult result) {
+    /**
+     * Returns one sentence when the document has no operations. It is not part of {@link #in}: a new API has none
+     * yet, so the check only warns, while {@code accept} refuses, or it would drop every accepted finding.
+     */
+    static Stream<String> emptyDocument(AssessmentResult result) {
         return result.document().stream()
                 .filter(document -> document.operationCount() == 0)
                 .map(document -> "The OpenAPI document has no operations, so no operation was checked.");

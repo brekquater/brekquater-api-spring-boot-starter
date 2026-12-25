@@ -40,9 +40,11 @@ public final class AcceptMojo extends AssessingMojo {
     private static void refuseIncomplete(AssessmentResult result, RuleSettings settings, ProjectReports reports)
             throws MojoFailureException {
         Set<String> every = settings.rules().rules().stream().map(Rule::id).collect(Collectors.toSet());
-        List<String> gaps = Stream.concat(
+        List<String> gaps = Stream.of(
+                        Gaps.emptyDocument(result),
                         Gaps.in(result, reports.missing(), every::contains).stream(),
                         reports.unscanned(result.reports()).stream())
+                .flatMap(sentences -> sentences)
                 .toList();
         if (!gaps.isEmpty()) {
             throw new MojoFailureException(

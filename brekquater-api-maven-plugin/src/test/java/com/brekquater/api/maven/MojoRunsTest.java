@@ -224,6 +224,20 @@ class MojoRunsTest {
     }
 
     @Test
+    void writesNothingForADocumentWithNoOperations() throws IOException {
+        Files.writeString(project.resolve("openapi.yaml"), """
+                openapi: 3.1.0
+                info: {title: Orders API, version: 1.0.0}
+                paths: {}
+                """);
+
+        assertThatThrownBy(accept()::execute)
+                .isInstanceOf(MojoFailureException.class)
+                .hasMessageContaining("no operations");
+        assertThat(project.resolve("brekquater-accepted.json")).doesNotExist();
+    }
+
+    @Test
     void reportsAnAcceptedFileThatCannotBeWritten() throws IOException {
         Path blocker = Files.writeString(project.resolve("blocker"), "a file, not a folder");
         AcceptMojo mojo = accept();

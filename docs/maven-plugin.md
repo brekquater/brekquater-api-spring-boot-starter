@@ -162,11 +162,12 @@ Pin the action to a commit in a real workflow. `always()` uploads the findings a
 
 With any value but `NONE`, the build also fails when the check is incomplete, because that would otherwise look like an API with nothing wrong:
 
-- the document has no operations;
 - a report or the baseline is there but cannot be used;
 - a file or directory that the configuration names does not exist;
 - the static analysis reports that the configuration names hold no scan;
 - a rule serious enough to fail the build crashed.
+
+A document with no operations passes with a warning, because a new API has none yet. If your API has operations, the warning means the file is not the one you meant to check. `accept` writes nothing for such a document.
 
 With `NONE`, these are only warnings. A report you did not name that is simply not there is fine: its rules are listed as not run.
 
