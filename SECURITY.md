@@ -17,7 +17,7 @@ Security fixes go into the latest `0.x` release.
 
 ## What this library does to stay safe
 
-- The panel and the assessment endpoint are enabled only in the `dev` and `local` profiles unless you enable them explicitly.
+- The panel and the assessment endpoint are enabled only in the `local` profile unless you enable them explicitly.
 - The library makes no outbound network calls and collects no telemetry.
 - The library never registers or changes a Spring Security filter chain.
 - Responses never contain stack traces, environment values or secrets.

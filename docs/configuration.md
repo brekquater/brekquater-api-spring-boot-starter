@@ -13,7 +13,7 @@ A value the starter cannot use stops the application at startup. The startup rep
 | Property | Default | What it does | Security impact |
 |---|---|---|---|
 | `brekquater.api.enabled` | `true` | Whether the starter is active at all. `false` registers nothing. | None. |
-| `brekquater.api.panel.mode` | *unset* | Who may see the assessment: `disabled`, `authenticated` or `public`. When unset, it is `public` while the `dev` or `local` profile is active, and `disabled` otherwise. | **High.** The assessment lists every operation of your API and its weaknesses. Never set `public` on an environment that untrusted people can reach. See [Exposure](#exposure). |
+| `brekquater.api.panel.mode` | *unset* | Who may see the assessment: `disabled`, `authenticated` or `public`. When unset, it is `public` while the `local` profile is active, and `disabled` otherwise. | **High.** The assessment lists every operation of your API and its weaknesses. Never set `public` on an environment that untrusted people can reach. See [Exposure](#exposure). |
 | `brekquater.api.panel.base-path` | `/brekquater/api` | Path under which the assessment is served. The JSON endpoint is `{base-path}/assessment`; the dashboard page also reads the assessed document from `{base-path}/openapi`. | Low. Changing the path is not a protection; use the mode for that. |
 | `brekquater.api.rules.disabled` | *empty* | Comma-separated list of rule IDs that do not run, for example `BQ-DES-001,BQ-NAM-003`. An unknown ID stops startup. | Disabling a security rule (`BQ-SEC-*`) hides security findings. |
 | `brekquater.api.rules.severity-overrides.<RULE-ID>` | *none* | Severity to use instead of a rule's own: `BLOCKER`, `MAJOR`, `MINOR` or `INFO`. Only security rules can be raised to `BLOCKER`. | Lowering a security rule's severity lowers its weight in the score and the security rating. |
@@ -92,7 +92,7 @@ A `@SpringBootTest` starts everything behind the API, database included, only to
 @WebMvcTest(properties = "brekquater.api.strict=true")
 @AutoConfigureBrekquaterApi
 @Import(ApiDocumentation.class) // whatever else shapes your document
-@ActiveProfiles("dev")
+@ActiveProfiles("local")
 class ApiQualityTest {
 
     @Autowired MockMvc mvc;
@@ -153,7 +153,9 @@ The panel is added through springdoc's `SwaggerIndexTransformer`. If your applic
 
 If your application uses Spring's path-segment API versioning (`spring.mvc.apiversion.use.path-segment`), the starter exempts its base path from version resolution, the same way springdoc exempts its own paths. Your own paths keep their versioning.
 
-Outside the `dev` and `local` profiles the starter logs a warning at startup if Swagger UI is enabled or the assessment is public.
+Outside the `local` profile the starter logs a warning at startup if Swagger UI is enabled or the assessment is public. When the panel is off only because `local` is not active, it logs one line that says so; set `brekquater.api.panel.mode=disabled` to hide it.
+
+Up to `0.4.0` the `dev` profile also showed the panel. It no longer does, because many teams deploy an environment called `dev`. **Do not make `local` the default in `application.yml`** (`spring.profiles.default: local`): a deployed service that sets no profile would then use it. Choose it where you run the application on your machine, such as the Spring Boot Maven plugin's `<profiles>` or your IDE's run configuration.
 
 ## Suppressing a finding on one operation
 

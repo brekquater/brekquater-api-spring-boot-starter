@@ -22,7 +22,7 @@ import tools.jackson.databind.JsonNode;
             "brekquater.api.reports.baseline=samples/good/openapi-baseline.json",
             "brekquater.api.reports.static-analysis=samples/good/analysis.sarif"
         })
-@ActiveProfiles({"dev", "good"})
+@ActiveProfiles({"local", "good"})
 class GoodApiTest {
 
     private static final int OK = 200;

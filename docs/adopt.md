@@ -29,7 +29,7 @@ Steps:
    starter brings /v3/api-docs and Swagger UI with it: turn both off by default
    (springdoc.api-docs.enabled, springdoc.swagger-ui.enabled) and on only in the
    profiles used on a developer machine. Tell me which profiles you chose, and
-   check that production does not run with "dev" or "local".
+   check that production does not run with "local".
 4. Add a test that saves /v3/api-docs to target/openapi.json (the Maven plugin page
    shows one). Reuse the service's own test setup for its database and other
    services. Enable springdoc in the test's properties, and use
@@ -53,5 +53,5 @@ before fixing any.
 ## After the agent finishes
 
 - Read the BLOCKER and security findings yourself. Accepting a finding stops it failing the build; it does not fix it.
-- Run the service with the `dev` or `local` profile and open `/swagger-ui.html` to see the panel. Outside those profiles the assessment is [off](configuration.md#exposure).
+- Run the service with the `local` profile and open `/swagger-ui.html` to see the panel. Outside that profile the assessment is [off](configuration.md#exposure).
 - If Spring Security protects Swagger UI on your machine, the panel is protected with it. The starter never changes your `SecurityFilterChain`.

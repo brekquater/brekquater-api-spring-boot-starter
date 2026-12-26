@@ -5,5 +5,5 @@ spring:
   application:
     name: brekquater-api-demo
   profiles:
-    # "dev" shows the assessment; "good" or "bad" chooses which API the demo serves.
-    default: dev,good
+    # "local" shows the assessment; "good" or "bad" chooses which API the demo serves.
+    default: local,good

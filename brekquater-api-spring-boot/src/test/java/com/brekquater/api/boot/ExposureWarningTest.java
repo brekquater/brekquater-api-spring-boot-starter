@@ -18,7 +18,7 @@ import org.springframework.mock.env.MockEnvironment;
 @ExtendWith(OutputCaptureExtension.class)
 class ExposureWarningTest {
 
-    private static final String SWAGGER_UI = "Swagger UI is enabled outside the dev and local profiles";
+    private static final String SWAGGER_UI = "Swagger UI is enabled outside the local profile";
     private static final String ASSESSMENT = "The Brekquater API assessment is public";
 
     @Test
@@ -35,6 +35,16 @@ class ExposureWarningTest {
                 .withProperty("brekquater.api.panel.mode", "public"));
 
         assertThat(output).contains(ASSESSMENT, "brekquater.api.panel.mode").doesNotContain(SWAGGER_UI);
+    }
+
+    @Test
+    void warnsInTheDevProfileWhichMayBeADeployedEnvironment(CapturedOutput output) {
+        MockEnvironment deployed = new MockEnvironment().withProperty("brekquater.api.panel.mode", "public");
+        deployed.setActiveProfiles("dev");
+
+        startWith(deployed);
+
+        assertThat(output).contains(SWAGGER_UI, ASSESSMENT);
     }
 
     @Test

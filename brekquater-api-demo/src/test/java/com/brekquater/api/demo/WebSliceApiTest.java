@@ -25,7 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
         },
         includeFilters = @ComponentScan.Filter(type = FilterType.REGEX, pattern = ".*[.]good[.]ApiDocumentation"))
 @AutoConfigureBrekquaterApi
-@ActiveProfiles({"dev", "good"})
+@ActiveProfiles({"local", "good"})
 class WebSliceApiTest {
 
     private final ObjectMapper json = JsonMapper.builder().build();

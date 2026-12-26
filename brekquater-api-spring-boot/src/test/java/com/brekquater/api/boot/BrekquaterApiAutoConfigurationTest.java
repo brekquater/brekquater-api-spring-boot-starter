@@ -71,20 +71,20 @@ class BrekquaterApiAutoConfigurationTest {
 
     @Test
     void servesTheStandalonePageWhereverTheAssessmentIsServed() {
-        runner.withPropertyValues("spring.profiles.active=dev")
+        runner.withPropertyValues("spring.profiles.active=local")
                 .run(context -> assertThat(context).hasSingleBean(PanelPageController.class));
     }
 
     @Test
     void addsNothingToSwaggerUiWhenSwaggerUiIsNotRunning() {
-        runner.withPropertyValues("spring.profiles.active=dev")
+        runner.withPropertyValues("spring.profiles.active=local")
                 .run(context -> assertThat(context).doesNotHaveBean(SwaggerIndexTransformer.class));
     }
 
     @Test
     void servesTheAssessmentWithoutSwaggerUiOnTheClasspath() {
         runner.withClassLoader(new FilteredClassLoader(SwaggerIndexPageTransformer.class))
-                .withPropertyValues("spring.profiles.active=dev")
+                .withPropertyValues("spring.profiles.active=local")
                 .run(context -> assertThat(context)
                         .hasNotFailed()
                         .hasSingleBean(AssessmentEndpoint.class)
@@ -94,7 +94,7 @@ class BrekquaterApiAutoConfigurationTest {
 
     @Test
     void keepsTheApplicationsOwnSwaggerUiTransformer() {
-        runner.withPropertyValues("spring.profiles.active=dev")
+        runner.withPropertyValues("spring.profiles.active=local")
                 .withUserConfiguration(OwnSwaggerUiTransformer.class)
                 .run(context -> assertThat(context)
                         .hasSingleBean(SwaggerIndexTransformer.class)
@@ -108,22 +108,24 @@ class BrekquaterApiAutoConfigurationTest {
     }
 
     @Test
-    void servesTheAssessmentPubliclyInTheDevProfile() {
-        runner.withPropertyValues("spring.profiles.active=dev").run(context -> {
+    void servesNothingInTheDevProfileWhichMayBeADeployedEnvironment() {
+        runner.withPropertyValues("spring.profiles.active=dev")
+                .run(context -> assertThat(context)
+                        .doesNotHaveBean(AssessmentEndpoint.class)
+                        .doesNotHaveBean(PanelPageController.class));
+    }
+
+    @Test
+    void servesTheAssessmentPubliclyInTheLocalProfile() {
+        runner.withPropertyValues("spring.profiles.active=local").run(context -> {
             assertThat(context).hasSingleBean(AssessmentEndpoint.class);
             assertThat(context.getBean(AccessGuard.class).admitsCurrentCaller()).isTrue();
         });
     }
 
     @Test
-    void servesTheAssessmentInTheLocalProfile() {
-        runner.withPropertyValues("spring.profiles.active=local")
-                .run(context -> assertThat(context).hasSingleBean(AssessmentEndpoint.class));
-    }
-
-    @Test
     void anExplicitModeWinsOverTheProfile() {
-        runner.withPropertyValues("spring.profiles.active=dev", "brekquater.api.panel.mode=disabled")
+        runner.withPropertyValues("spring.profiles.active=local", "brekquater.api.panel.mode=disabled")
                 .run(context -> assertThat(context).doesNotHaveBean(AssessmentEndpoint.class));
         runner.withPropertyValues("spring.profiles.active=prod", "brekquater.api.panel.mode=public")
                 .run(context -> assertThat(context).hasSingleBean(AssessmentEndpoint.class));

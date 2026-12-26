@@ -24,10 +24,10 @@ To run the demo application:
 ./mvnw -pl brekquater-api-demo spring-boot:run
 ```
 
-Then open `http://localhost:8080/swagger-ui.html`, and `http://localhost:8080/brekquater/api/assessment` for the assessment. The demo starts with the `dev` and `good` profiles; after `./mvnw verify` it also shows its own coverage and test results. To see an API that breaks the rules, with made-up coverage, test and vulnerability reports from `brekquater-api-demo/samples/bad`:
+Then open `http://localhost:8080/swagger-ui.html`, and `http://localhost:8080/brekquater/api/assessment` for the assessment. The demo starts with the `local` and `good` profiles; after `./mvnw verify` it also shows its own coverage and test results. To see an API that breaks the rules, with made-up coverage, test and vulnerability reports from `brekquater-api-demo/samples/bad`:
 
 ```bash
-./mvnw -pl brekquater-api-demo spring-boot:run -Dspring-boot.run.profiles=dev,bad
+./mvnw -pl brekquater-api-demo spring-boot:run -Dspring-boot.run.profiles=local,bad
 ```
 
 ## Documentation site

@@ -120,6 +120,11 @@ public final class BrekquaterApiAutoConfiguration {
         return new ExposureWarning();
     }
 
+    @Bean
+    PanelOffNotice brekquaterPanelOffNotice() {
+        return new PanelOffNotice();
+    }
+
     /** The parts that show the assessment, registered only when the panel mode lets someone see it. */
     @Configuration(proxyBeanMethods = false)
     @Conditional(OnPanelExposedCondition.class)

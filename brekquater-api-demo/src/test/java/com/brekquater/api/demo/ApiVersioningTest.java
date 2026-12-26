@@ -18,7 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 @SpringBootTest(
         webEnvironment = WebEnvironment.RANDOM_PORT,
         properties = {"spring.mvc.apiversion.use.path-segment=0", "spring.mvc.apiversion.required=true"})
-@ActiveProfiles({"dev", "good"})
+@ActiveProfiles({"local", "good"})
 class ApiVersioningTest {
 
     private static final int OK = 200;
