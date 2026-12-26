@@ -32,7 +32,7 @@ Then open `http://localhost:8080/swagger-ui.html`, and `http://localhost:8080/br
 
 ## Documentation site
 
-The pages are Markdown files under `docs/`. The site around them is built with [Docusaurus](https://docusaurus.io/) from `website/`. To preview it, with Node.js 20 or later:
+The pages are Markdown files under `docs/`. The site around them is built with [Docusaurus](https://docusaurus.io/) from `website/`. To preview it, with Node.js 26 or later:
 
 ```bash
 cd website
