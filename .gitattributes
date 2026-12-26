@@ -3,4 +3,6 @@
 # Shell scripts must keep LF line endings or they fail on Linux CI runners.
 mvnw text eol=lf
 *.sh text eol=lf
-*.cmd text eol=crlf
+# Kept as committed, with CRLF: Dependabot commits it that way when it updates the Maven Wrapper, and a file
+# that Git converts would then show as modified in every checkout.
+*.cmd -text
