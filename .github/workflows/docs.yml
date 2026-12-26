@@ -39,7 +39,8 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: website/package-lock.json
-      - run: npm ci
+      # No dependency needs its install script, so none gets to run one.
+      - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
