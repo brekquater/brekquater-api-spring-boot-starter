@@ -23,7 +23,7 @@ You need a Spring Boot 4.1 or 4.2 application that uses Spring MVC, and a JDK 17
 </dependency>
 ```
 
-Run your application with the `dev` profile, open `http://localhost:8080/swagger-ui.html`, and look at the **API maturity** column on the right (on a narrow screen, click **API maturity** under the title).
+Run your application with the `local` profile, open `http://localhost:8080/swagger-ui.html`, and look at the **API maturity** column on the right (on a narrow screen, click **API maturity** under the title).
 
 ## Where to go next
 
@@ -35,6 +35,6 @@ Run your application with the `dev` profile, open `http://localhost:8080/swagger
 
 ## Safe by default
 
-The panel and the endpoints exist only in the `dev` and `local` profiles unless you configure otherwise. The starter makes no outbound network calls, sends no telemetry, and never touches your `SecurityFilterChain`.
+The panel and the endpoints exist only in the `local` profile unless you configure otherwise. The starter makes no outbound network calls, sends no telemetry, and never touches your `SecurityFilterChain`.
 
 The code is licensed under Apache-2.0; the source is on [GitHub](https://github.com/brekquater/brekquater-api-spring-boot-starter).

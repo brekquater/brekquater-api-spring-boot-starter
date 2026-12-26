@@ -16,7 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 import tools.jackson.databind.JsonNode;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
-@ActiveProfiles({"dev", "bad"})
+@ActiveProfiles({"local", "bad"})
 class BadApiTest {
 
     @LocalServerPort

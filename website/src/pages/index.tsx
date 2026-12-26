@@ -22,7 +22,7 @@ const PROMISES = [
   },
   {
     title: 'Safe by default',
-    text: 'Only in the dev and local profiles. No outbound calls, no telemetry, and your SecurityFilterChain is never touched.',
+    text: 'Only in the local profile. No outbound calls, no telemetry, and your SecurityFilterChain is never touched.',
   },
 ];
 

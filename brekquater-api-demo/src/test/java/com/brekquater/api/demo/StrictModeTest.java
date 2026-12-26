@@ -29,7 +29,7 @@ class StrictModeTest {
 
     private static ConfigurableApplicationContext start(String api) {
         return new SpringApplicationBuilder(DemoApplication.class)
-                .profiles("dev", api)
+                .profiles("local", api)
                 .properties(
                         "server.port=0",
                         "brekquater.api.strict=true",

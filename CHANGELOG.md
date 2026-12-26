@@ -4,8 +4,14 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Upgrading from 0.4.0
+
+- If you run your application with the `dev` profile to see the panel, use `local` instead, also in `@ActiveProfiles` of a test that reads the assessment. To keep the panel in `dev`, set `brekquater.api.panel.mode: public` in `application-dev.yml`, only if that environment is not deployed.
+
 ### Changed
 
+- **The panel and the assessment are shown by default only in the `local` profile, no longer in `dev`.** Many teams deploy an environment called `dev`, which then showed every finding to anyone who could reach it, without a warning. The warning about an exposed Swagger UI or assessment now covers `dev` too.
+- When the assessment is off because the `local` profile is not active, the application says so once at startup, instead of only answering 404.
 - The command line, the Maven plugin and the GitHub Action pass an OpenAPI document with no operations, with a warning, instead of failing it as incomplete, so a new project passes before its first endpoint. `--accept` and the `accept` goal still write nothing for such a document.
 
 ## [0.4.0] - 2026-12-19

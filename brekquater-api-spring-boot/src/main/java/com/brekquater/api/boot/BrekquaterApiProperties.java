@@ -39,7 +39,7 @@ record BrekquaterApiProperties(
      * Where and to whom the assessment is shown.
      *
      * @param mode Who may see the endpoint and the panel: disabled, authenticated or public. When unset, it is
-     *     public while the "dev" or "local" profile is active and disabled otherwise.
+     *     public while the "local" profile is active and disabled otherwise.
      * @param basePath Path under which the assessment endpoint and the standalone page are served.
      */
     record Panel(PanelMode mode, @DefaultValue("/brekquater/api") String basePath) {

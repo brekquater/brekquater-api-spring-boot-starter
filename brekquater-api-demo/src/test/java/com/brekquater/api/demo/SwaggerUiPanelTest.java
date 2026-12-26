@@ -13,7 +13,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
-@ActiveProfiles({"dev", "good"})
+@ActiveProfiles({"local", "good"})
 class SwaggerUiPanelTest {
 
     private static final int OK = 200;

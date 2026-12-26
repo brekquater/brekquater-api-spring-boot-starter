@@ -41,10 +41,10 @@ You need a Spring Boot 4.1 or 4.2 application that uses Spring MVC, and a JDK 17
    </dependency>
    ```
 
-2. Run your application with the `dev` profile:
+2. Run your application with the `local` profile:
 
    ```bash
-   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+   ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
    ```
 
 3. Open `http://localhost:8080/swagger-ui.html` and look at the **API maturity** column on the right (on a narrow screen, click **API maturity** under the title).
@@ -56,7 +56,7 @@ No application of your own at hand? The repository's demo breaks every rule on p
 ```bash
 git clone https://github.com/brekquater/brekquater-api-spring-boot-starter.git
 cd brekquater-api-spring-boot-starter
-./mvnw -pl brekquater-api-demo spring-boot:run -Dspring-boot.run.profiles=dev,bad
+./mvnw -pl brekquater-api-demo spring-boot:run -Dspring-boot.run.profiles=local,bad
 ```
 
 ## What you get
@@ -85,7 +85,7 @@ The runner needs Java 17 or later, which GitHub's own runners have. See [the opt
 
 ## Safe by default
 
-- The panel and the endpoints exist only while the `dev` or `local` profile is active. Elsewhere nothing is registered, unless you set `brekquater.api.panel.mode`.
+- The panel and the endpoints exist only while the `local` profile is active. Elsewhere nothing is registered, unless you set `brekquater.api.panel.mode`.
 - `authenticated` mode shows the assessment to signed-in users only. The starter checks this itself and never registers or changes a `SecurityFilterChain`.
 - No outbound network calls, no telemetry, and no stack traces or secrets in any response.
 - The assessment runs on the first request and is cached until the document or a build report changes, not on every page load.
