@@ -28,6 +28,9 @@ target/
 # Left behind by "./mvnw versions:set" when backups are not turned off
 *.versionsBackup
 
+# Failing examples that jqwik remembers between test runs
+.jqwik-database
+
 # IDEs
 .idea/
 *.iml
