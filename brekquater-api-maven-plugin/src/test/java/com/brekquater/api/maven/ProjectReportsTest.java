@@ -22,7 +22,7 @@ class ProjectReportsTest {
     Path project;
 
     private ProjectReports reports(ReportLocations configured) {
-        return new ProjectReports(configured, ProjectReports.usualLocations(project, project.resolve("out")));
+        return new ProjectReports(configured, ReportLocations.mavenDefaults(project, project.resolve("out")));
     }
 
     @Test

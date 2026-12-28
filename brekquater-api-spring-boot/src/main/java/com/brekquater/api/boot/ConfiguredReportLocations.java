@@ -15,17 +15,13 @@ final class ConfiguredReportLocations {
     private ConfiguredReportLocations() {}
 
     static ReportLocations of(BrekquaterApiProperties.Reports reports) {
-        ReportLocations maven = ReportLocations.mavenDefaults();
-        return new ReportLocations(
-                configured(reports.coverage()).or(maven::coverage),
-                reports.testResults().isEmpty() ? maven.testResults() : paths(reports.testResults()),
-                configured(reports.vulnerabilities()).map(List::of).orElse(maven.vulnerabilities()),
-                configured(reports.baseline()).or(maven::baseline),
-                staticAnalysis(reports.staticAnalysis(), maven.staticAnalysis()));
-    }
-
-    private static StaticAnalysisLocations staticAnalysis(List<String> configured, StaticAnalysisLocations maven) {
-        return configured.isEmpty() ? maven : new StaticAnalysisLocations(paths(configured), maven.projectDirectory());
+        ReportLocations configured = new ReportLocations(
+                configured(reports.coverage()),
+                paths(reports.testResults()),
+                configured(reports.vulnerabilities()).stream().toList(),
+                configured(reports.baseline()),
+                new StaticAnalysisLocations(paths(reports.staticAnalysis()), Path.of("")));
+        return configured.orElse(ReportLocations.mavenDefaults());
     }
 
     private static Optional<Path> configured(String location) {
