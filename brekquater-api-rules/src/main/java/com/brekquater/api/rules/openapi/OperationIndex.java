@@ -5,6 +5,7 @@ package com.brekquater.api.rules.openapi;
 
 import com.brekquater.api.rules.ApiOperation;
 import com.brekquater.api.rules.HttpMethod;
+import com.brekquater.api.rules.JsonPointer;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
@@ -24,6 +25,8 @@ import java.util.stream.Stream;
  * keep a stable order between runs.
  */
 final class OperationIndex {
+
+    static final JsonPointer PATHS = JsonPointer.root().append("paths");
 
     private OperationIndex() {}
 

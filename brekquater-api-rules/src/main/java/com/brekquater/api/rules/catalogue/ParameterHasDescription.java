@@ -7,9 +7,7 @@ import com.brekquater.api.rules.ApiOperation;
 import com.brekquater.api.rules.ApiParameter;
 import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
-import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -18,33 +16,16 @@ import java.util.Optional;
  * BQ-DOC-005: every parameter says what it means. A name and a type do not tell a client the unit, the default or
  * what leaving it out does. One finding per operation names the parameters without a description.
  */
-public final class ParameterHasDescription extends OpenApiRule<ApiOperation> {
+public final class ParameterHasDescription extends SelectedOperationRule {
 
-    @Override
-    public String id() {
-        return "BQ-DOC-005";
+    /** Creates the rule. */
+    public ParameterHasDescription() {
+        super("BQ-DOC-005", Severity.MINOR, Category.DOCUMENTATION);
     }
 
     @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DOCUMENTATION;
-    }
-
-    @Override
-    protected List<ApiOperation> targets(OpenApiContext document) {
-        return document.operations().stream()
-                .filter(operation -> !operation.parameters().isEmpty())
-                .toList();
-    }
-
-    @Override
-    protected JsonPointer locate(ApiOperation operation) {
-        return operation.pointer();
+    boolean appliesTo(ApiOperation operation) {
+        return !operation.parameters().isEmpty();
     }
 
     @Override

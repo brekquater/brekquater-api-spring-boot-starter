@@ -6,6 +6,7 @@ package com.brekquater.api.rules.files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Where to look for each build report. A report that is not configured is looked for where Maven writes it,
@@ -28,17 +29,6 @@ public record ReportLocations(
     public static final ReportLocations NONE = new ReportLocations(
             Optional.empty(), List.of(), List.of(), Optional.empty(), StaticAnalysisLocations.NONE);
 
-    private static final Path MAVEN_COVERAGE = Path.of("target", "site", "jacoco", "jacoco.xml");
-    private static final List<Path> MAVEN_TEST_RESULTS =
-            List.of(Path.of("target", "surefire-reports"), Path.of("target", "failsafe-reports"));
-    private static final List<Path> MAVEN_VULNERABILITIES =
-            List.of(Path.of("target", "osv-scanner.json"), Path.of("target", "dependency-check-report.json"));
-    private static final Path BASELINE_FILE = Path.of("openapi-baseline.json");
-    private static final List<Path> MAVEN_STATIC_ANALYSIS = List.of(
-            Path.of("target", "pmd.sarif.json"),
-            Path.of("target", "spotbugsSarif.json"),
-            Path.of("target", "sarif"));
-
     public ReportLocations {
         testResults = List.copyOf(testResults);
         vulnerabilities = List.copyOf(vulnerabilities);
@@ -46,11 +36,31 @@ public record ReportLocations(
 
     /** Returns where Maven writes each report, and openapi-baseline.json, relative to the working directory. */
     public static ReportLocations mavenDefaults() {
+        return mavenDefaults(Path.of(""), Path.of("target"));
+    }
+
+    /** Returns where Maven writes each report, and openapi-baseline.json, in a project with these directories. */
+    public static ReportLocations mavenDefaults(Path projectDirectory, Path buildDirectory) {
         return new ReportLocations(
-                Optional.of(MAVEN_COVERAGE),
-                MAVEN_TEST_RESULTS,
-                MAVEN_VULNERABILITIES,
-                Optional.of(BASELINE_FILE),
-                new StaticAnalysisLocations(MAVEN_STATIC_ANALYSIS, Path.of("")));
+                Optional.of(buildDirectory.resolve(Path.of("site", "jacoco", "jacoco.xml"))),
+                resolve(buildDirectory, "surefire-reports", "failsafe-reports"),
+                resolve(buildDirectory, "osv-scanner.json", "dependency-check-report.json"),
+                Optional.of(projectDirectory.resolve("openapi-baseline.json")),
+                new StaticAnalysisLocations(
+                        resolve(buildDirectory, "pmd.sarif.json", "spotbugsSarif.json", "sarif"), projectDirectory));
+    }
+
+    /** Returns these locations, with those of {@code defaults} for each report that has none here. */
+    public ReportLocations orElse(ReportLocations defaults) {
+        return new ReportLocations(
+                coverage.or(defaults::coverage),
+                testResults.isEmpty() ? defaults.testResults : testResults,
+                vulnerabilities.isEmpty() ? defaults.vulnerabilities : vulnerabilities,
+                baseline.or(defaults::baseline),
+                staticAnalysis.reports().isEmpty() ? defaults.staticAnalysis : staticAnalysis);
+    }
+
+    private static List<Path> resolve(Path directory, String... names) {
+        return Stream.of(names).map(directory::resolve).toList();
     }
 }

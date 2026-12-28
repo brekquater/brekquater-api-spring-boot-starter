@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +20,7 @@ import java.util.TreeSet;
  * contradiction, and code generators pick one side. Unknown and custom formats are ignored. Numeric formats also
  * accept strings, which some APIs use for 64-bit numbers.
  */
-public final class FormatFitsType extends OpenApiRule<ApiSchemaNode> {
+public final class FormatFitsType extends DeclaredRule<ApiSchemaNode> {
 
     private static final Set<String> TEXT = Set.of("string");
     private static final Set<String> WHOLE = Set.of("integer", "string");
@@ -45,19 +44,9 @@ public final class FormatFitsType extends OpenApiRule<ApiSchemaNode> {
             Map.entry("float", DECIMAL),
             Map.entry("double", DECIMAL));
 
-    @Override
-    public String id() {
-        return "BQ-DES-010";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MAJOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public FormatFitsType() {
+        super("BQ-DES-010", Severity.MAJOR, Category.DESIGN);
     }
 
     @Override

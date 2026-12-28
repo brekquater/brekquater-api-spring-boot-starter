@@ -8,27 +8,16 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
 
 /** BQ-API-004: no two operations share an operationId, because generated clients would get clashing methods. */
-public final class OperationIdIsUnique extends OpenApiRule<ApiOperation> {
+public final class OperationIdIsUnique extends DeclaredRule<ApiOperation> {
 
-    @Override
-    public String id() {
-        return "BQ-API-004";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MAJOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public OperationIdIsUnique() {
+        super("BQ-API-004", Severity.MAJOR, Category.DESIGN);
     }
 
     @Override

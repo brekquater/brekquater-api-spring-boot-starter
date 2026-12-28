@@ -27,7 +27,6 @@ import java.util.stream.Stream;
 /** {@link ApiOperation} backed by a swagger-models {@link Operation} (Adapter pattern). */
 final class SwaggerOperation implements ApiOperation {
 
-    private static final String PATHS = "paths";
     private static final String SECURITY = "security";
     private static final String PARAMETERS = "parameters";
     private static final String REQUEST_BODY = "requestBody";
@@ -36,20 +35,16 @@ final class SwaggerOperation implements ApiOperation {
     private static final String PUBLIC_EXTENSION = "x-brekquater-public";
     private static final String SUNSET_EXTENSION = "x-sunset";
 
-    private final HttpMethod method;
-    private final String path;
+    private final OperationSource source;
     private final Operation operation;
-    private final List<Parameter> pathItemParameters;
     private final Components components;
     // Read once: many rules ask for them, and reading a body walks the schemas it refers to.
     private final List<ApiMediaType> requestContent;
     private final List<ApiResponse> responses;
 
     SwaggerOperation(OperationSource source, Components components) {
-        this.method = source.method();
-        this.path = source.path();
+        this.source = source;
         this.operation = source.operation();
-        this.pathItemParameters = source.pathItemParameters();
         this.components = components;
         this.requestContent = readRequestContent();
         this.responses = Responses.of(operation.getResponses(), pointer(), components);
@@ -57,17 +52,17 @@ final class SwaggerOperation implements ApiOperation {
 
     @Override
     public HttpMethod method() {
-        return method;
+        return source.method();
     }
 
     @Override
     public String path() {
-        return path;
+        return source.path();
     }
 
     @Override
     public JsonPointer pointer() {
-        return JsonPointer.root().append(PATHS).append(path).append(method.pathItemKey());
+        return source.pointer();
     }
 
     @Override
@@ -96,8 +91,8 @@ final class SwaggerOperation implements ApiOperation {
     public List<ApiParameter> parameters() {
         List<Located> own = resolved(
                 Optional.ofNullable(operation.getParameters()).orElse(List.of()), pointer().append(PARAMETERS));
-        Stream<Located> inherited = resolved(pathItemParameters, JsonPointer.root().append(PATHS).append(path)
-                        .append(PARAMETERS))
+        Stream<Located> inherited = resolved(
+                        source.pathItemParameters(), OperationIndex.PATHS.append(source.path()).append(PARAMETERS))
                 .stream()
                 .filter(shared -> own.stream().noneMatch(redefined -> isSameParameter(shared, redefined)));
         return Stream.concat(inherited, own.stream()).map(SwaggerOperation::view).toList();

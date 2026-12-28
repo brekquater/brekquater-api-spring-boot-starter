@@ -9,7 +9,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.OpenApiContext;
 import com.brekquater.api.rules.Severity;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;

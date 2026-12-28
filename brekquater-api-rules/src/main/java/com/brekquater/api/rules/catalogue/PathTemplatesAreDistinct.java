@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -18,24 +17,14 @@ import java.util.regex.Pattern;
  * BQ-DES-006: no two paths differ only in the names of their path variables. OpenAPI forbids such paths, because
  * {@code /orders/{id}} and {@code /orders/{orderId}} match the same requests, and clients see two resources.
  */
-public final class PathTemplatesAreDistinct extends OpenApiRule<ApiPath> {
+public final class PathTemplatesAreDistinct extends DeclaredRule<ApiPath> {
 
     private static final Pattern PATH_VARIABLE = Pattern.compile("\\{[^}]*}");
     private static final String ANY_VARIABLE = "{}";
 
-    @Override
-    public String id() {
-        return "BQ-DES-006";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MAJOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public PathTemplatesAreDistinct() {
+        super("BQ-DES-006", Severity.MAJOR, Category.DESIGN);
     }
 
     @Override

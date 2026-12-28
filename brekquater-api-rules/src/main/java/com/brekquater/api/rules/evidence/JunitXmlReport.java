@@ -3,12 +3,13 @@
 
 package com.brekquater.api.rules.evidence;
 
+import static com.brekquater.api.rules.evidence.HardenedXml.attribute;
+
 import com.brekquater.api.rules.FailedTest;
 import com.brekquater.api.rules.TestResults;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import javax.xml.stream.XMLStreamReader;
@@ -134,10 +135,6 @@ public final class JunitXmlReport {
             } else if (insideArchitectureSuite) {
                 architectureTests++;
             }
-        }
-
-        private static String attribute(XMLStreamReader element, String name) {
-            return Optional.ofNullable(element.getAttributeValue(null, name)).orElse("");
         }
     }
 }

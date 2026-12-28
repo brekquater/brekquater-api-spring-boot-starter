@@ -115,7 +115,7 @@ public final class ApiDocument {
     }
 
     // OpenAPI 3.0 and 3.1 schemas differ, and swagger-core has one mapper for each.
-    private static ObjectMapper mapperFor(String version) {
+    static ObjectMapper mapperFor(String version) {
         return version != null && version.startsWith(OPENAPI_3_0) ? Json.mapper() : Json31.mapper();
     }
 }

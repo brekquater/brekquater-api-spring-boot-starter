@@ -26,7 +26,6 @@ import java.util.stream.Collectors;
  */
 final class SchemaChanges {
 
-    private static final JsonPointer COMPONENT_SCHEMAS = JsonPointer.root().append("components").append("schemas");
     private static final String NULL = "null";
     private static final String INTEGER = "integer";
     private static final String NUMBER = "number";
@@ -136,7 +135,8 @@ final class SchemaChanges {
             Optional<Schema<?>> target = refs.resolve(schema.get$ref());
             if (target.isPresent() && depth <= MAX_DEPTH) {
                 String name = schema.get$ref().substring(schema.get$ref().lastIndexOf('/') + 1);
-                return flatten(target.get(), COMPONENT_SCHEMAS.append(name), depth + 1).referencedAs(schema.get$ref());
+                return flatten(target.get(), SchemaIndex.COMPONENT_SCHEMAS.append(name), depth + 1)
+                        .referencedAs(schema.get$ref());
             }
             Flat flat = Flat.of(schema, pointer);
             List<?> branches = Optional.<List<?>>ofNullable(schema.getAllOf()).orElse(List.of());
@@ -191,7 +191,7 @@ final class SchemaChanges {
 
         private static Map<String, Property> properties(Schema<?> schema, JsonPointer pointer) {
             Map<String, Property> properties = new LinkedHashMap<>();
-            Optional.<Map<String, ?>>ofNullable(schema.getProperties()).orElse(Map.of()).forEach((name, property) -> {
+            SchemaFacts.properties(schema).forEach((name, property) -> {
                 if (property instanceof Schema<?> declared) {
                     properties.put(name, new Property(declared, pointer.append("properties").append(name)));
                 }

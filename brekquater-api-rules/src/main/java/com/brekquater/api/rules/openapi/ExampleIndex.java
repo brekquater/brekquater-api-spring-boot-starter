@@ -22,7 +22,6 @@ import java.util.TreeMap;
 /** Every example and default of a document, validated: those of schemas, then those of parameters and bodies. */
 final class ExampleIndex {
 
-    private static final JsonPointer PATHS = JsonPointer.root().append("paths");
     private static final Set<String> STRUCTURED = Set.of("array", "object");
     private static final String JSON = "json";
     private static final String CONTENT = "content";
@@ -42,7 +41,7 @@ final class ExampleIndex {
         ExampleIndex index = new ExampleIndex(new ExampleValidator(new LocalRefs(openApi)), written);
         schemas.forEach(index::schemaValues);
         OperationIndex.sortedPaths(openApi)
-                .forEach((path, item) -> index.parameters(item.getParameters(), PATHS.append(path)));
+                .forEach((path, item) -> index.parameters(item.getParameters(), OperationIndex.PATHS.append(path)));
         SharedDefinitions shared = SharedDefinitions.of(openApi);
         shared.contents().forEach((pointer, content) -> index.content(content, pointer));
         shared.parameters().forEach((pointer, parameter) -> index.parameterAt(parameter, pointer));
@@ -72,7 +71,7 @@ final class ExampleIndex {
     }
 
     private void operation(OperationSource source) {
-        JsonPointer pointer = PATHS.append(source.path()).append(source.method().pathItemKey());
+        JsonPointer pointer = source.pointer();
         parameters(source.operation().getParameters(), pointer);
         Optional.ofNullable(source.operation().getRequestBody())
                 .ifPresent(body -> content(body.getContent(), pointer.append("requestBody").append(CONTENT)));

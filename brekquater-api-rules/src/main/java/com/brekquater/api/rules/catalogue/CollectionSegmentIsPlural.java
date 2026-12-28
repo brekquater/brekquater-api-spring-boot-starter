@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +22,7 @@ import java.util.regex.Pattern;
  * of plurals that do not. A version segment such as {@code v1} is not a collection, and neither
  * is a lookup such as {@code by-email}. This is a guess from spelling.
  */
-public final class CollectionSegmentIsPlural extends OpenApiRule<ApiPath> {
+public final class CollectionSegmentIsPlural extends DeclaredRule<ApiPath> {
 
     private static final Set<String> OTHER_PLURALS = Set.of(
             "children", "criteria", "data", "equipment", "feedback", "information", "media", "men", "metadata",
@@ -33,19 +32,9 @@ public final class CollectionSegmentIsPlural extends OpenApiRule<ApiPath> {
     private static final String PARAMETER_START = "{";
     private static final String LOOKUP = "by";
 
-    @Override
-    public String id() {
-        return "BQ-NAM-004";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.INFO;
-    }
-
-    @Override
-    public Category category() {
-        return Category.NAMING;
+    /** Creates the rule. */
+    public CollectionSegmentIsPlural() {
+        super("BQ-NAM-004", Severity.INFO, Category.NAMING);
     }
 
     @Override

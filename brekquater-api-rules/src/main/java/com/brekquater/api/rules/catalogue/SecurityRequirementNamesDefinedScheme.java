@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -19,21 +18,11 @@ import java.util.TreeSet;
  * BQ-SEC-002: every security requirement names schemes that the document defines. A requirement that names an
  * undefined scheme tells clients nothing about how to authenticate.
  */
-public final class SecurityRequirementNamesDefinedScheme extends OpenApiRule<ApiSecurityRequirement> {
+public final class SecurityRequirementNamesDefinedScheme extends DeclaredRule<ApiSecurityRequirement> {
 
-    @Override
-    public String id() {
-        return "BQ-SEC-002";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MAJOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.SECURITY;
+    /** Creates the rule. */
+    public SecurityRequirementNamesDefinedScheme() {
+        super("BQ-SEC-002", Severity.MAJOR, Category.SECURITY);
     }
 
     @Override

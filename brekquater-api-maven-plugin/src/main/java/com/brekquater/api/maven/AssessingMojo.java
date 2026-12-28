@@ -149,7 +149,7 @@ abstract class AssessingMojo extends AbstractMojo {
                 Optional.ofNullable(baseline).map(File::toPath),
                 new StaticAnalysisLocations(paths(staticAnalysisReports), projectDirectory.toPath()));
         return new ProjectReports(
-                configured, ProjectReports.usualLocations(projectDirectory.toPath(), buildDirectory.toPath()));
+                configured, ReportLocations.mavenDefaults(projectDirectory.toPath(), buildDirectory.toPath()));
     }
 
     /** Returns the accepted findings file the configuration names, if it names one. */

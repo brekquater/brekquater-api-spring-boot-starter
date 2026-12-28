@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +17,7 @@ import java.util.Optional;
  * must match the whole value, but JSON Schema only searches for a match, so the same unanchored regular expression
  * accepts more in a client than on the server.
  */
-public final class PatternIsAnchored extends OpenApiRule<ApiSchemaNode> {
+public final class PatternIsAnchored extends DeclaredRule<ApiSchemaNode> {
 
     private static final String START = "^";
     private static final String END = "$";
@@ -28,19 +27,9 @@ public final class PatternIsAnchored extends OpenApiRule<ApiSchemaNode> {
             "Start the regular expression with ^ and end it with $, for example @Pattern(regexp = \"^[A-Z]+$\"). "
                     + "Bean Validation already matches the whole value, so the server behaves the same.");
 
-    @Override
-    public String id() {
-        return "BQ-DES-009";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public PatternIsAnchored() {
+        super("BQ-DES-009", Severity.MINOR, Category.DESIGN);
     }
 
     @Override

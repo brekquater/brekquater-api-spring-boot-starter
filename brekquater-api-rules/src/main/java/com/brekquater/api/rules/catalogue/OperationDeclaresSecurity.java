@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +19,7 @@ import java.util.Optional;
  * <p>An operation's own {@code security} replaces the document-wide one. A list that includes an empty entry
  * ({@code {}}) lets anonymous callers in, so it counts as undeclared too.
  */
-public final class OperationDeclaresSecurity extends OpenApiRule<ApiOperation> {
+public final class OperationDeclaresSecurity extends DeclaredRule<ApiOperation> {
 
     private static final Explanation UNSECURED = new Explanation(
             "Operation declares no security and is not marked public.",
@@ -28,19 +27,9 @@ public final class OperationDeclaresSecurity extends OpenApiRule<ApiOperation> {
                     + "the OpenAPI bean. If the operation is public on purpose, mark it with the extension "
                     + "x-brekquater-public: true.");
 
-    @Override
-    public String id() {
-        return "BQ-SEC-001";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.BLOCKER;
-    }
-
-    @Override
-    public Category category() {
-        return Category.SECURITY;
+    /** Creates the rule. */
+    public OperationDeclaresSecurity() {
+        super("BQ-SEC-001", Severity.BLOCKER, Category.SECURITY);
     }
 
     @Override

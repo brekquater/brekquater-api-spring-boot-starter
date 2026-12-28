@@ -118,10 +118,10 @@ final class JsonSchemas {
     }
 
     private void properties(Schema<?> schema, ObjectNode json, int depth) {
-        Map<?, ?> properties = schema.getProperties() == null ? Map.of() : schema.getProperties();
+        Map<String, ?> properties = SchemaFacts.properties(schema);
         if (!properties.isEmpty()) {
             ObjectNode declared = json.putObject("properties");
-            properties.forEach((name, value) -> child(declared, String.valueOf(name), value, depth));
+            properties.forEach((name, value) -> child(declared, name, value, depth));
         }
     }
 
@@ -129,7 +129,7 @@ final class JsonSchemas {
     // of an example without knowing which direction it illustrates.
     private static void required(Schema<?> schema, ObjectNode json) {
         List<String> names = schema.getRequired() == null ? List.of() : schema.getRequired();
-        Map<?, ?> properties = schema.getProperties() == null ? Map.of() : schema.getProperties();
+        Map<String, ?> properties = SchemaFacts.properties(schema);
         List<String> demanded = names.stream().filter(name -> !oneWay(properties.get(name))).toList();
         if (!demanded.isEmpty()) {
             ArrayNode required = json.putArray("required");

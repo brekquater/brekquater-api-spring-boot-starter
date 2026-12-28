@@ -9,7 +9,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.HashSet;
 import java.util.List;
@@ -21,21 +20,11 @@ import java.util.stream.Collectors;
  * BQ-DES-012: an {@code enum} lists each value once. Code generators turn a repeat into two constants with one
  * name, and it usually means two Java constants serialize to the same text.
  */
-public final class EnumValuesAreUnique extends OpenApiRule<ApiSchemaNode> {
+public final class EnumValuesAreUnique extends DeclaredRule<ApiSchemaNode> {
 
-    @Override
-    public String id() {
-        return "BQ-DES-012";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public EnumValuesAreUnique() {
+        super("BQ-DES-012", Severity.MINOR, Category.DESIGN);
     }
 
     @Override

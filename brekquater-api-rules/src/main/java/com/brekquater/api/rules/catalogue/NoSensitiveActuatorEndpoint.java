@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -19,24 +18,14 @@ import java.util.Set;
  * reveal configuration, memory, threads or loggers, or change the running application, and an API document is an
  * invitation to call them. Spring Boot exposes only {@code health} over HTTP by default.
  */
-public final class NoSensitiveActuatorEndpoint extends OpenApiRule<ApiPath> {
+public final class NoSensitiveActuatorEndpoint extends DeclaredRule<ApiPath> {
 
     private static final String ACTUATOR = "actuator";
     private static final Set<String> HARMLESS = Set.of("health", "info");
 
-    @Override
-    public String id() {
-        return "BQ-SEC-011";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MAJOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.SECURITY;
+    /** Creates the rule. */
+    public NoSensitiveActuatorEndpoint() {
+        super("BQ-SEC-011", Severity.MAJOR, Category.SECURITY);
     }
 
     @Override

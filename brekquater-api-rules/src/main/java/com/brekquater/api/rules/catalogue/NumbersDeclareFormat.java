@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -23,7 +22,7 @@ import java.util.Set;
  * picks a type that loses digits. Reported once for each named schema, parameter or operation that holds numbers,
  * so a class with many numbers is one finding.
  */
-public final class NumbersDeclareFormat extends OpenApiRule<NumbersDeclareFormat.Holder> {
+public final class NumbersDeclareFormat extends DeclaredRule<NumbersDeclareFormat.Holder> {
 
     private static final Set<String> NUMBER_TYPES = Set.of("integer", "number");
     private static final int HOLDER_TOKENS = 3;
@@ -31,19 +30,9 @@ public final class NumbersDeclareFormat extends OpenApiRule<NumbersDeclareFormat
     /** The pointer of a schema, operation or parameter, and the names of its numbers that declare no format. */
     record Holder(JsonPointer pointer, List<String> names) {}
 
-    @Override
-    public String id() {
-        return "BQ-DES-021";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public NumbersDeclareFormat() {
+        super("BQ-DES-021", Severity.MINOR, Category.DESIGN);
     }
 
     @Override

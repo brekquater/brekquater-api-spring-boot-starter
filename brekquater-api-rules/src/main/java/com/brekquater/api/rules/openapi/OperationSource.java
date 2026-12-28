@@ -4,6 +4,7 @@
 package com.brekquater.api.rules.openapi;
 
 import com.brekquater.api.rules.HttpMethod;
+import com.brekquater.api.rules.JsonPointer;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import java.util.List;
@@ -16,5 +17,10 @@ record OperationSource(String path, HttpMethod method, Operation operation, List
 
     OperationSource {
         pathItemParameters = List.copyOf(pathItemParameters);
+    }
+
+    /** Returns where the operation is in the document. */
+    JsonPointer pointer() {
+        return OperationIndex.PATHS.append(path).append(method.pathItemKey());
     }
 }

@@ -5,7 +5,6 @@ package com.brekquater.api.rules.openapi;
 
 import com.brekquater.api.rules.evidence.UnreadableReportException;
 import io.swagger.v3.core.util.Json;
-import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.io.IOException;
 import java.io.InputStream;
@@ -25,7 +24,6 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
  */
 final class BaselineDocumentReader {
 
-    private static final String OPENAPI_3_0 = "3.0";
     private static final char JSON_OBJECT = '{';
     private static final char BYTE_ORDER_MARK = '﻿';
     private static final int UTF_16_MARK = 0xFE;
@@ -45,8 +43,7 @@ final class BaselineDocumentReader {
             throw new UnreadableReportException("It has no openapi field, so it is not an OpenAPI document.");
         }
         try {
-            ObjectMapper mapper = version.startsWith(OPENAPI_3_0) ? Json.mapper() : Json31.mapper();
-            return new Read(model(tree, mapper), new WrittenValues(tree));
+            return new Read(model(tree, ApiDocument.mapperFor(version)), new WrittenValues(tree));
         } catch (JacksonException malformed) {
             throw new UnreadableReportException("It is JSON or YAML, but not a readable OpenAPI document.");
         }

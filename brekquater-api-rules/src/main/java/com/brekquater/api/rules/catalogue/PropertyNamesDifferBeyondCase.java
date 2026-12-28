@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -17,21 +16,11 @@ import java.util.Optional;
  * BQ-NAM-006: no two properties of one object differ only in case, such as {@code url} and {@code URL}.
  * Languages and generators that ignore or change case turn the two into one name.
  */
-public final class PropertyNamesDifferBeyondCase extends OpenApiRule<ApiSchemaNode> {
+public final class PropertyNamesDifferBeyondCase extends DeclaredRule<ApiSchemaNode> {
 
-    @Override
-    public String id() {
-        return "BQ-NAM-006";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MAJOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.NAMING;
+    /** Creates the rule. */
+    public PropertyNamesDifferBeyondCase() {
+        super("BQ-NAM-006", Severity.MAJOR, Category.NAMING);
     }
 
     @Override
