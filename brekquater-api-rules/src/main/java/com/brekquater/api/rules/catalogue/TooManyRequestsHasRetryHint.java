@@ -7,18 +7,15 @@ import com.brekquater.api.rules.ApiOperation;
 import com.brekquater.api.rules.ApiResponse;
 import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
-import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
-import java.util.List;
 import java.util.Optional;
 
 /**
  * BQ-ERR-007: a documented {@code 429} says when to try again, with {@code Retry-After} or a rate limit header
  * (RFC 6585, section 4). Without it clients guess, and guessing clients retry at once.
  */
-public final class TooManyRequestsHasRetryHint extends OpenApiRule<ApiOperation> {
+public final class TooManyRequestsHasRetryHint extends SelectedOperationRule {
 
     private static final String TOO_MANY_REQUESTS = "429";
     private static final String RETRY_AFTER = "retry-after";
@@ -30,29 +27,14 @@ public final class TooManyRequestsHasRetryHint extends OpenApiRule<ApiOperation>
             "Add the header to the response: @ApiResponse(responseCode = \"429\", headers = @Header(name = "
                     + "\"Retry-After\", schema = @Schema(type = \"integer\"))), and send it from the handler.");
 
-    @Override
-    public String id() {
-        return "BQ-ERR-007";
+    /** Creates the rule. */
+    public TooManyRequestsHasRetryHint() {
+        super("BQ-ERR-007", Severity.MINOR, Category.ERRORS);
     }
 
     @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.ERRORS;
-    }
-
-    @Override
-    protected List<ApiOperation> targets(OpenApiContext document) {
-        return document.operations().stream().filter(operation -> tooManyRequests(operation).isPresent()).toList();
-    }
-
-    @Override
-    protected JsonPointer locate(ApiOperation operation) {
-        return operation.pointer();
+    boolean appliesTo(ApiOperation operation) {
+        return tooManyRequests(operation).isPresent();
     }
 
     @Override

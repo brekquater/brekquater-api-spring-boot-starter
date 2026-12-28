@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.Comparator;
 import java.util.List;
@@ -21,21 +20,11 @@ import java.util.TreeMap;
  * {@code /api/v2/customers}. Spring's path-segment versioning reads the version from one fixed index, and clients
  * build URLs from one base path. The most common position is taken as the API's own.
  */
-public final class VersionSegmentsShareOneIndex extends OpenApiRule<ApiPath> {
+public final class VersionSegmentsShareOneIndex extends DeclaredRule<ApiPath> {
 
-    @Override
-    public String id() {
-        return "BQ-DES-016";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public VersionSegmentsShareOneIndex() {
+        super("BQ-DES-016", Severity.MINOR, Category.DESIGN);
     }
 
     @Override

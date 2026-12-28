@@ -9,7 +9,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -18,25 +17,15 @@ import java.util.Optional;
  * BQ-API-005: a response schema describes its fields instead of allowing any object. springdoc writes such a
  * schema for {@code Object}, {@code Map<String, Object>} and {@code ResponseEntity<?>} return types.
  */
-public final class ResponseSchemaIsNotFreeForm extends OpenApiRule<ApiMediaType> {
+public final class ResponseSchemaIsNotFreeForm extends DeclaredRule<ApiMediaType> {
 
     private static final Explanation FREE_FORM = new Explanation(
             "Response schema allows any object, so clients cannot know its fields.",
             "Return a record or class with named fields instead of Object, Map<String, Object> or ResponseEntity<?>.");
 
-    @Override
-    public String id() {
-        return "BQ-API-005";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public ResponseSchemaIsNotFreeForm() {
+        super("BQ-API-005", Severity.MINOR, Category.DESIGN);
     }
 
     @Override

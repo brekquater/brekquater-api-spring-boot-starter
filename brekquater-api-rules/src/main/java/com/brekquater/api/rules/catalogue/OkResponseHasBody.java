@@ -9,7 +9,6 @@ import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.HttpMethod;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.EnumSet;
 import java.util.List;
@@ -20,7 +19,7 @@ import java.util.Set;
  * BQ-DES-005: a {@code 200} response has a body. A success with nothing to send is {@code 204 No Content}, which
  * tells clients not to look for one. springdoc documents every {@code void} handler as an empty {@code 200}.
  */
-public final class OkResponseHasBody extends OpenApiRule<ApiResponse> {
+public final class OkResponseHasBody extends DeclaredRule<ApiResponse> {
 
     private static final String OK = "200";
     // A HEAD response never has a body, and OPTIONS answers with headers, so an empty 200 is right for both.
@@ -30,19 +29,9 @@ public final class OkResponseHasBody extends OpenApiRule<ApiResponse> {
             "Annotate the method with @ResponseStatus(HttpStatus.NO_CONTENT). springdoc documents the status from "
                     + "that annotation, not from ResponseEntity.noContent().");
 
-    @Override
-    public String id() {
-        return "BQ-DES-005";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public OkResponseHasBody() {
+        super("BQ-DES-005", Severity.MINOR, Category.DESIGN);
     }
 
     @Override

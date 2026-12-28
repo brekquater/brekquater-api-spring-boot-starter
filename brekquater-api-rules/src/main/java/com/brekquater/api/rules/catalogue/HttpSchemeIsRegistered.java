@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +18,7 @@ import java.util.Set;
  * and Swagger UI only know how to send registered ones; {@code scheme: JWT}, a common mistake, is a token format that
  * belongs in {@code bearerFormat}.
  */
-public final class HttpSchemeIsRegistered extends OpenApiRule<ApiSecurityScheme> {
+public final class HttpSchemeIsRegistered extends DeclaredRule<ApiSecurityScheme> {
 
     // The IANA HTTP Authentication Scheme Registry, as read on 2026-11-21. Names are compared ignoring case.
     private static final Set<String> REGISTERED = Set.of(
@@ -31,19 +30,9 @@ public final class HttpSchemeIsRegistered extends OpenApiRule<ApiSecurityScheme>
             "For JSON Web Tokens, declare @SecurityScheme(type = SecuritySchemeType.HTTP, scheme = \"bearer\", "
                     + "bearerFormat = \"JWT\").");
 
-    @Override
-    public String id() {
-        return "BQ-SEC-016";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.SECURITY;
+    /** Creates the rule. */
+    public HttpSchemeIsRegistered() {
+        super("BQ-SEC-016", Severity.MINOR, Category.SECURITY);
     }
 
     @Override

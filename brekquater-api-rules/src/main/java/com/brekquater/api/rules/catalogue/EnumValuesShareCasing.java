@@ -9,7 +9,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -25,7 +24,7 @@ import java.util.stream.Collectors;
  * first of UPPER_SNAKE_CASE, snake_case, camelCase, kebab-case and PascalCase wins. A value that is one word, such
  * as {@code open}, {@code Open} or {@code RED}, fits every style and is not read.
  */
-public final class EnumValuesShareCasing extends OpenApiRule<EnumValuesShareCasing.StyledEnum> {
+public final class EnumValuesShareCasing extends DeclaredRule<EnumValuesShareCasing.StyledEnum> {
 
     private static final String UPPER_SNAKE = "UPPER_SNAKE_CASE";
     private static final List<String> TIE_ORDER =
@@ -37,19 +36,9 @@ public final class EnumValuesShareCasing extends OpenApiRule<EnumValuesShareCasi
     /** One enum, the values of it that have a style, and the style most enums use. */
     record StyledEnum(JsonPointer pointer, List<String> values, String common) {}
 
-    @Override
-    public String id() {
-        return "BQ-NAM-010";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.NAMING;
+    /** Creates the rule. */
+    public EnumValuesShareCasing() {
+        super("BQ-NAM-010", Severity.MINOR, Category.NAMING);
     }
 
     @Override

@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +17,7 @@ import java.util.stream.Stream;
  * BQ-DOC-008: a request or response body names its media type. A wildcard such as {@code *}{@code /*}, which
  * springdoc writes for every response unless told otherwise, leaves clients and code generators guessing.
  */
-public final class MediaTypeIsSpecific extends OpenApiRule<ApiMediaType> {
+public final class MediaTypeIsSpecific extends DeclaredRule<ApiMediaType> {
 
     private static final String ANY_SUBTYPE = "/*";
     private static final Explanation WILDCARD = new Explanation(
@@ -26,19 +25,9 @@ public final class MediaTypeIsSpecific extends OpenApiRule<ApiMediaType> {
             "Set springdoc.default-produces-media-type=application/json, or declare produces or consumes on the "
                     + "mapping, for example @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE).");
 
-    @Override
-    public String id() {
-        return "BQ-DOC-008";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DOCUMENTATION;
+    /** Creates the rule. */
+    public MediaTypeIsSpecific() {
+        super("BQ-DOC-008", Severity.MINOR, Category.DOCUMENTATION);
     }
 
     @Override

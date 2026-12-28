@@ -91,7 +91,7 @@ CI rejects pull requests that contain commits without a `Signed-off-by:` line.
 
 1. **Open a rule request** issue, so the check and its public source can be agreed first. A rule checks exactly one thing.
 2. **Write the tests first**: a passing, a failing and an edge-case OpenAPI fixture, as inline YAML text blocks.
-3. **Add one rule class** in `com.brekquater.api.rules.catalogue`, and add its name to `META-INF/services/com.brekquater.api.rules.Rule`. A rule that checks each operation on its own extends `OperationRule` and only implements `check`; see `OperationHasSummaryOrDescription`. A rule with other targets (responses, paths, security entries) extends `OpenApiRule<T>`; see `ResponseContentHasSchema`.
+3. **Add one rule class** in `com.brekquater.api.rules.catalogue`, and add its name to `META-INF/services/com.brekquater.api.rules.Rule`. A rule that checks each operation on its own extends `OperationRule` and only implements `check`; see `OperationHasSummaryOrDescription`. A rule for only some operations extends `SelectedOperationRule`; see `GetHasNoRequestBody`. A rule with other targets (responses, paths, security entries) extends `DeclaredRule<T>`; see `ResponseContentHasSchema`.
 4. **Add the doc page** `docs/rules/<RULE-ID>.md`, starting with the front matter shown under [Documentation site](#documentation-site): why it matters, bad and good YAML, the Spring fix, how to suppress it, and a "Based on" link.
 5. **Run `./mvnw verify`**. The build fails if the rule is not registered, has no doc page, or touches the OpenAPI library directly instead of going through `OpenApiContext`.
 

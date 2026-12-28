@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -21,21 +20,11 @@ import java.util.Optional;
  * disagree on the style (Zalando asks for snake_case, Microsoft and Google for camelCase), but all of them ask for
  * one, because a client cannot guess {@code customerName} next to {@code order_id}.
  */
-public final class PropertyNamesShareOneCase extends OpenApiRule<PropertyNamesShareOneCase.NamedProperty> {
+public final class PropertyNamesShareOneCase extends DeclaredRule<PropertyNamesShareOneCase.NamedProperty> {
 
-    @Override
-    public String id() {
-        return "BQ-NAM-005";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.NAMING;
+    /** Creates the rule. */
+    public PropertyNamesShareOneCase() {
+        super("BQ-NAM-005", Severity.MINOR, Category.NAMING);
     }
 
     @Override

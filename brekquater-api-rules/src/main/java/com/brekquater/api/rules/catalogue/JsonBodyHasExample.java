@@ -9,7 +9,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +23,7 @@ import java.util.stream.Stream;
  * problem details body, extension members included: its standard members come from RFC 9457, and Spring's
  * {@code ProblemDetail} cannot be annotated.
  */
-public final class JsonBodyHasExample extends OpenApiRule<ApiMediaType> {
+public final class JsonBodyHasExample extends DeclaredRule<ApiMediaType> {
 
     private static final String STRING = "string";
 
@@ -32,19 +31,9 @@ public final class JsonBodyHasExample extends OpenApiRule<ApiMediaType> {
             "JSON body shows no example.",
             "Add @Schema(example = \"...\") to fields of the body class, or an @ExampleObject to its @Content.");
 
-    @Override
-    public String id() {
-        return "BQ-DOC-007";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.INFO;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DOCUMENTATION;
+    /** Creates the rule. */
+    public JsonBodyHasExample() {
+        super("BQ-DOC-007", Severity.INFO, Category.DOCUMENTATION);
     }
 
     @Override

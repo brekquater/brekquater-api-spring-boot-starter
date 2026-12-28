@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +17,7 @@ import java.util.Set;
  * BQ-DES-007: a {@code 204}, {@code 205} or {@code 304} response documents no body. HTTP forbids a body on these
  * codes, so a documented one either never arrives or means the status code is wrong.
  */
-public final class NoContentResponseHasNoBody extends OpenApiRule<ApiResponse> {
+public final class NoContentResponseHasNoBody extends DeclaredRule<ApiResponse> {
 
     // RFC 9110 sections 15.3.5, 15.3.6 and 15.4.5.
     private static final Set<String> WITHOUT_CONTENT = Set.of("204", "205", "304");
@@ -29,19 +28,9 @@ public final class NoContentResponseHasNoBody extends OpenApiRule<ApiResponse> {
                     + "a 304 beside a 200, declare this one without it: @ApiResponse(responseCode = \"304\", "
                     + "content = @Content).");
 
-    @Override
-    public String id() {
-        return "BQ-DES-007";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MAJOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public NoContentResponseHasNoBody() {
+        super("BQ-DES-007", Severity.MAJOR, Category.DESIGN);
     }
 
     @Override

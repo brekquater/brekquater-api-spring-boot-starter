@@ -6,9 +6,7 @@ package com.brekquater.api.rules.catalogue;
 import com.brekquater.api.rules.ApiOperation;
 import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
-import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -23,33 +21,16 @@ import java.util.stream.Collectors;
  * must send {@code /v2} to one operation and {@code X-API-Version: 2} to the next cannot share one client setup,
  * and Spring resolves the version with a single strategy. The most common mechanism is taken as the API's own.
  */
-public final class OneVersioningMechanism extends OpenApiRule<ApiOperation> {
+public final class OneVersioningMechanism extends SelectedOperationRule {
 
-    @Override
-    public String id() {
-        return "BQ-DES-015";
+    /** Creates the rule. */
+    public OneVersioningMechanism() {
+        super("BQ-DES-015", Severity.MINOR, Category.DESIGN);
     }
 
     @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
-    }
-
-    @Override
-    protected List<ApiOperation> targets(OpenApiContext document) {
-        return document.operations().stream()
-                .filter(operation -> !VersioningMechanism.of(operation).isEmpty())
-                .toList();
-    }
-
-    @Override
-    protected JsonPointer locate(ApiOperation target) {
-        return target.pointer();
+    boolean appliesTo(ApiOperation operation) {
+        return !VersioningMechanism.of(operation).isEmpty();
     }
 
     @Override

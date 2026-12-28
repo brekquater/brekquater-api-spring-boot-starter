@@ -9,7 +9,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -21,21 +20,11 @@ import java.util.stream.Collectors;
  * BQ-DES-011: every {@code enum} value has the schema's type. A client cannot send a string where the schema asks
  * for an integer, so such a value can never be used.
  */
-public final class EnumValuesMatchType extends OpenApiRule<ApiSchemaNode> {
+public final class EnumValuesMatchType extends DeclaredRule<ApiSchemaNode> {
 
-    @Override
-    public String id() {
-        return "BQ-DES-011";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public EnumValuesMatchType() {
+        super("BQ-DES-011", Severity.MINOR, Category.DESIGN);
     }
 
     @Override

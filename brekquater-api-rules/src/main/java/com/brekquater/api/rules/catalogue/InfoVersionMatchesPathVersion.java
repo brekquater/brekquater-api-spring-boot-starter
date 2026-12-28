@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -18,21 +17,11 @@ import java.util.OptionalInt;
  * BQ-DOC-014: when every path carries the same major version, the major of {@code info.version} is that version.
  * INFO, because many teams put the release number of the application in {@code info.version}.
  */
-public final class InfoVersionMatchesPathVersion extends OpenApiRule<ApiInfo> {
+public final class InfoVersionMatchesPathVersion extends DeclaredRule<ApiInfo> {
 
-    @Override
-    public String id() {
-        return "BQ-DOC-014";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.INFO;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DOCUMENTATION;
+    /** Creates the rule. */
+    public InfoVersionMatchesPathVersion() {
+        super("BQ-DOC-014", Severity.INFO, Category.DOCUMENTATION);
     }
 
     @Override

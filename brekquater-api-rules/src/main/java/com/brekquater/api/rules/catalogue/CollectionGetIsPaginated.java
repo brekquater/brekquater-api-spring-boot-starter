@@ -11,11 +11,8 @@ import com.brekquater.api.rules.ApiSchema;
 import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.HttpMethod;
-import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -27,7 +24,7 @@ import java.util.Set;
  * array. An endpoint that already returns a page object, such as Spring Data's {@code Page}, is not an array and
  * is not checked.
  */
-public final class CollectionGetIsPaginated extends OpenApiRule<ApiOperation> {
+public final class CollectionGetIsPaginated extends SelectedOperationRule {
 
     private static final String PARAMETER_END = "}";
 
@@ -40,40 +37,13 @@ public final class CollectionGetIsPaginated extends OpenApiRule<ApiOperation> {
             "Collection endpoint documents no pagination parameters.",
             "Accept a Pageable parameter annotated with @ParameterObject, or add page and size query parameters.");
 
-    @Override
-    public String id() {
-        return "BQ-DES-001";
+    /** Creates the rule. */
+    public CollectionGetIsPaginated() {
+        super("BQ-DES-001", Severity.MINOR, Category.DESIGN);
     }
 
     @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
-    }
-
-    @Override
-    protected List<ApiOperation> targets(OpenApiContext document) {
-        return document.operations().stream().filter(CollectionGetIsPaginated::returnsACollection).toList();
-    }
-
-    @Override
-    protected JsonPointer locate(ApiOperation operation) {
-        return operation.pointer();
-    }
-
-    @Override
-    protected Optional<Explanation> check(ApiOperation operation, OpenApiContext document) {
-        boolean paginated = operation.parameters().stream()
-                .filter(ApiParameter::inQuery)
-                .anyMatch(parameter -> PAGING_PARAMETERS.contains(normalised(parameter.name())));
-        return paginated ? Optional.empty() : Optional.of(UNBOUNDED);
-    }
-
-    private static boolean returnsACollection(ApiOperation operation) {
+    boolean appliesTo(ApiOperation operation) {
         return operation.method() == HttpMethod.GET
                 && !operation.path().endsWith(PARAMETER_END)
                 && operation.responses().stream()
@@ -82,6 +52,14 @@ public final class CollectionGetIsPaginated extends OpenApiRule<ApiOperation> {
                         .map(ApiMediaType::schema)
                         .flatMap(Optional::stream)
                         .anyMatch(ApiSchema::isArray);
+    }
+
+    @Override
+    protected Optional<Explanation> check(ApiOperation operation, OpenApiContext document) {
+        boolean paginated = operation.parameters().stream()
+                .filter(ApiParameter::inQuery)
+                .anyMatch(parameter -> PAGING_PARAMETERS.contains(normalised(parameter.name())));
+        return paginated ? Optional.empty() : Optional.of(UNBOUNDED);
     }
 
     private static String normalised(String name) {

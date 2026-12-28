@@ -9,7 +9,6 @@ import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.HttpMethod;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Locale;
@@ -20,7 +19,7 @@ import java.util.Set;
  * BQ-DES-008: a {@code PATCH} body is a patch document. A plain {@code application/json} body does not say what a
  * missing field or a {@code null} means; JSON Merge Patch (RFC 7396) and JSON Patch (RFC 6902) do.
  */
-public final class PatchUsesPatchMediaType extends OpenApiRule<ApiMediaType> {
+public final class PatchUsesPatchMediaType extends DeclaredRule<ApiMediaType> {
 
     private static final Set<String> PATCH_DOCUMENTS = Set.of("application/merge-patch+json", "application/json-patch+json");
     private static final String PARAMETERS = ";";
@@ -29,19 +28,9 @@ public final class PatchUsesPatchMediaType extends OpenApiRule<ApiMediaType> {
             "Accept JSON Merge Patch with @PatchMapping(consumes = \"application/merge-patch+json\"); Spring reads "
                     + "it into the same types as application/json.");
 
-    @Override
-    public String id() {
-        return "BQ-DES-008";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public PatchUsesPatchMediaType() {
+        super("BQ-DES-008", Severity.MINOR, Category.DESIGN);
     }
 
     @Override

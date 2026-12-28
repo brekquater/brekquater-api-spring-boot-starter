@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -18,21 +17,11 @@ import java.util.Optional;
  * changes nothing a client must adapt to, so putting it in the URL breaks every client link for a compatible
  * release.
  */
-public final class VersionSegmentIsMajorOnly extends OpenApiRule<ApiPath> {
+public final class VersionSegmentIsMajorOnly extends DeclaredRule<ApiPath> {
 
-    @Override
-    public String id() {
-        return "BQ-NAM-007";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.NAMING;
+    /** Creates the rule. */
+    public VersionSegmentIsMajorOnly() {
+        super("BQ-NAM-007", Severity.MINOR, Category.NAMING);
     }
 
     @Override

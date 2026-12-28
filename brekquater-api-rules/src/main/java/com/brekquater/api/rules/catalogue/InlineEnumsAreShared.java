@@ -9,7 +9,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.HashMap;
 import java.util.List;
@@ -22,24 +21,14 @@ import java.util.stream.Collectors;
  * BQ-DES-022: an enum that appears in several places is a named schema. springdoc writes an enum inline wherever a
  * field uses it, so generators produce one type for each copy and clients cannot pass a value from one to another.
  */
-public final class InlineEnumsAreShared extends OpenApiRule<ApiSchemaNode> {
+public final class InlineEnumsAreShared extends DeclaredRule<ApiSchemaNode> {
 
     private static final int NAMED_SCHEMA_TOKENS = 3;
     private static final int MINIMUM_VALUES = 2;
 
-    @Override
-    public String id() {
-        return "BQ-DES-022";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DESIGN;
+    /** Creates the rule. */
+    public InlineEnumsAreShared() {
+        super("BQ-DES-022", Severity.MINOR, Category.DESIGN);
     }
 
     @Override

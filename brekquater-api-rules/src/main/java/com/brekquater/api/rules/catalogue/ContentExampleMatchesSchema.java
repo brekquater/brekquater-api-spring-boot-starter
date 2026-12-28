@@ -8,7 +8,6 @@ import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
 import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.util.List;
 import java.util.Optional;
@@ -17,21 +16,11 @@ import java.util.Optional;
  * BQ-DOC-010: the examples of a parameter, or of a JSON request or response body, are values their schema
  * accepts. {@code format} is not enforced.
  */
-public final class ContentExampleMatchesSchema extends OpenApiRule<ApiExample> {
+public final class ContentExampleMatchesSchema extends DeclaredRule<ApiExample> {
 
-    @Override
-    public String id() {
-        return "BQ-DOC-010";
-    }
-
-    @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DOCUMENTATION;
+    /** Creates the rule. */
+    public ContentExampleMatchesSchema() {
+        super("BQ-DOC-010", Severity.MINOR, Category.DOCUMENTATION);
     }
 
     @Override

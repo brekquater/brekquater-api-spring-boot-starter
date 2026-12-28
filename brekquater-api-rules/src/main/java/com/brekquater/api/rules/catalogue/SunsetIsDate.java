@@ -6,45 +6,27 @@ package com.brekquater.api.rules.catalogue;
 import com.brekquater.api.rules.ApiOperation;
 import com.brekquater.api.rules.Category;
 import com.brekquater.api.rules.Explanation;
-import com.brekquater.api.rules.JsonPointer;
 import com.brekquater.api.rules.OpenApiContext;
-import com.brekquater.api.rules.OpenApiRule;
 import com.brekquater.api.rules.Severity;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
-import java.util.List;
 import java.util.Optional;
 
 /**
  * BQ-DOC-013: an {@code x-sunset} extension holds a date, such as {@code 2027-06-30}, or an RFC 3339 date-time.
  * Tools that warn clients about removals, such as oasdiff, read it as one.
  */
-public final class SunsetIsDate extends OpenApiRule<ApiOperation> {
+public final class SunsetIsDate extends SelectedOperationRule {
 
-    @Override
-    public String id() {
-        return "BQ-DOC-013";
+    /** Creates the rule. */
+    public SunsetIsDate() {
+        super("BQ-DOC-013", Severity.MINOR, Category.DOCUMENTATION);
     }
 
     @Override
-    public Severity severity() {
-        return Severity.MINOR;
-    }
-
-    @Override
-    public Category category() {
-        return Category.DOCUMENTATION;
-    }
-
-    @Override
-    protected List<ApiOperation> targets(OpenApiContext document) {
-        return document.operations().stream().filter(operation -> operation.sunset().isPresent()).toList();
-    }
-
-    @Override
-    protected JsonPointer locate(ApiOperation target) {
-        return target.pointer();
+    boolean appliesTo(ApiOperation operation) {
+        return operation.sunset().isPresent();
     }
 
     @Override
