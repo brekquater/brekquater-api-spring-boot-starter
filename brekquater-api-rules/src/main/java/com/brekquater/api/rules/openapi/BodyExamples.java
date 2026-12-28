@@ -7,7 +7,6 @@ import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -67,8 +66,7 @@ final class BodyExamples {
     }
 
     private static Stream<Object> properties(Schema<?> schema) {
-        Map<?, ?> properties = schema.getProperties() == null ? Map.of() : schema.getProperties();
-        return properties.values().stream().map(Object.class::cast);
+        return SchemaFacts.properties(schema).values().stream().map(Object.class::cast);
     }
 
     private static Stream<Object> parts(Schema<?> schema) {

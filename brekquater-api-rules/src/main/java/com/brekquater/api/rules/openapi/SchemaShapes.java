@@ -131,17 +131,15 @@ final class SchemaShapes {
         return shared;
     }
 
-    private static List<String> ownProperties(Schema<?> schema) {
-        Map<?, ?> properties = schema.getProperties() == null ? Map.of() : schema.getProperties();
-        return properties.keySet().stream().map(String::valueOf).toList();
+    private static Set<String> ownProperties(Schema<?> schema) {
+        return SchemaFacts.properties(schema).keySet();
     }
 
     private static List<String> ownReadOnlyProperties(Schema<?> schema) {
-        Map<?, ?> properties = schema.getProperties() == null ? Map.of() : schema.getProperties();
-        return properties.entrySet().stream()
+        return SchemaFacts.properties(schema).entrySet().stream()
                 .filter(entry -> entry.getValue() instanceof Schema<?> property
                         && Boolean.TRUE.equals(property.getReadOnly()))
-                .map(entry -> String.valueOf(entry.getKey()))
+                .<String>map(Map.Entry::getKey)
                 .toList();
     }
 

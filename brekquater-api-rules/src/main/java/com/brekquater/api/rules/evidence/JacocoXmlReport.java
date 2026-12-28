@@ -3,6 +3,8 @@
 
 package com.brekquater.api.rules.evidence;
 
+import static com.brekquater.api.rules.evidence.HardenedXml.attribute;
+
 import com.brekquater.api.rules.ClassCoverage;
 import com.brekquater.api.rules.Coverage;
 import com.brekquater.api.rules.CoverageCounter;
@@ -11,7 +13,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
-import java.util.Optional;
 import javax.xml.stream.XMLStreamReader;
 
 /**
@@ -87,10 +88,6 @@ public final class JacocoXmlReport {
             } catch (IllegalArgumentException exception) {
                 throw new UnreadableReportException("A JaCoCo counter has no valid missed or covered count.", exception);
             }
-        }
-
-        private static String attribute(XMLStreamReader element, String name) {
-            return Optional.ofNullable(element.getAttributeValue(null, name)).orElse("");
         }
     }
 }

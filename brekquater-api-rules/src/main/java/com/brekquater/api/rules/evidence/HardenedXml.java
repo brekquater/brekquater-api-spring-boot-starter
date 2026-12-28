@@ -4,6 +4,7 @@
 package com.brekquater.api.rules.evidence;
 
 import java.io.InputStream;
+import java.util.Optional;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
@@ -42,6 +43,11 @@ final class HardenedXml {
                 handler.text(xml.getText());
             }
         }
+    }
+
+    /** Returns the value of an attribute, or an empty string when the element does not have it. */
+    static String attribute(XMLStreamReader element, String name) {
+        return Optional.ofNullable(element.getAttributeValue(null, name)).orElse("");
     }
 
     // The JDK's own implementation is requested, so a StAX library on the classpath cannot weaken these settings.

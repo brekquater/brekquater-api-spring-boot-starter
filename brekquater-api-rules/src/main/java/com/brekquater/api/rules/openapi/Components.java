@@ -100,8 +100,6 @@ final class Components {
     }
 
     private static <T> Optional<T> named(String reference, String prefix, Map<String, T> definitions) {
-        return Optional.ofNullable(reference)
-                .filter(ref -> ref.startsWith(prefix))
-                .map(ref -> definitions.get(ref.substring(prefix.length())));
+        return definedName(reference, prefix, definitions).map(definitions::get);
     }
 }

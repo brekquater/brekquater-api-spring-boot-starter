@@ -35,7 +35,6 @@ public final class SwaggerOpenApiContext implements OpenApiContext {
 
     private static final String NOT_STATED = "";
     private static final JsonPointer INFO_ROOT = JsonPointer.root().append("info");
-    private static final JsonPointer PATHS_ROOT = JsonPointer.root().append("paths");
     private static final JsonPointer SECURITY = JsonPointer.root().append("security");
 
     private final List<ApiOperation> operations;
@@ -57,7 +56,7 @@ public final class SwaggerOpenApiContext implements OpenApiContext {
         List<SchemaIndex.Visit> visits = SchemaIndex.of(openApi);
         this.operations = OperationIndex.of(openApi, written.schemasWithLostExample(visits));
         this.paths = OperationIndex.sortedPaths(openApi).keySet().stream()
-                .map(path -> new ApiPath(path, PATHS_ROOT.append(path)))
+                .map(path -> new ApiPath(path, OperationIndex.PATHS.append(path)))
                 .toList();
         this.info = infoOf(openApi);
         this.rootSecurity = SecurityRequirements.of(

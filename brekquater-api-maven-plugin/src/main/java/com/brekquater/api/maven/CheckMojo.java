@@ -5,8 +5,6 @@ package com.brekquater.api.maven;
 
 import com.brekquater.api.rules.report.AcceptedFindings;
 import com.brekquater.api.rules.AssessmentResult;
-import com.brekquater.api.rules.Finding;
-import com.brekquater.api.rules.Rule;
 import com.brekquater.api.rules.report.Assessment;
 import com.brekquater.api.rules.report.FindingGroups;
 import com.brekquater.api.rules.report.OperationNames;
@@ -20,7 +18,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;

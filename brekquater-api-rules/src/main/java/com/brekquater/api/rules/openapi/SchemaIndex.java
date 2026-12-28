@@ -25,8 +25,7 @@ import java.util.TreeMap;
  */
 final class SchemaIndex {
 
-    private static final JsonPointer COMPONENT_SCHEMAS = JsonPointer.root().append("components").append("schemas");
-    private static final JsonPointer PATHS = JsonPointer.root().append("paths");
+    static final JsonPointer COMPONENT_SCHEMAS = JsonPointer.root().append("components").append("schemas");
     private static final String PARAMETERS = "parameters";
     private static final String SCHEMA = "schema";
     private static final String CONTENT = "content";
@@ -58,11 +57,11 @@ final class SchemaIndex {
     }
 
     private void walkPathItem(String path, PathItem pathItem) {
-        walkParameters(pathItem.getParameters(), PATHS.append(path));
+        walkParameters(pathItem.getParameters(), OperationIndex.PATHS.append(path));
     }
 
     private void walkOperation(OperationSource source) {
-        JsonPointer pointer = PATHS.append(source.path()).append(source.method().pathItemKey());
+        JsonPointer pointer = source.pointer();
         walkParameters(source.operation().getParameters(), pointer);
         Optional.ofNullable(source.operation().getRequestBody())
                 .ifPresent(body -> walkContent(body.getContent(), pointer.append("requestBody").append(CONTENT)));
@@ -106,8 +105,8 @@ final class SchemaIndex {
     }
 
     private void walkChildren(Schema<?> schema, JsonPointer pointer, int depth) {
-        Map<String, ?> properties = Optional.<Map<String, ?>>ofNullable(schema.getProperties()).orElse(Map.of());
-        new TreeMap<>(properties).forEach((name, child) -> walk(child, pointer.append("properties").append(name), depth));
+        new TreeMap<>(SchemaFacts.properties(schema))
+                .forEach((name, child) -> walk(child, pointer.append("properties").append(name), depth));
         walk(schema.getItems(), pointer.append("items"), depth);
         walkEach(schema.getAllOf(), pointer.append("allOf"), depth);
         walkEach(schema.getAnyOf(), pointer.append("anyOf"), depth);

@@ -25,7 +25,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -40,7 +39,6 @@ import java.util.stream.Stream;
  */
 public final class SwaggerApiChanges {
 
-    private static final JsonPointer PATHS = JsonPointer.root().append("paths");
     private static final String PATH = "path";
     private static final String HEADER = "header";
     private static final String SUCCESS = "2";
@@ -77,13 +75,13 @@ public final class SwaggerApiChanges {
 
     private void removed(OperationSource old) {
         if (!Boolean.TRUE.equals(old.operation().getDeprecated())) {
-            JsonPointer pointer = pointer(old);
+            JsonPointer pointer = old.pointer();
             schemas.add(new ApiChange(Kind.OPERATION_REMOVED, pointer, pointer, old.method().name() + " " + old.path(), ""));
         }
     }
 
     private void compare(OperationSource old, OperationSource now) {
-        JsonPointer operation = pointer(now);
+        JsonPointer operation = now.pointer();
         parameters(old, now, operation);
         requestBody(bodyOf(old, oldComponents), bodyOf(now, newComponents), operation);
         responses(old.operation(), now.operation(), operation);
@@ -117,9 +115,10 @@ public final class SwaggerApiChanges {
     // Operation parameters override path item parameters with the same name and location, as in OpenAPI.
     private static Map<JsonPointer, Parameter> parametersOf(OperationSource source, Components components) {
         Map<String, Map.Entry<JsonPointer, Parameter>> byKey = new LinkedHashMap<>();
-        byKey.putAll(indexed(source.pathItemParameters(), PATHS.append(source.path()).append("parameters"), components));
+        byKey.putAll(indexed(source.pathItemParameters(),
+                OperationIndex.PATHS.append(source.path()).append("parameters"), components));
         byKey.putAll(indexed(Optional.ofNullable(source.operation().getParameters()).orElse(List.of()),
-                pointer(source).append("parameters"), components));
+                source.pointer().append("parameters"), components));
         Map<JsonPointer, Parameter> parameters = new LinkedHashMap<>();
         byKey.values().forEach(entry -> parameters.put(entry.getKey(), entry.getValue()));
         return parameters;
@@ -239,12 +238,8 @@ public final class SwaggerApiChanges {
         }
     }
 
-    static JsonPointer pointer(OperationSource source) {
-        return PATHS.append(source.path()).append(source.method().pathItemKey());
-    }
-
     private static Optional<String> version(OpenAPI openApi) {
-        return Optional.ofNullable(openApi.getInfo()).map(Info::getVersion).filter(Objects::nonNull);
+        return Optional.ofNullable(openApi.getInfo()).map(Info::getVersion);
     }
 
     /**

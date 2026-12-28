@@ -5,7 +5,6 @@ package com.brekquater.api.rules.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.brekquater.api.rules.AnalysisIssue;
 import com.brekquater.api.rules.AssessmentContext;
 import com.brekquater.api.rules.BuildReport;
 import com.brekquater.api.rules.BuildReports;

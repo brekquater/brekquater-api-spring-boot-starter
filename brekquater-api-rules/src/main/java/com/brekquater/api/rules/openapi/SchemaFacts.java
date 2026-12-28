@@ -7,6 +7,7 @@ import com.brekquater.api.rules.ApiSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -19,7 +20,7 @@ final class SchemaFacts {
         return new ApiSchema(
                 schema.get$ref() != null,
                 types(schema),
-                schema.getProperties() != null && !schema.getProperties().isEmpty(),
+                !properties(schema).isEmpty(),
                 hasComposition(schema),
                 hasTypedAdditionalProperties(schema));
     }
@@ -29,6 +30,11 @@ final class SchemaFacts {
         Set<String> types = new HashSet<>(Optional.<Set<String>>ofNullable(schema.getTypes()).orElse(Set.of()));
         Optional.ofNullable(schema.getType()).ifPresent(types::add);
         return types;
+    }
+
+    /** Returns the properties by name, empty when the schema lists none; swagger-models leaves that null. */
+    static Map<String, ?> properties(Schema<?> schema) {
+        return Optional.<Map<String, ?>>ofNullable(schema.getProperties()).orElse(Map.of());
     }
 
     private static boolean hasComposition(Schema<?> schema) {
