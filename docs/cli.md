@@ -82,6 +82,64 @@ The repository is also an action. Generate the OpenAPI file in an earlier step, 
 
 Pin it to a release tag, or to that tag's commit SHA if your organisation requires it. From `0.4.0`, a release tag downloads the released jar from Maven Central and checks its checksum; any other ref, and earlier tags, build the command line from source, which takes about a minute the first time. The runner needs Java 17 or later, which GitHub's own runners have.
 
+From `0.5.0`, the workflow run's page shows the score and the findings, also when the check fails. The same result is in a file, whose path is the output `result-file`.
+
+### Comment on the pull request
+
+From `0.5.0`, a second action shows the result in one comment on the pull request, and updates that comment on every push. Your results are sent nowhere but to your own repository. The title shows the Brekquater logo, which GitHub loads from this website.
+
+First keep the result when CI runs. Give the check an `id`, and upload its file even when the check fails:
+
+```yaml
+- id: api
+  uses: brekquater/brekquater-api-spring-boot-starter@v0.5.0
+  with:
+    document: target/openapi.json
+    fail-on: MINOR
+- if: always() && steps.api.outputs.result-file != ''
+  uses: actions/upload-artifact@v7
+  with:
+    name: brekquater-api-check
+    path: ${{ steps.api.outputs.result-file }}
+```
+
+Then add a second workflow, such as `.github/workflows/api-comment.yml`. `CI` is the name of the workflow above:
+
+```yaml
+name: API comment
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      # A build that stopped before the check left no result, and then there is nothing to show.
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: brekquater-api-check
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - uses: brekquater/brekquater-api-spring-boot-starter/comment@v0.5.0
+```
+
+GitHub runs this workflow only once it is on the default branch, so the first comment appears on a pull request opened or pushed to after you merge it. It is separate because it runs no code from the pull request, so the build itself needs no write access. That matters most for pull requests from forks, whose own builds may not comment.
+
+| Input | What it is |
+|---|---|
+| `result-file` | The file the check wrote, `result.json` by default. |
+| `token` | The workflow's own token by default, which comments as `github-actions[bot]`. Pass the token of your own GitHub App to comment under its name and logo; the App needs write access to pull requests. A personal access token does not work, because only a bot's comment is ever updated. |
+
 ## With Gradle
 
 Write the document with the [springdoc Gradle plugin](https://github.com/springdoc/springdoc-openapi-gradle-plugin), then run the jar after it:

@@ -8,6 +8,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - If you run your application with the `dev` profile to see the panel, use `local` instead, also in `@ActiveProfiles` of a test that reads the assessment. To keep the panel in `dev`, set `brekquater.api.panel.mode: public` in `application-dev.yml`, only if that environment is not deployed.
 
+### Added
+
+- The GitHub Action shows the score and the findings on the workflow run's page, and writes them to a file, its new output `result-file`.
+- A second action, `brekquater/brekquater-api-spring-boot-starter/comment`, shows that result in one comment on the pull request and updates it on every push. It is optional. See [Comment on the pull request](docs/cli.md#comment-on-the-pull-request).
+
 ### Changed
 
 - **The panel and the assessment are shown by default only in the `local` profile, no longer in `dev`.** Many teams deploy an environment called `dev`, which then showed every finding to anyone who could reach it, without a warning. The warning about an exposed Swagger UI or assessment now covers `dev` too.
