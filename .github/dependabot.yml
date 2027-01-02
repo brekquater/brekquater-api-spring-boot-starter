@@ -25,7 +25,8 @@ updates:
       docusaurus:
         patterns: ["@docusaurus/*"]
   - package-ecosystem: github-actions
-    directory: /
+    # The comment action is a folder of its own, which the root does not cover.
+    directories: [/, /comment]
     schedule:
       interval: weekly
     commit-message:

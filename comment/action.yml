@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Brekquater
+
+name: Brekquater API check comment
+description: Show the result of the Brekquater API check in one comment on the pull request, updated on every push.
+
+inputs:
+  result-file:
+    description: The result file the Brekquater API check wrote.
+    default: result.json
+  token:
+    description: The workflow's own token or a GitHub App's, with write access to pull requests. The comment carries its name.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        ACTION: ${{ github.action_path }}
+        RESULT_FILE: ${{ inputs.result-file }}
+      with:
+        github-token: ${{ inputs.token }}
+        script: |
+          const { comment } = require(`${process.env.ACTION}/pull-request.js`);
+          await comment({ github, context, core, resultFile: process.env.RESULT_FILE });
