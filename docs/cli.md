@@ -86,7 +86,7 @@ From `0.5.0`, the workflow run's page shows the score and the findings, also whe
 
 ### Comment on the pull request
 
-From `0.5.0`, a second action shows the result in one comment on the pull request, and updates that comment on every push. Nothing is sent anywhere but to your own repository.
+From `0.5.0`, a second action shows the result in one comment on the pull request, and updates that comment on every push. Your results are sent nowhere but to your own repository. The title shows the Brekquater logo, which GitHub loads from this website.
 
 First keep the result when CI runs. Give the check an `id`, and upload its file even when the check fails:
 

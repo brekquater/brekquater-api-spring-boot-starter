@@ -11,6 +11,13 @@ const NOT_CHECKED = 2;
 const LONGEST_OUTPUT = 60_000;
 const SCORE = /^API assessment: score (\d{1,3}) of 100, grade ([A-F])\.$/m;
 const SEVERITIES = ["BLOCKER", "MAJOR", "MINOR"];
+const SITE = "https://starter.brekquater.com/api/";
+// Comments already posted load these files, so they must stay at this address. The name beside the logo says the same
+// in words, so the image needs no text of its own.
+const LOGO =
+  `<a href="${SITE}"><picture>` +
+  `<source media="(prefers-color-scheme: dark)" srcset="${SITE}img/logo-symbol-ivory.webp">` +
+  `<img src="${SITE}img/logo-symbol.webp" alt="" height="24"></picture></a>`;
 
 /** Writes what one check said, for render() here or in a later workflow. */
 function write(file, { document, failOn, status, output }) {
@@ -30,7 +37,7 @@ function render(result, { commit, commitUrl, logUrl }) {
   const score = SCORE.exec(String(result.output));
   const check = verdict(result);
   return [
-    `### ${check.icon} Brekquater API check${score ? `: ${score[1]} of 100, grade ${score[2]}` : ""}`,
+    `### ${LOGO} [Brekquater API check](${SITE})${score ? `: ${score[1]} of 100, grade ${score[2]}` : ""} ${check.icon}`,
     "",
     "| Name | Result |",
     "|---|---|",

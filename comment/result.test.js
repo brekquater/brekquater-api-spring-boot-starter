@@ -24,7 +24,7 @@ const FAILED = {
 
 test("a failed check shows its score, its severity and where it ran", () => {
   const markdown = render(FAILED, SOURCE);
-  assert.match(markdown, /^### ⚠️ Brekquater API check: 64 of 100, grade F$/m);
+  assert.match(markdown, /^### .*\[Brekquater API check\]\(.*\): 64 of 100, grade F ⚠️$/m);
   assert.match(markdown, /Failed at `MAJOR`/);
   assert.match(markdown, /\[`1f0e8cf`\]\(https:\/\/github\.test\/acme\/shop\/commit\/1f0e8cf\)/);
   assert.match(markdown, /actions\/runs\/7/);
@@ -35,6 +35,14 @@ test("a passed check says at which severity", () => {
   assert.match(render({ ...FAILED, status: 0 }, SOURCE), /✅[^]*Passed at `MAJOR`/);
 });
 
+test("the title shows a logo that the website has, for light and for dark pages", () => {
+  const images = [...render(FAILED, SOURCE).matchAll(/"https:\/\/starter\.brekquater\.com\/api\/(img\/[^"]+)"/g)];
+  assert.equal(images.length, 2);
+  for (const [, image] of images) {
+    assert.ok(fs.existsSync(path.join(__dirname, "../website/static", image)), image);
+  }
+});
+
 test("a check that cannot fail is not shown as passed", () => {
   const markdown = render({ ...FAILED, status: 0, failOn: "NONE" }, SOURCE);
   assert.match(markdown, /Findings are reported only/);
@@ -43,7 +51,7 @@ test("a check that cannot fail is not shown as passed", () => {
 
 test("a document that could not be read is not shown as failed", () => {
   const markdown = render({ ...FAILED, status: 2, output: "There is no OpenAPI document at x.json." }, SOURCE);
-  assert.match(markdown, /^### ⚠️ Brekquater API check$/m);
+  assert.match(markdown, /^### .*\[Brekquater API check\]\([^)]*\) ⚠️$/m);
   assert.match(markdown, /Not checked/);
 });
 
