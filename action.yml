@@ -24,6 +24,11 @@ inputs:
     description: Comma-separated rule IDs not to run.
     default: ""
 
+outputs:
+  result-file:
+    description: The file with the check's result, which the comment action shows on the pull request. Written when the check fails too.
+    value: ${{ steps.report.outputs.result-file }}
+
 runs:
   using: composite
   steps:
@@ -73,6 +78,7 @@ runs:
         exit 1
     # Inputs reach the script as variables, never as text inside it, so no input can run a command.
     - name: Check the API
+      id: check
       shell: bash
       env:
         ACTION: ${{ github.action_path }}
@@ -87,4 +93,27 @@ runs:
         if [ -n "$ACCEPTED" ]; then arguments+=(--accepted "$ACCEPTED"); fi
         if [ "$NEW_ONLY" = "true" ]; then arguments+=(--new-only); fi
         if [ -n "$DISABLE" ]; then arguments+=(--disable "$DISABLE"); fi
-        "${JAVA_HOME_17_X64:-$JAVA_HOME}/bin/java" -jar "${RELEASED:-$(echo "$ACTION"/brekquater-api-cli/target/*-all.jar)}" "${arguments[@]}"
+        # A directory for each use of the action, so that a second check in the same job keeps its own result.
+        directory="$(mktemp -d "$RUNNER_TEMP/brekquater/check.XXXXXX")"
+        echo "directory=$directory" >> "$GITHUB_OUTPUT"
+        status=0
+        "${JAVA_HOME_17_X64:-$JAVA_HOME}/bin/java" -jar "${RELEASED:-$(echo "$ACTION"/brekquater-api-cli/target/*-all.jar)}" "${arguments[@]}" \
+          2>&1 | tee "$directory/output.txt" || status=$?
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+        exit "$status"
+    # Reporting must not change the verdict: a failed check is still reported, and a failed report fails nothing.
+    - name: Report the result
+      id: report
+      if: always() && steps.check.outputs.status != ''
+      continue-on-error: true
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        ACTION: ${{ github.action_path }}
+        DIRECTORY: ${{ steps.check.outputs.directory }}
+        STATUS: ${{ steps.check.outputs.status }}
+        DOCUMENT: ${{ inputs.document }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      with:
+        script: |
+          const { report } = require(`${process.env.ACTION}/comment/report.js`);
+          await report({ context, core, environment: process.env });
